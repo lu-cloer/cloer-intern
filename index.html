@@ -1083,18 +1083,20 @@
     async function pushOrderToSupabase(order) {
       try {
         const { id, status, customer, date, ...payload } = order;
-        await sb.from('orders').upsert({
-          id: String(id),
-          status,
-          customer: customer || '',
-          field: (order.selectedFields || []).join(', ') || order.fieldNote || '',
-          work_type: order.category || '',
-          date: date || '',
-          payload,
-          updated_at: new Date().toISOString()
-        });
+       const { error } = await sb.from('orders').upsert({
+  id: String(id),
+  status,
+  customer: customer || '',
+  field: (order.selectedFields || []).join(', ') || order.fieldNote || '',
+  work_type: order.category || '',
+  date: date || '',
+  payload,
+  updated_at: new Date().toISOString()
+});
+if (error) throw error;
         setSyncUI(true, 'Cloud verbunden');
       } catch (err) {
+       console.error('pushOrderToSupabase Fehler:', err); 
         setSyncUI(false, 'Offline (lokal)');
       }
     }
