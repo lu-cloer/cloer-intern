@@ -1616,8 +1616,9 @@ if (error) throw error;
     function blankBaling() {
       return { type: 'Rundballen', size: '', material: '', subMaterial: '', layers: '6', knives: '', count: '', presetRef: null };
     }
-      if (!force && (Date.now() - lastTicketEditAt < 4000 || document.activeElement?.tagName === 'SELECT')) {
-      return;
+     function resetTicketForm(force = false) {
+     if (!force && (Date.now() - lastTicketEditAt < 4000 || document.activeElement?.tagName === 'SELECT')) {
+     return;
     }
       activeOrderId = null;
       ticketCustomer = '';
