@@ -1437,7 +1437,7 @@
     function renderOrders() {
       const u = state.currentUser;
       const isChef = isChefUser();
-      const assigned = state.orders.filter(o => o.status !== 'entwurf' && (isChef || (o.team || []).some(t => t.driver === u)));
+      const assigned = (state.orders || []).filter(o => o.status !== 'entwurf' && (isChef || (o.team || []).some(t => t.driver === u)));
       const openList = assigned.filter(o => (o.status === 'offen' || o.status === 'abgeschlossen') && !isOrderDoneForUser(o, u));
       const doneList = assigned.filter(o => o.status === 'archiv' || isOrderDoneForUser(o, u));
 
@@ -2320,14 +2320,15 @@
       `);
       win.document.close();
     }
-    function renderBossOverview() {
-      document.getElementById('cntOffen').textContent = state.orders.filter(o => o.status === 'offen').length;
-      document.getElementById('cntAbgeschlossen').textContent = state.orders.filter(o => o.status === 'abgeschlossen').length;
-      document.getElementById('cntEntwurf').textContent = state.orders.filter(o => o.status === 'entwurf').length;
-      document.getElementById('cntArchiv').textContent = state.orders.filter(o => o.status === 'archiv').length;
-      const q = (document.getElementById('archiveSearch').value || '').toLowerCase();
-      const custFilter = (document.getElementById('archiveCustomerFilter')?.value || '');
-      const list = state.orders.filter(o => {
+   function renderBossOverview() {
+    const orders = state.orders || [];
+    document.getElementById('cntOffen').textContent = orders.filter(o => o.status === 'offen').length;
+    document.getElementById('cntAbgeschlossen').textContent = orders.filter(o => o.status === 'abgeschlossen').length;
+    document.getElementById('cntEntwurf').textContent = orders.filter(o => o.status === 'entwurf').length;
+    document.getElementById('cntArchiv').textContent = orders.filter(o => o.status === 'archiv').length;
+    const q = (document.getElementById('archiveSearch')?.value || '').toLowerCase();
+    const custFilter = (document.getElementById('archiveCustomerFilter')?.value || '');
+    const list = orders.filter(o => {
         if (o.status !== bossListFilter) return false;
         if (bossListFilter === 'archiv') {
           if (custFilter && o.customer !== custFilter) return false;
