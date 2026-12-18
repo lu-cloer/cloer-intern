@@ -1885,6 +1885,7 @@ if (error) throw error;
       document.getElementById('ticketTeamRows').innerHTML = renderTeamRowCards(ticketTeam, 'ticket');
     }
     function setTeamDieselLiters() {}
+    window.setTeamDieselLiters = setTeamDieselLiters;
 function ensureTimeFields(t) {
   if (!t || typeof t !== 'object') return;
   if (t.pauseMin === undefined) t.pauseMin = 0;
