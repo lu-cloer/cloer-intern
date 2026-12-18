@@ -2078,7 +2078,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
         start: `${pad2(tmStartH.value)}:${pad2(tmStartM.value)}`,
         stop: `${pad2(tmStopH.value)}:${pad2(tmStopM.value)}`,
         pause: +tmPause.value || 0,
-        nettoMin: r.min, netto: r.text
+       nettoMin: r.min, netto: r.text,
       });
       save();
       document.getElementById('tmYardDetail').value = '';
