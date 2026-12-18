@@ -2056,14 +2056,16 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       if (timeMainMode === 'Meine Aufträge') {
         const checkedIds = [...document.querySelectorAll('.tm-ord-cb:checked')].map(c => +c.value);
         const names = [];
-        checkedIds.forEach(oid => {
-       const o = state.orders.find(x => String(x.id) === String(oid));
+      checkedIds.forEach(oid => {
+        const o = state.orders.find(x => String(x.id) === String(oid));
         if (o) {
-        o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
-        if (typeof pushOrderToSupabase === 'function') {
-          pushOrderToSupabase(o);
+          o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
+          if (typeof pushOrderToSupabase === 'function') {
+            pushOrderToSupabase(o);
+          }
+          names.push(`${o.customer} - ${o.subCategory || o.category}`);
         }
-        names.push(`${o.customer} - ${o.subCategory || o.category}`);
+      });
       }
         detail = names.length ? names.join(', ') : 'Lohnarbeit / Einsatz';
       } else {
