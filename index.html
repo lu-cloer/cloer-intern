@@ -2058,11 +2058,13 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
         const names = [];
         checkedIds.forEach(oid => {
           const o = state.orders.find(x => x.id === oid);
-          if (o) {
-            o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
-            names.push(`${o.customer} – ${o.subCategory || o.category}`);
-          }
-        });
+        if (o) {
+        o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
+        if (typeof pushOrderToSupabase === 'function') {
+          pushOrderToSupabase(o);
+        }
+        names.push(`${o.customer} - ${o.subCategory || o.category}`);
+      }
         detail = names.length ? names.join(', ') : 'Lohnarbeit / Einsatz';
       } else {
         detail = `${yardSub}: ${document.getElementById('tmYardDetail').value.trim() || yardSub}`;
