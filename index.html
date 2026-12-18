@@ -259,14 +259,15 @@
       safari_web_id: "web.onesignal.auto.37a4bd23-e633-4ae3-9e22-29e91fb790d4",
       serviceWorkerPath: "/cloer-intern/OneSignalSDKWorker.js",
       serviceWorkerParam: { scope: "/cloer-intern/" },
-      notifyButton: {
-        enable: true,
-      },
-    });
-    if (window.state && state.currentUser && state.currentUser.name) {
-      OneSignal.login(state.currentUser.name);
-    }
-  });
+     });
+  if (Notification.permission === "default" && !localStorage.getItem("cloer_push_prompt_shown")) {
+    localStorage.setItem("cloer_push_prompt_shown", "1");
+    await OneSignal.Slidedown.promptPush();
+  }
+  if (window.state && state.currentUser && state.currentUser.name) {
+    OneSignal.login(state.currentUser.name);
+  }
+});
 </script>
 </head>
 <body>
