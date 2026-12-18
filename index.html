@@ -2442,6 +2442,7 @@ if (error) throw error;
         dieselMode: 'liter', dieselLiters: '', note: '', invoiceNo: ''
       });
       save();
+      pushOrderToSupabase(state.orders[0]);
       toast(finalStatus === 'entwurf' ? 'Als Entwurf gespeichert!' : 'Auftrag gesendet!');
       switchBossSub('overview');
       setBossListFilter(finalStatus);
