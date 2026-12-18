@@ -2286,8 +2286,8 @@ if (error) throw error;
         ${o.note ? `<div class="mt-3 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"><strong>Notiz:</strong> ${o.note}</div>` : ''}
         <div class="flex flex-wrap gap-2 mt-4">
           <button type="button" onclick="printOrderPDF(${o.id})" class="bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">🖨️ DIN-A4 PDF</button>
-          ${(o.status === 'offen' || o.status === 'abgeschlossen' || o.status === 'entwurf') ? `<button type="button" onclick="openTicketForOrder(${o.id})" class="bg-[#0b63ce] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">✎ Bearbeiten</button>` : ''}
-          ${(o.status === 'offen' || o.status === 'abgeschlossen') ? `<button type="button" onclick="openInvoiceModal(${o.id})" class="flex-1 bg-green-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">✓ Rechnung gestellt</button>` : ''}
+          ${(o.status === 'abgeschlossen') ? `<button type="button" onclick="...` ? `<button type="button" onclick="openTicketForOrder(${o.id})" class="bg-[#0b63ce] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">✎ Bearbeiten</button>` : ''}
+          ${${(o.status === 'abgeschlossen') ? `<button type="button" onclick="openInvoiceModal(${o.id})` o.status === 'abgeschlossen') ? `<button type="button" onclick="openInvoiceModal(${o.id})" class="flex-1 bg-green-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">✓ Rechnung gestellt</button>` : ''}
         </div>
       `;
     }
