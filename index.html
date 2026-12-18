@@ -2057,7 +2057,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
         const checkedIds = [...document.querySelectorAll('.tm-ord-cb:checked')].map(c => +c.value);
         const names = [];
         checkedIds.forEach(oid => {
-          const o = state.orders.find(x => x.id === oid);
+       const o = state.orders.find(x => String(x.id) === String(oid));
         if (o) {
         o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
         if (typeof pushOrderToSupabase === 'function') {
