@@ -3,2493 +3,824 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AgrarLohn App – Digitaler Kundenzettel</title>
-  <link rel="manifest" href="manifest.json" />
+  <title>Digitale Stunden-App – Lohnunternehmen Cloer</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    .hidden { display: none !important; }
     :root {
-      --primary: #0b63ce;
-      --primary-hover: #0952ab;
-      --primary-dark: #084896;
-      --primary-light: #e8f2ff;
-      --primary-border: #bfdbfe;
-      --bg: #f4f7fb;
+      --primary: #1b365d;
+      --primary-light: #2b5082;
+      --accent: #4e733b;
+      --bg: #f4f6f8;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #d8e4f0;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --radius: 16px;
-      --shadow: 0 4px 14px rgba(11, 99, 206, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --warn-bg: #fff7ed;
+      --warn-text: #c2410c;
+      --warn-border: #fdba74;
+      --ok-bg: #ecfdf5;
+      --ok-text: #047857;
+      --ok-border: #6ee7b7;
+      --danger: #dc2626;
     }
-
-    * {
-      box-sizing: border-box;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
-      min-height: 100vh;
+      padding-bottom: 80px;
     }
-
-    @media (min-width: 900px) {
-      body { padding-bottom: 28px; padding-left: 256px; }
-      header { left: 256px !important; }
-      main { max-width: 1280px !important; padding: 24px 28px !important; }
-      #desktopSidebar { display: flex !important; }
-      #mobileNav { display: none !important; }
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    .header {
+      background: var(--primary);
       color: #fff;
       padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       position: sticky;
       top: 0;
-      z-index: 30;
-      box-shadow: 0 3px 12px rgba(8, 72, 150, 0.22);
-    }
-
-    #desktopSidebar {
-      display: none;
-      flex-direction: column;
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      width: 256px;
-      background: #fff;
-      border-right: 1px solid var(--border);
       z-index: 40;
-      padding: 18px 14px;
-      box-shadow: 4px 0 18px rgba(11, 99, 206, 0.05);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-
-    #mobileNav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      box-shadow: 0 -4px 14px rgba(11, 99, 206, 0.08);
-      z-index: 40;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 44px; height: 44px; border-radius: 10px;
+      object-fit: cover; background: #fff; border: 2px solid rgba(255,255,255,0.25);
     }
-
-    .nav-btn-desktop {
-      display: flex; align-items: center; gap: 10px; width: 100%;
-      padding: 11px 14px; border-radius: 12px; font-size: 0.92rem; font-weight: 700;
-      color: var(--muted); background: transparent; border: none; cursor: pointer;
-      text-align: left; margin-bottom: 4px; transition: all 0.12s;
+    .brand-title { font-size: 1.05rem; font-weight: 700; line-height: 1.15; }
+    .brand-sub { font-size: 0.78rem; opacity: 0.85; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .sync-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #22c55e;
+      display: inline-block; margin-right: 4px;
     }
-    .nav-btn-desktop:hover { background: var(--bg); color: var(--primary-dark); }
-    .nav-btn-desktop.active { background: var(--primary-light); color: var(--primary); }
-
-    .nav-btn-mobile {
-      border: none; background: transparent; color: var(--muted);
-      padding: 6px 2px; border-radius: 10px; font-size: 0.62rem; font-weight: 700;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    .sync-dot.offline { background: #ef4444; }
+    .btn {
+      border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; transition: opacity 0.15s;
     }
-    .nav-btn-mobile.active { background: var(--primary-light); color: var(--primary); }
-
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-light { background: #e5e7eb; color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .container { max-width: 900px; margin: 0 auto; padding: 14px; }
     .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      background: var(--card); border-radius: 12px; padding: 14px;
+      margin-bottom: 12px; border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-
-    label.field-label {
-      display: block; font-size: 0.72rem; font-weight: 800; color: #334155;
-      margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.03em;
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-bottom: 14px; background: #e5e7eb; padding: 4px; border-radius: 10px;
     }
-
-    input[type="text"], input[type="password"], input[type="number"],
-    input[type="date"], input[type="time"], select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 11px;
-      border: 1.5px solid var(--border); font-size: 0.92rem; font-weight: 500;
-      background: #f8fbff; color: var(--text);
+    .tab-btn {
+      border: none; background: transparent; padding: 9px 4px; border-radius: 7px;
+      font-size: 0.82rem; font-weight: 600; color: #374151; cursor: pointer;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none; border-color: var(--primary); background: #fff;
-      box-shadow: 0 0 0 3px rgba(11, 99, 206, 0.14);
-    }
-    input:disabled, select:disabled {
-      background: #e2e8f0; color: #64748b; cursor: not-allowed;
-    }
-    .input-error {
-      border-color: var(--danger) !important;
-      background: #fff5f5 !important;
-      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12) !important;
-    }
-
-    .picker-btn {
-      width: 100%; padding: 10px 12px; border-radius: 11px;
-      border: 1.5px solid var(--primary-border); background: #f8fbff;
-      color: var(--text); font-size: 0.88rem; font-weight: 700;
-      display: flex; justify-content: space-between; align-items: center;
-      cursor: pointer; text-align: left; transition: all 0.12s;
-    }
-    .picker-btn:hover { background: var(--primary-light); border-color: var(--primary); }
-    .picker-btn:disabled { background: #e2e8f0; color: #64748b; border-color: #cbd5e1; cursor: not-allowed; }
-    .picker-btn .p-label { font-size: 0.65rem; text-transform: uppercase; color: var(--muted); display: block; font-weight: 800; }
-    .picker-btn .p-val { font-size: 0.88rem; color: var(--primary-dark); display: block; }
-
-    .pill {
-      padding: 8px 11px; border-radius: 11px;
-      border: 1.5px solid var(--primary-border); background: #f0f6fc;
-      color: var(--primary-dark); font-size: 0.8rem; font-weight: 700;
-      cursor: pointer; text-align: center; transition: all 0.1s;
-    }
-    .pill.active {
-      background: var(--primary); color: #fff; border-color: var(--primary);
-      box-shadow: 0 2px 8px rgba(11, 99, 206, 0.22);
-    }
-    .pill.pill-error { border-color: var(--danger); background: #fff5f5; color: var(--danger); }
-
-    .cat-btn {
-      padding: 10px 8px; border-radius: 12px;
-      border: 1.5px solid var(--primary-border); background: #f4f9ff;
-      color: var(--primary-dark); font-size: 0.78rem; font-weight: 700;
-      cursor: pointer; text-align: center; display: flex; flex-direction: column;
-      align-items: center; gap: 3px;
-    }
-    .cat-btn.active {
-      background: var(--primary); color: #fff; border-color: var(--primary);
-      box-shadow: 0 4px 10px rgba(11, 99, 206, 0.25);
-    }
-
-    .time-picker-box {
-      background: #f8fbff; border: 1.5px solid var(--primary-border);
-      border-radius: 13px; padding: 9px 6px; text-align: center;
-    }
-    .wheel-btn {
-      width: 100%; height: 28px; border: none;
-      background: var(--primary-light); color: var(--primary-dark);
-      font-size: 0.8rem; font-weight: 800; border-radius: 7px; cursor: pointer;
-    }
-    .wheel-input {
-      width: 100% !important; text-align: center;
-      font-size: 1.35rem !important; font-weight: 800 !important;
-      padding: 4px 2px !important; margin: 4px 0 !important;
-      border-radius: 9px !important; border: 1.5px solid var(--primary-border) !important;
-      background: #fff !important; color: var(--primary-dark) !important;
-    }
-
+    .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 9px; border-radius: 999px;
-      font-size: 0.7rem; font-weight: 700; white-space: nowrap;
+      padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
     }
-    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
-    .badge-green { background: var(--success-bg); color: var(--success); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn); }
-    .badge-red { background: var(--danger-bg); color: var(--danger); }
-    .badge-gray { background: #e2e8f0; color: #475569; }
-
-    #toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-10px);
-      background: var(--primary-dark); color: #fff; padding: 10px 18px;
-      border-radius: 999px; font-size: 0.84rem; font-weight: 700;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); z-index: 150;
-      opacity: 0; pointer-events: none; transition: all 0.2s; max-width: 92%; text-align: center;
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .badge-neutral { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+    .kpi-blue {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center;
     }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    #toast.error { background: var(--danger); }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      display: flex; align-items: flex-end; justify-content: center; z-index: 100;
+    .kpi-val { font-size: 1.35rem; font-weight: 800; }
+    .kpi-lbl { font-size: 0.75rem; opacity: 0.85; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 0.92rem; background: #fff; color: var(--text);
     }
-    @media (min-width: 640px) {
-      .modal-backdrop { align-items: center; padding: 16px; }
-      .modal-panel { border-radius: 20px !important; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .order-title { font-weight: 700; font-size: 1rem; color: var(--primary); }
+    .order-meta { font-size: 0.84rem; color: var(--muted); }
+    .pos-item {
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      margin-bottom: 8px; background: #fafafa;
     }
-    .modal-panel {
-      background: #fff; width: 100%; max-width: 560px; max-height: 88vh;
-      overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px;
     }
-
-    .netto-box {
-      background: linear-gradient(135deg, #e8f2ff, #d4e8ff);
-      border: 2px solid #93c5fd; border-radius: 13px;
-      padding: 11px 14px; margin-top: 12px;
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 640px; max-height: 92vh;
+      overflow-y: auto; border-radius: 14px; padding: 16px;
+    }
+    .modal-header {
       display: flex; justify-content: space-between; align-items: center;
-      color: var(--primary-dark);
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
     }
-
-    .subtab {
-      padding: 8px 13px; border-radius: 999px;
-      border: 1.5px solid var(--primary-border); background: #fff;
-      color: var(--primary-dark); font-size: 0.8rem; font-weight: 700;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    .login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .order-item-selected {
-      border-color: var(--primary) !important;
-      background: var(--primary-light) !important;
+    .login-box {
+      background: #fff; width: 100%; max-width: 380px; padding: 24px;
+      border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center;
     }
-
-    .select-option-btn {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      border: 1.5px solid var(--border); background: #f8fbff;
-      color: var(--text); font-weight: 700; font-size: 0.9rem;
-      display: flex; justify-content: space-between; align-items: center;
-      cursor: pointer; text-align: left;
+    .login-box img { width: 88px; height: 88px; border-radius: 18px; margin-bottom: 12px; object-fit: cover; }
+    .hidden { display: none !important; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .header, .no-print, .tabs, .modal-header .btn { display: none !important; }
+      .modal-bg { position: static; background: none; display: block !important; padding: 0; }
+      .modal { max-width: 100%; max-height: none; overflow: visible; box-shadow: none; padding: 0; }
+      .print-a4 { font-family: Arial, sans-serif; color: #000; }
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+      .print-table th, .print-table td { border: 1px solid #333; padding: 6px 8px; font-size: 12px; text-align: left; }
+      .print-table th { background: #f3f4f6; }
     }
-    .select-option-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+    .print-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .print-table th, .print-table td { border: 1px solid var(--border); padding: 6px 8px; font-size: 0.84rem; text-align: left; }
+    .print-table th { background: #f3f4f6; }
   </style>
 </head>
 <body>
 
-  <!-- Desktop Sidebar -->
-  <aside id="desktopSidebar">
-    <div class="flex items-center gap-3 mb-6 px-2">
-      <div class="w-10 h-10 rounded-xl bg-[#0b63ce] text-white flex items-center justify-center text-xl shadow">🚜</div>
-      <div>
-        <div class="font-extrabold text-[#084896] text-base leading-tight">AgrarLohn App</div>
-        <div class="text-xs text-slate-500 font-medium">Lohnunternehmen Cloer</div>
+  <!-- LOGIN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <img src="logo.jpg" alt="LU Cloer Logo" onerror="this.style.display='none'" />
+      <h2 style="margin:0;color:var(--primary);">Digitale Stunden-App</h2>
+      <div style="color:var(--muted);font-size:0.9rem;margin-bottom:18px;">Lohnunternehmen Cloer</div>
+      <div class="form-group" style="text-align:left;">
+        <label>Name auswählen</label>
+        <select id="loginUser"></select>
       </div>
+      <div class="form-group" style="text-align:left;">
+        <label>PIN eingeben</label>
+        <input id="loginPin" type="password" inputmode="numeric" placeholder="4-stellige PIN" maxlength="8" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">Anmelden</button>
+      <div id="loginErr" style="color:var(--danger);font-size:0.85rem;margin-top:8px;"></div>
     </div>
-    <nav class="flex-1">
-      <button type="button" class="nav-btn-desktop" id="dnav-orders" onclick="switchTab('orders')">📋 <span>Aufträge</span></button>
-      <button type="button" class="nav-btn-desktop" id="dnav-ticket" onclick="switchTab('ticket')">📝 <span>Zettel</span></button>
-      <button type="button" class="nav-btn-desktop" id="dnav-time" onclick="switchTab('time')">⏱️ <span>Meine Zeit</span></button>
-      <button type="button" class="nav-btn-desktop" id="dnav-customers" onclick="switchTab('customers')">📍 <span>Kunden & Flächen</span></button>
-      <button type="button" class="nav-btn-desktop" id="dnav-rental" onclick="switchTab('rental')">📅 <span>Verleih</span></button>
-      <button type="button" class="nav-btn-desktop" id="dnav-boss" onclick="switchTab('boss')">📊 <span>Chef-Modus</span></button>
-    </nav>
-    <div class="mt-auto pt-4 border-t border-slate-200 px-2">
-      <div class="text-xs text-slate-500">Angemeldet als</div>
-      <div class="font-bold text-sm text-[#084896]" id="sidebarUser">Michael</div>
-      <button type="button" onclick="openUserSwitchModal()" class="mt-2 w-full bg-[#e8f2ff] text-[#084896] border border-[#bfdbfe] text-xs font-bold py-2 rounded-xl cursor-pointer">
-        Fahrer / Chef wechseln
-      </button>
-    </div>
-  </aside>
+  </div>
 
-  <!-- Header -->
-  <header>
-    <div class="max-w-[1280px] mx-auto flex justify-between items-center gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg lg:hidden">🚜</div>
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden">
+    <header class="header">
+      <div class="brand">
+        <img src="logo.jpg" alt="LU Cloer" onerror="this.style.display='none'" />
         <div>
-          <h1 class="text-base font-extrabold leading-tight" id="headerTitle">Aufträge</h1>
-          <div class="text-[11px] text-blue-100">Lohnunternehmen Cloer · Digitaler Kundenzettel</div>
+          <div class="brand-title">Digitale Stunden-App</div>
+          <div class="brand-sub">Lohnunternehmen Cloer</div>
         </div>
       </div>
-      <button type="button" onclick="openUserSwitchModal()" class="bg-white/20 hover:bg-white/30 border border-white/30 rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-2 cursor-pointer">
-        <span class="w-2 h-2 rounded-full bg-green-400"></span>
-        <span id="headerUser">Michael</span>
-        <span class="text-[10px] opacity-80">▾</span>
-      </button>
-    </div>
-  </header>
-
-  <div id="toast"></div>
-
-  <main class="max-w-[580px] mx-auto p-3.5">
-
-    <!-- ==================== 1. AUFTRÄGE ==================== -->
-    <section id="tab-orders">
-      <div class="card flex flex-wrap justify-between items-center gap-2">
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" class="subtab active" id="ot-open" onclick="setOrdersSub('open')">Offen (<span id="cntMyOpen">0</span>)</button>
-          <button type="button" class="subtab" id="ot-done" onclick="setOrdersSub('done')">Erledigt (<span id="cntMyDone">0</span>)</button>
-        </div>
-        <button type="button" onclick="startFreshTicket()" class="bg-[#0b63ce] hover:bg-[#0952ab] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow cursor-pointer">
-          + Eigenen Auftrag
-        </button>
+      <div class="header-actions">
+        <span style="font-size:0.78rem;"><span id="syncDot" class="sync-dot"></span><span id="currentUserLabel"></span></span>
+        <button class="btn btn-outline" onclick="logout()">Abmelden</button>
       </div>
-      <div id="ordersList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
-    </section>
+    </header>
 
-    <!-- ==================== 2. ZETTEL (KUNDENZETTEL) ==================== -->
-    <section id="tab-ticket" class="hidden">
-      <div class="card max-w-3xl mx-auto">
-        <div class="flex justify-between items-start gap-2 mb-2">
-          <div>
-            <h2 class="text-lg font-extrabold text-[#084896]">Digitaler Kundenzettel</h2>
-            <div class="text-xs text-slate-500">Die Zeit-Uhr sitzt direkt bei deiner eigenen Teamposition.</div>
-          </div>
-          <button type="button" onclick="resetTicketForm()" class="text-xs font-bold text-[#0b63ce] bg-[#e8f2ff] px-3 py-1.5 rounded-lg cursor-pointer">Neu</button>
+    <div class="container">
+      <!-- Chef Action Bar -->
+      <div id="chefBar" class="flex-between no-print" style="margin-bottom:12px;">
+        <div class="chip-row" style="margin:0;">
+          <button class="btn btn-accent btn-sm" onclick="openOrderModal()">+ Neuer Auftrag</button>
+          <button class="btn btn-light btn-sm" onclick="openPayoutModal()">💶 Auszahlungen</button>
+          <button class="btn btn-light btn-sm" onclick="openMasterDataModal()">⚙️ Team & Kunden</button>
         </div>
-
-        <div id="activeOrderBanner" class="hidden mb-3 bg-[#e8f2ff] border border-[#bfdbfe] text-[#084896] text-xs font-semibold p-2.5 rounded-xl"></div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="field-label" for="tDate">Datum</label>
-            <input id="tDate" type="date" />
-          </div>
-          <div>
-            <label class="field-label" for="tStartTime">Start-Uhrzeit (Auftrag)</label>
-            <input id="tStartTime" type="time" />
-          </div>
-          <div>
-            <label class="field-label">Kunde</label>
-            <button type="button" class="picker-btn" onclick="openCustomerPicker('ticket')">
-              <div>
-                <span class="p-label">Ausgewählter Kunde</span>
-                <span class="p-val" id="tCustomerBtnText">-- Kunde wählen --</span>
-              </div>
-              <span class="text-[#0b63ce] text-sm">▾</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Optionale Flächen-Mehrfachauswahl mit Routen-Links -->
-        <div id="tFieldPickerWrap" class="hidden mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#bfdbfe]">
-          <div class="flex justify-between items-center mb-1.5">
-            <label class="field-label m-0">Flächen / Schläge auswählen (optional)</label>
-            <button type="button" onclick="jumpToAddField(ticketCustomer)" class="text-[11px] font-bold text-[#0b63ce] cursor-pointer">+ Neue Fläche</button>
-          </div>
-          <div id="tFieldCheckboxes" class="space-y-1.5"></div>
-        </div>
-
-        <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <label class="field-label m-0 mb-1" for="tFieldNote">Zusätzliche Fläche / Einmal-Schlag (optional)</label>
-          <input id="tFieldNote" type="text" placeholder="z. B. Wiese hinterm Wald" />
-          <div class="flex gap-2 mt-2">
-            <input id="tFieldNoteGps" type="text" placeholder="GPS-Koordinaten (optional)" />
-            <button type="button" onclick="captureGPS('tFieldNoteGps')" class="bg-[#e8f2ff] border border-[#bfdbfe] text-[#084896] text-xs font-bold px-3 rounded-xl whitespace-nowrap cursor-pointer">
-              📍 Standort
-            </button>
-          </div>
-        </div>
-
-        <label class="field-label mt-4">Hauptkategorie</label>
-        <div id="categoryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1"></div>
-
-        <!-- Dynamische Unterkategorien & Spezialfelder -->
-        <div id="dynamicCategoryArea" class="mt-4"></div>
-
-        <!-- Fahrzeuge & Teampositionen (Uhr sitzt direkt in jeder Karte!) -->
-        <div class="mt-4 pt-3 border-t border-slate-200">
-          <label class="field-label m-0 mb-2">Fahrzeuge & Teampositionen (Uhr direkt bei deinem Namen)</label>
-          <div id="ticketTeamRows" class="space-y-3"></div>
-          <button type="button" onclick="addTicketTeamRow()" class="w-full mt-3 text-xs font-bold bg-[#e8f2ff] hover:bg-blue-100 text-[#084896] border border-[#bfdbfe] px-3 py-2.5 rounded-xl cursor-pointer">
-            + Weiteres Fahrzeug / Fahrer hinzufügen
-          </button>
-        </div>
-
-        <!-- Diesel -->
-        <label class="field-label mt-4">Diesel-Verbrauch</label>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-          <input id="tDiesel" type="number" min="0" placeholder="Liter (z. B. 85)" oninput="onDieselInput()" />
-          <button type="button" id="btnDieselNone" class="pill" onclick="setDieselMode('Nicht getankt')">Nicht getankt</button>
-          <button type="button" id="btnDieselMulti" class="pill" onclick="setDieselMode('Mehrere Aufträge')">Mehrere Aufträge</button>
-        </div>
-
-        <label class="field-label mt-3" for="tNote">Notiz / Panne</label>
-        <textarea id="tNote" rows="2" placeholder="Besonderheiten, Zufahrt, Panne, Absprache ..."></textarea>
-
-        <div id="ticketValidationBanner" class="hidden mt-3 bg-red-50 border border-red-300 text-red-700 text-xs font-bold p-3 rounded-xl"></div>
-
-        <button type="button" onclick="submitTicket()" class="w-full mt-4 bg-[#0b63ce] hover:bg-[#0952ab] text-white font-bold py-3.5 rounded-xl shadow cursor-pointer text-base">
-          ✓ Zettel absenden (an Chef als „Abgeschlossen“)
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== 3. MEINE ZEIT ==================== -->
-    <section id="tab-time" class="hidden">
-      <div class="max-w-2xl mx-auto">
-        <div class="card">
-          <h2 class="text-base font-extrabold text-[#084896] mb-2">Persönliche Zeit erfassen</h2>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="tmModeOrders" class="pill active" onclick="setTimeMainMode('Meine Aufträge')">Meine Aufträge</button>
-            <button type="button" id="tmModeYard" class="pill" onclick="setTimeMainMode('Hoftage')">Hoftage</button>
-          </div>
-
-          <div id="tmOrdersWrap" class="mt-3">
-            <label class="field-label">Offene Aufträge anhaken (verschwinden danach hier)</label>
-            <div id="tmOrderCheckboxes" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
-          </div>
-
-          <div id="tmYardWrap" class="hidden mt-3">
-            <label class="field-label">Hoftag-Kategorie</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" class="pill active" id="ys-Waschen" onclick="setYardSub('Waschen')">Waschen</button>
-              <button type="button" class="pill" id="ys-Werkstatt" onclick="setYardSub('Werkstatt')">Werkstatt</button>
-              <button type="button" class="pill" id="ys-Sonstiges" onclick="setYardSub('Sonstiges')">Sonstiges</button>
-            </div>
-            <label class="field-label" for="tmYardDetail">Beschreibung (Freitext)</label>
-            <input id="tmYardDetail" type="text" placeholder="z. B. Schwader repariert / Ersatzteile geholt" />
-          </div>
-
-          <label class="field-label mt-3" for="tmDate">Datum</label>
-          <input id="tmDate" type="date" />
-
-          <div class="grid grid-cols-2 gap-3 mt-2">
-            <div class="time-picker-box">
-              <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Startzeit</div>
-              <div class="flex items-center justify-center gap-1">
-                <div class="w-12 flex flex-col items-center">
-                  <button type="button" class="wheel-btn" onclick="stepTime('tmStartH', 1, 23, 'calcTimeNetto')">▲</button>
-                  <input id="tmStartH" class="wheel-input" type="number" min="0" max="23" value="07" oninput="padAndCalc('tmStartH', 23, 'calcTimeNetto')" />
-                  <button type="button" class="wheel-btn" onclick="stepTime('tmStartH', -1, 23, 'calcTimeNetto')">▼</button>
-                </div>
-                <span class="font-black text-xl text-[#084896]">:</span>
-                <div class="w-12 flex flex-col items-center">
-                  <button type="button" class="wheel-btn" onclick="stepTime('tmStartM', 5, 59, 'calcTimeNetto')">▲</button>
-                  <input id="tmStartM" class="wheel-input" type="number" min="0" max="59" value="00" oninput="padAndCalc('tmStartM', 59, 'calcTimeNetto')" />
-                  <button type="button" class="wheel-btn" onclick="stepTime('tmStartM', -5, 59, 'calcTimeNetto')">▼</button>
-                </div>
-              </div>
-            </div>
-            <div class="time-picker-box">
-              <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Endzeit</div>
-              <div class="flex items-center justify-center gap-1">
-                <div class="w-12 flex flex-col items-center">
-                  <button type="button" class="wheel-btn" onclick="stepTime('tmStopH', 1, 23, 'calcTimeNetto')">▲</button>
-                  <input id="tmStopH" class="wheel-input" type="number" min="0" max="23" value="15" oninput="padAndCalc('tmStopH', 23, 'calcTimeNetto')" />
-                  <button type="button" class="wheel-btn" onclick="stepTime('tmStopH', -1, 23, 'calcTimeNetto')">▼</button>
-                </div>
-                <span class="font-black text-xl text-[#084896]">:</span>
-                <div class="w-12 flex flex-col items-center">
-                  <button type="button" class="wheel-btn" onclick="stepTime('tmStopM', 5, 59, 'calcTimeNetto')">▲</button>
-                  <input id="tmStopM" class="wheel-input" type="number" min="0" max="59" value="30" oninput="padAndCalc('tmStopM', 59, 'calcTimeNetto')" />
-                  <button type="button" class="wheel-btn" onclick="stepTime('tmStopM', -5, 59, 'calcTimeNetto')">▼</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <label class="field-label" for="tmPause">Pause (Minuten)</label>
-          <input id="tmPause" type="number" min="0" value="30" oninput="calcTimeNetto()" />
-
-          <div class="netto-box">
-            <span class="text-sm font-bold">Netto-Arbeitszeit</span>
-            <span class="text-lg font-black" id="tmNetto">8 Std. 0 Min.</span>
-          </div>
-
-          <button type="button" onclick="saveDriverTime()" class="w-full mt-4 bg-[#0b63ce] hover:bg-[#0952ab] text-white font-bold py-3 rounded-xl shadow cursor-pointer">
-            + Zeit speichern & Aufträge abschließen
-          </button>
-        </div>
-
-        <div class="rounded-2xl p-4 mb-4 text-white shadow-lg" style="background: linear-gradient(135deg, #0b63ce, #084896);">
-          <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
-            <div>
-              <div class="text-xs text-blue-100 font-bold uppercase">Mein Stundenkonto (<span id="timeDriverLabel">Michael</span>)</div>
-              <div id="timeDriverStatusBadge" class="hidden mt-1 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white border border-white/30"></div>
-            </div>
-            <div class="text-right">
-              <div class="text-[10px] text-blue-100 font-bold uppercase">Gesamtstunden</div>
-              <div class="text-xl font-black leading-tight" id="timeTotalHours">0,0 Std.</div>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-white/20">
-            <div class="bg-white/15 rounded-xl p-2.5">
-              <div class="text-[10px] text-blue-100 font-bold uppercase">Auftragsstunden</div>
-              <div class="text-base font-extrabold mt-0.5" id="timeOrderHours">0,0 Std.</div>
-            </div>
-            <div class="bg-white/15 rounded-xl p-2.5">
-              <div class="text-[10px] text-blue-100 font-bold uppercase">Hofstunden</div>
-              <div class="text-base font-extrabold mt-0.5" id="timeYardHours">0,0 Std.</div>
-            </div>
-            <div class="bg-emerald-500/30 border border-emerald-200/40 rounded-xl p-2.5">
-              <div class="text-[10px] text-emerald-100 font-bold uppercase">Ausgezahlt</div>
-              <div class="text-base font-extrabold mt-0.5" id="timePaidHours">0,0 Std.</div>
-            </div>
-            <div class="bg-amber-500/30 border border-amber-200/40 rounded-xl p-2.5">
-              <div class="text-[10px] text-amber-100 font-bold uppercase">Noch offen</div>
-              <div class="text-base font-extrabold mt-0.5" id="timeOpenHours">0,0 Std.</div>
-            </div>
-          </div>
-          <div class="text-[11px] text-blue-100/90 mt-2.5 text-center">Nur zur Ansicht · Auszahlungen & Status werden im Chef-Modus gepflegt.</div>
-        </div>
-
-        <div class="card">
-          <h3 class="text-sm font-extrabold text-[#084896] mb-2">Zeitverlauf</h3>
-          <div id="myTimeList" class="space-y-1.5"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 4. KUNDEN & FLÄCHEN ==================== -->
-    <section id="tab-customers" class="hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="card lg:col-span-2">
-          <div class="mb-3">
-            <h2 class="text-base font-extrabold text-[#084896]">Kunden & Schläge</h2>
-            <p class="text-xs text-slate-500">Kunde per Pop-up wählen – kein langes Durchscrollen.</p>
-          </div>
-          <button type="button" class="picker-btn mb-3" onclick="openCustomerPicker('view')">
-            <div>
-              <span class="p-label">Aktiver Kunde</span>
-              <span class="p-val" id="custViewBtnText">Tabken</span>
-            </div>
-            <span class="bg-[#0b63ce] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Kunde auswählen ▾</span>
-          </button>
-          <div id="selectedCustomerDetail"></div>
-        </div>
-
-        <div class="card lg:col-span-1">
-          <h3 class="text-sm font-extrabold text-[#084896]">Neue Fläche / Schlag ergänzen</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">Hinzufügen für Fahrer, Löschen nur im Chef-Modus.</p>
-          <label class="field-label">Für Kunde</label>
-          <div class="text-xs font-bold text-[#084896] bg-[#e8f2ff] px-3 py-2 rounded-lg" id="addFldCustLabel">Tabken</div>
-          <label class="field-label" for="fldNewName">Flächenname</label>
-          <input id="fldNewName" type="text" placeholder="z. B. Wiese am Wald (8 ha)" />
-          <label class="field-label" for="fldNewGps">GPS-Koordinaten (optional)</label>
-          <div class="flex gap-2">
-            <input id="fldNewGps" type="text" placeholder="52.7123, 8.2145" />
-            <button type="button" onclick="captureGPS('fldNewGps')" class="bg-[#e8f2ff] border border-[#bfdbfe] text-[#084896] text-xs font-bold px-3 rounded-xl whitespace-nowrap cursor-pointer">
-              📍 GPS
-            </button>
-          </div>
-          <button type="button" onclick="addFieldToSelectedCustomer()" class="w-full mt-3 bg-[#0b63ce] text-white font-bold py-2.5 rounded-xl shadow cursor-pointer">+ GPS-Standort & Fläche speichern</button>
-
-          <hr class="my-4 border-slate-200" />
-
-          <h3 class="text-sm font-extrabold text-[#084896]">Neuen Kunden anlegen</h3>
-          <label class="field-label" for="custNewName">Kundenname</label>
-          <input id="custNewName" type="text" placeholder="z. B. Hof Meyer" />
-          <label class="field-label" for="custNewNote">Hinweis / Ort (optional)</label>
-          <input id="custNewNote" type="text" placeholder="z. B. Hauptstraße 12" />
-          <button type="button" onclick="addCustomer()" class="w-full mt-3 bg-[#0b63ce] text-white font-bold py-2.5 rounded-xl shadow cursor-pointer">+ Kunde hinzufügen</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 5. SOLOVERLEIH ==================== -->
-    <section id="tab-rental" class="hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="card lg:col-span-1" id="rentalFormCard">
-          <h2 class="text-base font-extrabold text-[#084896]">Soloverleih eintragen</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Inkl. Horsch Joker mit & ohne Sääufsatz.</p>
-          <div id="rentalFormFields">
-            <label class="field-label" for="rDate">Datum</label>
-            <input id="rDate" type="date" />
-            <label class="field-label" for="rMachine">Solomaschine</label>
-            <select id="rMachine"></select>
-            <label class="field-label" for="rCustomer">Kunde</label>
-            <input id="rCustomer" type="text" placeholder="z. B. Tapphorn" />
-            <label class="field-label" for="rNote">Notiz / Menge</label>
-            <input id="rNote" type="text" placeholder="z. B. ca. 20 ha" />
-            <button type="button" onclick="addRental()" class="w-full mt-4 bg-[#0b63ce] text-white font-bold py-3 rounded-xl shadow cursor-pointer">
-              + Termin eintragen
-            </button>
-          </div>
-          <div id="rentalReadOnlyNotice" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
-            🔒 Du hast aktuell nur Leserechte für den Verleih. Der Chef kann dir unter <em>Fahrer verwalten</em> das Verleih-Recht freischalten.
-          </div>
-        </div>
-        <div class="card lg:col-span-2">
-          <h3 class="text-base font-extrabold text-[#084896] mb-2">Verleih-Kalender</h3>
-          <div id="rentalList" class="space-y-2"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 6. CHEF-MODUS ==================== -->
-    <section id="tab-boss" class="hidden">
-      <div class="flex gap-2 overflow-x-auto pb-2 mb-3">
-        <button type="button" class="subtab active" id="bt-overview" onclick="switchBossSub('overview')">Aufträge & Zettel</button>
-        <button type="button" class="subtab" id="bt-new" onclick="switchBossSub('new')">Auftrag anlegen</button>
-        <button type="button" class="subtab" id="bt-hours" onclick="switchBossSub('hours')">Fahrer-Stunden</button>
-        <button type="button" class="subtab" id="bt-fleet" onclick="switchBossSub('fleet')">Fuhrpark</button>
+        <button class="btn btn-light btn-sm" onclick="loadAllData()">↻ Aktualisieren</button>
       </div>
 
-      <!-- Chef A: Offen / Abgeschlossen / Entwürfe / Archiv -->
-      <div id="boss-overview">
-        <div class="flex flex-wrap gap-2 mb-3 items-center justify-between">
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" class="subtab active" id="bs-offen" onclick="setBossListFilter('offen')">Offen (<span id="cntOffen">0</span>)</button>
-            <button type="button" class="subtab" id="bs-abgeschlossen" onclick="setBossListFilter('abgeschlossen')">Abgeschlossen (<span id="cntAbgeschlossen">0</span>)</button>
-            <button type="button" class="subtab" id="bs-entwurf" onclick="setBossListFilter('entwurf')">Entwürfe (<span id="cntEntwurf">0</span>)</button>
-            <button type="button" class="subtab" id="bs-archiv" onclick="setBossListFilter('archiv')">Archiv (<span id="cntArchiv">0</span>)</button>
-          </div>
-          <div id="archiveFilters" class="hidden flex flex-wrap gap-2 w-full sm:w-auto">
-            <select id="archiveCustomerFilter" class="sm:w-48" onchange="renderBossOverview()"></select>
-            <input id="archiveSearch" type="text" placeholder="Suche Rechnungsnr. ..." class="sm:w-44" oninput="renderBossOverview()" />
-          </div>
+      <!-- Blaues Stundenkonto (reine Zahlen oben) -->
+      <div class="kpi-blue no-print">
+        <div>
+          <div class="kpi-val" id="kpiTotalHours">0,0 h</div>
+          <div class="kpi-lbl">Gesamtstunden</div>
         </div>
-        <div id="bossOverviewList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
-      </div>
-
-      <!-- Chef B: Neuer Auftrag / Entwurf -->
-      <div id="boss-new" class="hidden">
-        <div class="card max-w-3xl">
-          <h2 class="text-base font-extrabold text-[#084896] mb-1">Neuer Auftrag oder Entwurf</h2>
-          <p class="text-xs text-slate-500 mb-3">Inklusive Start-Uhrzeit, Teampositionen und Fahrer-Auswahl.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="field-label" for="boDate">Datum</label>
-              <input id="boDate" type="date" />
-            </div>
-            <div>
-              <label class="field-label" for="boStartTime">Start-Uhrzeit</label>
-              <input id="boStartTime" type="time" />
-            </div>
-            <div>
-              <label class="field-label">Kunde</label>
-              <button type="button" class="picker-btn" onclick="openCustomerPicker('boss')">
-                <div>
-                  <span class="p-label">Ausgewählter Kunde</span>
-                  <span class="p-val" id="boCustomerBtnText">-- Kunde wählen --</span>
-                </div>
-                <span class="text-[#0b63ce]">▾</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="boFieldPickerWrap" class="hidden mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#bfdbfe]">
-            <label class="field-label m-0 mb-1.5">Flächen auswählen (optional, Mehrfachauswahl)</label>
-            <div id="boFieldCheckboxes" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <label class="field-label" for="boFieldNote">Flächen-Hinweis (optional)</label>
-          <input id="boFieldNote" type="text" placeholder="z. B. ca. 20 ha" />
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
-            <div>
-              <label class="field-label" for="boCategory">Hauptkategorie</label>
-              <select id="boCategory" onchange="updateBossNewForm()"></select>
-            </div>
-            <div>
-              <label class="field-label" for="boSub">Unterkategorie / Tätigkeit</label>
-              <select id="boSub"></select>
-            </div>
-          </div>
-
-          <div id="boPressenPreset" class="hidden mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#93c5fd]">
-            <div class="text-xs font-extrabold text-[#084896] mb-2">Pressen-Vorgabe (vom Fahrer vor Ort änderbar)</div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <div><label class="field-label m-0">Typ</label><select id="boBallType"><option>Rundballen</option><option>Quaderballen</option></select></div>
-              <div><label class="field-label m-0">Maß (m)</label><input id="boBallSize" type="text" value="1.30" /></div>
-              <div><label class="field-label m-0">Material</label><select id="boBallMat"><option>Gras</option><option>Heu</option><option>Stroh</option></select></div>
-              <div><label class="field-label m-0">Gras-Art</label><select id="boBallSub"><option>Silageballen</option><option>Heulageballen</option></select></div>
-              <div><label class="field-label m-0">Lagen</label><select id="boBallLayers"><option value="6">6 Lagen</option><option value="8">8 Lagen</option></select></div>
-              <div><label class="field-label m-0">Messer</label><select id="boBallKnives"><option>Keine</option><option>Halbe</option><option selected>Volle</option></select></div>
-            </div>
-          </div>
-
-          <div class="mt-4">
-            <label class="field-label m-0 mb-2">Fahrzeuge & Teampositionen</label>
-            <div id="boTeamRows" class="space-y-2.5"></div>
-            <button type="button" onclick="addBossTeamRow()" class="w-full mt-3 text-xs font-bold bg-[#e8f2ff] hover:bg-blue-100 text-[#084896] border border-[#bfdbfe] px-3 py-2.5 rounded-xl cursor-pointer">
-              + Weiteres Fahrzeug / Fahrer hinzufügen
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
-            <button type="button" onclick="saveBossOrder('entwurf')" class="w-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-3 rounded-xl border border-amber-300 cursor-pointer">
-              Als Entwurf speichern
-            </button>
-            <button type="button" onclick="saveBossOrder('offen')" class="w-full bg-[#0b63ce] hover:bg-[#0952ab] text-white font-bold py-3 rounded-xl shadow cursor-pointer">
-              Speichern & ans Team senden
-            </button>
-          </div>
+        <div>
+          <div class="kpi-val" id="kpiPaidHours">0,0 h</div>
+          <div class="kpi-lbl">Ausgezahlt</div>
+        </div>
+        <div>
+          <div class="kpi-val" id="kpiOpenHours">0,0 h</div>
+          <div class="kpi-lbl">Offen</div>
         </div>
       </div>
 
-      <!-- Chef C: Fahrer-Stunden & Verwaltung -->
-      <div id="boss-hours" class="hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="card lg:col-span-2">
-            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-              <div>
-                <h2 class="text-base font-extrabold text-[#084896]">Fahrer-Stunden & Auszahlungen</h2>
-                <p class="text-xs text-slate-500">Gesamtstunden, Auszahlungen abziehen & als PDF drucken.</p>
-              </div>
-              <button type="button" onclick="printAllDriverHoursPDF()" class="bg-[#0b63ce] text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">
-                🖨️ Alle als PDF drucken
-              </button>
-            </div>
-            <div id="bossHoursList" class="space-y-3"></div>
-          </div>
-
-          <div class="card lg:col-span-1">
-            <h3 class="text-sm font-extrabold text-[#084896] mb-1">Fahrer & Rechte verwalten</h3>
-            <p class="text-[11px] text-slate-500 mb-2">Aktiviere <strong>Verleih</strong>, damit der Fahrer selbst Verleih-Termine eintragen darf.</p>
-            <label class="field-label" for="newDriverName">Neuen Fahrer anlegen</label>
-            <div class="flex gap-2">
-              <input id="newDriverName" type="text" placeholder="Vorname / Name" />
-              <button type="button" onclick="addDriver()" class="bg-[#0b63ce] text-white text-xs font-bold px-3 rounded-xl cursor-pointer whitespace-nowrap">+ Anlegen</button>
-            </div>
-            <div id="bossDriverManageList" class="mt-4 space-y-2"></div>
-          </div>
-        </div>
+      <!-- 4 Reiter (unverändert: Offen | Abgeschlossen | Entwürfe | Archiv) -->
+      <div class="tabs no-print">
+        <button class="tab-btn active" onclick="setTab('offen', this)">Offen</button>
+        <button class="tab-btn" onclick="setTab('abgeschlossen', this)">Abgeschlossen</button>
+        <button class="tab-btn" onclick="setTab('entwurf', this)">Entwürfe</button>
+        <button class="tab-btn" onclick="setTab('archiv', this)">Archiv</button>
       </div>
 
-      <!-- Chef D: Fuhrpark -->
-      <div id="boss-fleet" class="hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="card lg:col-span-1">
-            <h2 class="text-base font-extrabold text-[#084896] mb-2">Neue Maschine anlegen</h2>
-            <label class="field-label" for="fmName">Freie Bezeichnung / Kennzeichen</label>
-            <input id="fmName" type="text" placeholder="z. B. New Holland T7.270 – CH 999" />
-            <label class="field-label" for="fmType">Typ</label>
-            <select id="fmType" onchange="document.getElementById('fmCatWrap').classList.toggle('hidden', this.value === 'Zugmaschine')">
-              <option value="Zugmaschine">Schlepper / Zugfahrzeug</option>
-              <option value="Selbstfahrer">Selbstfahrer / Lader</option>
-              <option value="Anbaugerät">Anbaugerät</option>
-              <option value="Anhänger">Anhänger / Wagen</option>
-            </select>
-            <div id="fmCatWrap" class="hidden">
-              <label class="field-label" for="fmCategory">Kategorie-Zuordnung</label>
-              <select id="fmCategory"></select>
-            </div>
-            <label class="flex items-center justify-between mt-3 text-sm font-semibold cursor-pointer">
-              <span>Im Soloverleih-Kalender anzeigen</span>
-              <input id="fmRental" type="checkbox" class="w-5 h-5 accent-[#0b63ce]" />
-            </label>
-            <button type="button" onclick="addFleetMachine()" class="w-full mt-4 bg-[#0b63ce] text-white font-bold py-3 rounded-xl shadow cursor-pointer">
-              + Maschine speichern
-            </button>
-          </div>
-          <div class="card lg:col-span-2">
-            <h3 class="text-base font-extrabold text-[#084896] mb-2">Fuhrpark-Liste</h3>
-            <div id="fleetList" class="space-y-2"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Mobile Bottom Navigation -->
-  <nav id="mobileNav">
-    <div class="grid grid-cols-6 max-w-[580px] mx-auto py-1.5 px-1">
-      <button type="button" class="nav-btn-mobile active" id="mnav-orders" onclick="switchTab('orders')"><span class="text-lg leading-none">📋</span><span>Aufträge</span></button>
-      <button type="button" class="nav-btn-mobile" id="mnav-ticket" onclick="switchTab('ticket')"><span class="text-lg leading-none">📝</span><span>Zettel</span></button>
-      <button type="button" class="nav-btn-mobile" id="mnav-time" onclick="switchTab('time')"><span class="text-lg leading-none">⏱️</span><span>Meine Zeit</span></button>
-      <button type="button" class="nav-btn-mobile" id="mnav-customers" onclick="switchTab('customers')"><span class="text-lg leading-none">📍</span><span>Kunden</span></button>
-      <button type="button" class="nav-btn-mobile" id="mnav-rental" onclick="switchTab('rental')"><span class="text-lg leading-none">📅</span><span>Verleih</span></button>
-      <button type="button" class="nav-btn-mobile" id="mnav-boss" onclick="switchTab('boss')"><span class="text-lg leading-none">📊</span><span>Chef</span></button>
-    </div>
-  </nav>
-
-  <!-- UNIVERSAL POP-UP AUSWAHLFENSTER -->
-  <div id="pickerModal" class="modal-backdrop hidden" onclick="if(event.target.id==='pickerModal') closeModal('pickerModal')">
-    <div class="modal-panel">
-      <div class="flex justify-between items-center pb-2 mb-3 border-b border-slate-200">
-        <h3 class="font-extrabold text-[#084896]" id="pickerTitle">Auswählen</h3>
-        <button type="button" onclick="closeModal('pickerModal')" class="text-sm font-bold bg-[#e8f2ff] px-2.5 py-1 rounded-lg cursor-pointer">✕</button>
-      </div>
-      <div id="pickerOptions" class="space-y-2"></div>
+      <div id="ordersList"></div>
     </div>
   </div>
 
-  <!-- MODAL: Fahrer / Chef wechseln -->
-  <div id="userSwitchModal" class="modal-backdrop hidden" onclick="if(event.target.id==='userSwitchModal') closeModal('userSwitchModal')">
-    <div class="modal-panel">
-      <div class="flex justify-between items-center pb-2 mb-3 border-b border-slate-200">
-        <h3 class="font-extrabold text-[#084896]">Benutzer wechseln</h3>
-        <button type="button" onclick="closeModal('userSwitchModal')" class="text-sm font-bold bg-[#e8f2ff] px-2.5 py-1 rounded-lg cursor-pointer">✕</button>
+  <!-- MODAL: AUFTRAG ANLEGEN / BEARBEITEN -->
+  <div id="orderModal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="margin:0;" id="orderModalTitle">Neuer Auftrag</h3>
+        <button class="btn btn-light btn-sm" onclick="closeModal('orderModal')">✕</button>
       </div>
-      <div id="userSwitchGrid" class="grid grid-cols-2 gap-2"></div>
+      <input type="hidden" id="editOrderId" />
+      <div class="row-2">
+        <div class="form-group">
+          <label>Datum</label>
+          <input type="date" id="ordDate" />
+        </div>
+        <div class="form-group">
+          <label>Arbeit / Tätigkeit</label>
+          <input type="text" id="ordWork" placeholder="z. B. Mais häckseln" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Kunde</label>
+          <select id="ordCustomer" onchange="populateFieldSelect()"></select>
+        </div>
+        <div class="form-group">
+          <label>Fläche</label>
+          <select id="ordField"></select>
+        </div>
+      </div>
+      <!-- Zusätzliche Fläche direkt beim Kunden speichern -->
+      <div class="card" style="background:#f8fafc;padding:10px;margin-bottom:12px;">
+        <label style="margin-bottom:6px;">Neue Fläche direkt beim Kunden speichern</label>
+        <div class="flex-between">
+          <input type="text" id="newFieldInput" placeholder="z. B. Großer Kamp (12 ha)" style="flex:1;" />
+          <button type="button" class="btn btn-light btn-sm" onclick="saveNewFieldToCustomer()">+ Speichern</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select id="ordStatus">
+          <option value="offen">Offen</option>
+          <option value="entwurf">Entwurf</option>
+          <option value="abgeschlossen">Abgeschlossen</option>
+          <option value="archiv">Archiv</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Team-Positionen (Fahrer & Rolle)</label>
+        <div id="ordPositionsBox"></div>
+        <button type="button" class="btn btn-light btn-sm" onclick="addPositionRow()">+ Fahrer hinzufügen</button>
+      </div>
+
+      <div class="form-group">
+        <label>Notiz (optional)</label>
+        <textarea id="ordNote" rows="2"></textarea>
+      </div>
+
+      <div class="flex-between">
+        <button type="button" class="btn btn-light" onclick="closeModal('orderModal')">Abbrechen</button>
+        <button type="button" class="btn btn-primary" onclick="saveOrder()">Speichern</button>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL: Weiteren Fahrer dazuholen -->
-  <div id="addDriverModal" class="modal-backdrop hidden" onclick="if(event.target.id==='addDriverModal') closeModal('addDriverModal')">
-    <div class="modal-panel">
-      <div class="flex justify-between items-center pb-2 mb-3 border-b border-slate-200">
-        <h3 class="font-extrabold text-[#084896]">+ Weiteren Fahrer dazuholen</h3>
-        <button type="button" onclick="closeModal('addDriverModal')" class="text-sm font-bold bg-[#e8f2ff] px-2.5 py-1 rounded-lg cursor-pointer">✕</button>
+  <!-- MODAL: DETAILANSICHT / FAHRER-EINTRAG / PDF-DRUCK -->
+  <div id="detailModal" class="modal-bg">
+    <div class="modal print-a4">
+      <div class="modal-header no-print">
+        <h3 style="margin:0;">Auftragsdetails</h3>
+        <div class="chip-row" style="margin:0;">
+          <button class="btn btn-light btn-sm" onclick="window.print()">🖨️ PDF / Drucken</button>
+          <button class="btn btn-light btn-sm" onclick="closeModal('detailModal')">✕</button>
+        </div>
       </div>
-      <input type="hidden" id="adOrderId" />
-      <label class="field-label" for="adDriver">Kollege</label>
-      <select id="adDriver"></select>
-      <label class="field-label" for="adRole">Teamposition / Aufgabe</label>
-      <input id="adRole" type="text" placeholder="z. B. Abfahrer, 2. Presse, Walzen" />
-      <label class="field-label" for="adMachine">Fahrzeug / Gerät</label>
-      <input id="adMachine" type="text" placeholder="z. B. New Holland T7.270 – CH 780" />
-      <button type="button" onclick="confirmAddDriver()" class="w-full mt-4 bg-[#0b63ce] text-white font-bold py-3 rounded-xl cursor-pointer">Fahrer hinzufügen</button>
+      <div id="detailContent"></div>
     </div>
   </div>
 
-  <!-- MODAL: Rechnung gestellt -->
-  <div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target.id==='invoiceModal') closeModal('invoiceModal')">
-    <div class="modal-panel">
-      <div class="flex justify-between items-center pb-2 mb-3 border-b border-slate-200">
-        <h3 class="font-extrabold text-[#084896]">Rechnung gestellt → Archiv</h3>
-        <button type="button" onclick="closeModal('invoiceModal')" class="text-sm font-bold bg-[#e8f2ff] px-2.5 py-1 rounded-lg cursor-pointer">✕</button>
+  <!-- MODAL: AUSZAHLUNGEN IM ZEITVERLAUF -->
+  <div id="payoutModal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="margin:0;">Auszahlungen im Zeitverlauf</h3>
+        <button class="btn btn-light btn-sm" onclick="closeModal('payoutModal')">✕</button>
       </div>
-      <input type="hidden" id="invOrderId" />
-      <p class="text-xs text-slate-600 mb-2">Bitte gib die Rechnungsnummer ein. Der Zettel wandert anschließend ins Archiv.</p>
-      <label class="field-label" for="invNumber">Rechnungsnummer</label>
-      <input id="invNumber" type="text" placeholder="z. B. RE-2026-0412" />
-      <button type="button" onclick="confirmInvoice()" class="w-full mt-4 bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-xl cursor-pointer">✓ Als abgerechnet archivieren</button>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Fahrer</label>
+          <select id="payUser"></select>
+        </div>
+        <div class="form-group">
+          <label>Datum</label>
+          <input type="date" id="payDate" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Stunden</label>
+          <input type="number" step="0.25" id="payHours" placeholder="z. B. 20" />
+        </div>
+        <div class="form-group">
+          <label>Hinweis</label>
+          <input type="text" id="payNote" placeholder="z. B. Abrechnung Dez" />
+        </div>
+      </div>
+      <button class="btn btn-accent btn-sm" onclick="addPayout()" style="margin-bottom:14px;">+ Auszahlung buchen</button>
+      <div id="payoutList"></div>
     </div>
   </div>
 
-  <!-- MODAL: Fahrer-Auszahlung -->
-  <div id="payoutModal" class="modal-backdrop hidden" onclick="if(event.target.id==='payoutModal') closeModal('payoutModal')">
-    <div class="modal-panel">
-      <div class="flex justify-between items-center pb-2 mb-3 border-b border-slate-200">
-        <h3 class="font-extrabold text-[#084896]" id="payoutTitle">Auszahlung / Stunden abziehen</h3>
-        <button type="button" onclick="closeModal('payoutModal')" class="text-sm font-bold bg-[#e8f2ff] px-2.5 py-1 rounded-lg cursor-pointer">✕</button>
+  <!-- MODAL: TEAM & KUNDEN -->
+  <div id="masterModal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="margin:0;">Team, Kunden & Testdaten</h3>
+        <button class="btn btn-light btn-sm" onclick="closeModal('masterModal')">✕</button>
       </div>
-      <input type="hidden" id="poDriverName" />
-      <label class="field-label" for="poPaidHours">Bereits ausgezahlte Stunden (Gesamt)</label>
-      <input id="poPaidHours" type="number" step="0.5" min="0" placeholder="z. B. 12.5" />
-      <label class="field-label" for="poNote">Hinweis / Status (z. B. Minijob Dez bezahlt)</label>
-      <input id="poNote" type="text" placeholder="z. B. Ausgezahlt bis 15.12.2026" />
-      <button type="button" onclick="confirmPayout()" class="w-full mt-4 bg-[#0b63ce] text-white font-bold py-3 rounded-xl cursor-pointer">Speichern</button>
-    </div>
-  </div>
-
-  <!-- MODAL: Detailansicht (PC & Mobile!) -->
-  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target.id==='detailModal') closeModal('detailModal')">
-    <div class="modal-panel">
-      <div class="flex justify-between items-center pb-2 mb-3 border-b border-slate-200">
-        <h3 class="font-extrabold text-[#084896]">Auftrags- & Zettel-Details</h3>
-        <button type="button" onclick="closeModal('detailModal')" class="text-sm font-bold bg-[#e8f2ff] px-2.5 py-1 rounded-lg cursor-pointer">✕</button>
+      <h4>Team & PINs</h4>
+      <div id="teamList" style="margin-bottom:12px;"></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4>Neuer Kunde</h4>
+      <div class="flex-between" style="margin-bottom:12px;">
+        <input type="text" id="newCustName" placeholder="Kundenname" style="flex:1;" />
+        <button class="btn btn-primary btn-sm" onclick="addCustomer()">+ Anlegen</button>
       </div>
-      <div id="detailModalBody"></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4>Testdaten aufräumen</h4>
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
+        Löscht alle Aufträge und Auszahlungen in der Cloud. Fahrer-PINs und Kunden/Flächen bleiben erhalten.
+      </p>
+      <button class="btn btn-danger btn-sm" onclick="resetTestData()">🗑️ Alle Aufträge & Auszahlungen zurücksetzen</button>
     </div>
   </div>
 
   <script>
-    const CATEGORIES = {
-      'Grünland': { icon: '🌿', subs: ['Mähen', 'Wenden / Kreiseln', 'Schwaden'] },
-      'Düngung': { icon: '💧', subs: ['Gülle fahren', 'Gülle zubringen / auslagern', 'Festmist streuen'] },
-      'Ernte / Häckseln': { icon: '🌽', subs: ['Gras häckseln', 'Mais häckseln'] },
-      'Pressen': { icon: '📦', subs: [] },
-      'Transportarbeiten': { icon: '🚚', subs: [] },
-      'Teleskopladerarbeiten': { icon: '🏗️', subs: [] },
-      'Bodenbearbeitung': { icon: '⚙️', subs: ['Scheibeneggen', 'Grubbern'] },
-      'Sonstiges': { icon: '🧰', subs: [] }
+    // === SUPABASE KONFIGURATION ===
+    const SUPABASE_URL = 'https://lhtiyrwsvavouhsmazrz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_FCzqvWXFxStxRp3J_A6LmA_SU3SwsaL';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const DEFAULT_APP_DATA = {
+      users: [
+        { id: 'chef', name: 'Chef (Cloer)', role: 'chef', pin: '1234', canRent: true },
+        { id: 'jan', name: 'Jan', role: 'fahrer', pin: '1111', canRent: true },
+        { id: 'michael', name: 'Michael', role: 'fahrer', pin: '2222', canRent: false },
+        { id: 'paul', name: 'Paul', role: 'fahrer', pin: '3333', canRent: false },
+        { id: 'dirk', name: 'Dirk', role: 'fahrer', pin: '4444', canRent: false },
+        { id: 'kundenfahrer', name: 'Kundenfahrer (solo)', role: 'fahrer', pin: '5555', canRent: false }
+      ],
+      customers: [
+        { id: 'c1', name: 'Hof Meyer', fields: ['Hauswiese', 'Nordkamp'] },
+        { id: 'c2', name: 'Schulte GbR', fields: ['Moorweg', 'Silagefläche Süd'] }
+      ],
+      payouts: []
     };
 
-    const STORE_KEY = 'agrarlohn_app_final_v7';
+    let appData = structuredClone(DEFAULT_APP_DATA);
+    let orders = [];
+    let currentUser = null;
+    let currentTab = 'offen';
 
-    function initialData() {
-      return {
-        currentUser: 'Michael',
-        users: [
-          { name: 'Michael', role: 'driver', canManageRental: true },
-          { name: 'Jan', role: 'driver', canManageRental: false },
-          { name: 'Dominik', role: 'driver', canManageRental: false },
-          { name: 'Dirk', role: 'driver', canManageRental: false },
-          { name: 'Nico', role: 'driver', canManageRental: false },
-          { name: 'Paul', role: 'driver', canManageRental: false },
-          { name: 'Chef', role: 'chef', canManageRental: true }
-        ],
-        driverPayouts: {},
-        customers: [
-          {
-            id: 'c1', name: 'Tabken', note: 'Hauptbetrieb', addedBy: null,
-            fields: [
-              { id: 'fl1', name: 'Hofwiese (ca. 20 ha)', gps: '52.7124, 8.2145', addedBy: null },
-              { id: 'fl2', name: 'Südweide (11 ha)', gps: '52.7089, 8.2190', addedBy: null }
-            ]
-          },
-          {
-            id: 'c2', name: 'Tapphorn', note: '', addedBy: null,
-            fields: [
-              { id: 'fl3', name: 'Nordfeld (ca. 35 ha)', gps: '52.7251, 8.2033', addedBy: null },
-              { id: 'fl4', name: 'Am Mühlenbach (14 ha)', gps: '52.7290, 8.2112', addedBy: 'Michael' }
-            ]
-          },
-          {
-            id: 'c3', name: 'Tönnies', note: '', addedBy: null,
-            fields: [
-              { id: 'fl5', name: 'Krummer Acker (18 ha)', gps: '52.6991, 8.2340', addedBy: null }
-            ]
-          }
-        ],
-        fleet: [
-          { id: 's1', name: 'New Holland T7.270 – CH 780', type: 'Zugmaschine', category: '', isRental: false, active: true },
-          { id: 's2', name: 'New Holland T7.270 – CH 240', type: 'Zugmaschine', category: '', isRental: false, active: true },
-          { id: 's3', name: 'New Holland T7.210 – CH 760', type: 'Zugmaschine', category: '', isRental: false, active: true },
-          { id: 's4', name: 'New Holland T7.300 – CH 310', type: 'Zugmaschine', category: '', isRental: false, active: true },
-          { id: 's5', name: 'Deutz 7250 TTV – CH 280', type: 'Zugmaschine', category: '', isRental: false, active: true },
-          { id: 's6', name: 'John Deere (Fremdfahrzeug)', type: 'Zugmaschine', category: '', isRental: false, active: true },
-          { id: 'sf1', name: 'Claas Jaguar 960 (Häcksler) – CH 990', type: 'Selbstfahrer', category: 'Ernte / Häckseln', isRental: false, active: true },
-          { id: 'sf2', name: 'Merlo 50.8 (Teleskoplader) – CH 390', type: 'Selbstfahrer', category: 'Teleskopladerarbeiten', isRental: false, active: true },
-          { id: 'p1', name: 'Claas Rollant 455 Uniwrap', type: 'Anbaugerät', category: 'Pressen', isRental: false, active: true },
-          { id: 'p2', name: 'Claas Variant 480 RC', type: 'Anbaugerät', category: 'Pressen', isRental: false, active: true },
-          { id: 'p3', name: 'Kuhn VBP 3195', type: 'Anbaugerät', category: 'Pressen', isRental: false, active: true },
-          { id: 'p4', name: 'Krone Big Pack 1270 VC MultiBale', type: 'Anbaugerät', category: 'Pressen', isRental: false, active: true },
-          { id: 'p5', name: 'Kverneland Scorpion (Packenballenwickler)', type: 'Anbaugerät', category: 'Pressen', isRental: false, active: true },
-          { id: 'e1', name: 'Strautmann Giga-Trailer 1', type: 'Anhänger', category: 'Ernte / Häckseln', isRental: false, active: true },
-          { id: 'e2', name: 'Strautmann Giga-Trailer 2', type: 'Anhänger', category: 'Ernte / Häckseln', isRental: false, active: true },
-          { id: 'e3', name: 'Strautmann Giga-Trailer 3', type: 'Anhänger', category: 'Ernte / Häckseln', isRental: false, active: true },
-          { id: 'e4', name: 'Strautmann Giga-Trailer 4', type: 'Anhänger', category: 'Ernte / Häckseln', isRental: false, active: true },
-          { id: 'e5', name: 'Strautmann Giga-Trailer 5', type: 'Anhänger', category: 'Ernte / Häckseln', isRental: false, active: true },
-          { id: 'w1', name: 'Graswalzer', type: 'Anbaugerät', category: 'Ernte / Häckseln', isRental: false, active: true },
-          { id: 'w2', name: 'Maiswalzer', type: 'Anbaugerät', category: 'Ernte / Häckseln', isRental: false, active: true },
-          { id: 'd1', name: 'Kotte PT 18.5 (Güllefass)', type: 'Anhänger', category: 'Düngung', isRental: false, active: true },
-          { id: 'd2', name: 'Briri Roadmaster 26 – CH 230', type: 'Anhänger', category: 'Düngung', isRental: true, active: true },
-          { id: 'd3', name: 'Strautmann Streublitz VS 2005', type: 'Anhänger', category: 'Düngung', isRental: false, active: true },
-          { id: 'g1', name: 'Krone EasyCut B 870 CV Collect', type: 'Anbaugerät', category: 'Grünland', isRental: false, active: true },
-          { id: 'g2', name: 'Claas Front- & Heck-Kombination', type: 'Anbaugerät', category: 'Grünland', isRental: false, active: true },
-          { id: 'g3', name: 'Claas Heckmähwerk', type: 'Anbaugerät', category: 'Grünland', isRental: true, active: true },
-          { id: 'g4', name: 'Krone Vendro 900', type: 'Anbaugerät', category: 'Grünland', isRental: false, active: true },
-          { id: 'g5', name: 'Krone TC 880 (1)', type: 'Anbaugerät', category: 'Grünland', isRental: true, active: true },
-          { id: 'g6', name: 'Krone TC 880 (2)', type: 'Anbaugerät', category: 'Grünland', isRental: true, active: true },
-          { id: 'g7', name: 'Krone TC 1370', type: 'Anbaugerät', category: 'Grünland', isRental: false, active: true },
-          { id: 'b1', name: 'Horsch Joker 3 m (mit Sääufsatz)', type: 'Anbaugerät', category: 'Bodenbearbeitung', isRental: true, active: true },
-          { id: 'b2', name: 'Horsch Joker 3 m (ohne Sääufsatz)', type: 'Anbaugerät', category: 'Bodenbearbeitung', isRental: true, active: true },
-          { id: 'b3', name: 'Fliegl Grubber', type: 'Anbaugerät', category: 'Bodenbearbeitung', isRental: false, active: true },
-          { id: 't1', name: 'Mulde – CH 610', type: 'Anhänger', category: 'Transportarbeiten', isRental: false, active: true }
-        ],
-        orders: [
-          {
-            id: 1,
-            status: 'offen',
-            date: '2026-12-18',
-            startTime: '15:00',
-            customer: 'Tabken',
-            selectedFields: ['Hofwiese (ca. 20 ha)', 'Südweide (11 ha)'],
-            fieldNote: '',
-            fieldNoteGps: '',
-            category: 'Pressen',
-            subCategory: '',
-            team: [
-              { role: 'Fahrer', tractor: 'New Holland T7.270 – CH 780', implement: 'Claas Rollant 455 Uniwrap', driver: 'Michael', extName: '', soloTime: '', startH: '15', startM: '00', stopH: '18', stopM: '30', pause: 0 }
-            ],
-            presetBaling: { type: 'Rundballen', size: '1.30', material: 'Gras', subMaterial: 'Silageballen', layers: '6', knives: 'Volle' },
-            balingEntries: [],
-            ticketSubmittedBy: [],
-            timeLoggedBy: [],
-            hectares: '',
-            start: '', stop: '', pause: 0, netto: '', nettoMinutes: 0,
-            dieselMode: 'liter', dieselLiters: '',
-            note: 'Kunde möchte ab 15:00 Uhr pressen.',
-            invoiceNo: ''
-          },
-          {
-            id: 2,
-            status: 'offen',
-            date: '2026-12-18',
-            startTime: '07:30',
-            customer: 'Tapphorn',
-            selectedFields: ['Nordfeld (ca. 35 ha)'],
-            fieldNote: '',
-            fieldNoteGps: '',
-            category: 'Ernte / Häckseln',
-            subCategory: 'Gras häckseln',
-            team: [
-              { role: 'Häcksler', tractor: 'Claas Jaguar 960 (Häcksler) – CH 990', implement: '', driver: 'Jan', extName: '', soloTime: '', startH: '07', startM: '30', stopH: '15', stopM: '00', pause: 30 },
-              { role: 'Abfahrer', tractor: 'New Holland T7.270 – CH 780', implement: 'Strautmann Giga-Trailer 1', driver: 'Michael', extName: '', soloTime: '', startH: '08', startM: '00', stopH: '15', stopM: '00', pause: 30 },
-              { role: 'Wagen solo (Kunde)', tractor: 'Kundenfahrzeug', implement: 'Solo-Wagen', driver: '', extName: '', soloTime: '', startH: '08', startM: '00', stopH: '12', stopM: '00', pause: 0 }
-            ],
-            presetBaling: null,
-            balingEntries: [],
-            ticketSubmittedBy: [],
-            timeLoggedBy: [],
-            hectares: '',
-            start: '', stop: '', pause: 0, netto: '', nettoMinutes: 0,
-            dieselMode: 'liter', dieselLiters: '',
-            note: 'Die Zeit-Uhr öffnet sich direkt in deiner eigenen Position.',
-            invoiceNo: ''
-          },
-          {
-            id: 3,
-            status: 'entwurf',
-            date: '2026-12-19',
-            startTime: '08:00',
-            customer: 'Tönnies',
-            selectedFields: ['Krummer Acker (18 ha)'],
-            fieldNote: '',
-            fieldNoteGps: '',
-            category: 'Düngung',
-            subCategory: 'Festmist streuen',
-            team: [
-              { role: 'Miststreuer', tractor: 'New Holland T7.300 – CH 310', implement: 'Strautmann Streublitz VS 2005', driver: '', extName: '', soloTime: '', startH: '08', startM: '00', stopH: '12', stopM: '00', pause: 0 }
-            ],
-            presetBaling: null,
-            balingEntries: [],
-            ticketSubmittedBy: [],
-            timeLoggedBy: [],
-            hectares: '',
-            start: '', stop: '', pause: 0, netto: '', nettoMinutes: 0,
-            dieselMode: 'liter', dieselLiters: '',
-            note: 'Entwurf – Fahrer noch zuweisen.',
-            invoiceNo: ''
-          }
-        ],
-        driverTimes: [
-          { id: 101, driver: 'Michael', date: '2026-12-17', mode: 'Meine Aufträge', detail: 'Tönnies – Mähen', start: '07:00', stop: '15:30', pause: 30, nettoMin: 480, netto: '8 Std. 0 Min.' },
-          { id: 102, driver: 'Michael', date: '2026-12-16', mode: 'Hoftage', detail: 'Werkstatt: Schwader repariert', start: '08:00', stop: '12:00', pause: 0, nettoMin: 240, netto: '4 Std. 0 Min.' }
-        ],
-        rentals: [
-          { id: 201, date: '2026-12-20', machine: 'Horsch Joker 3 m (mit Sääufsatz)', customer: 'Tapphorn', note: 'ca. 20 ha' },
-          { id: 202, date: '2026-12-21', machine: 'Krone TC 880 (1)', customer: 'Tönnies', note: 'ca. 12 ha' }
-        ]
-      };
+    function setSyncStatus(ok) {
+      const dot = document.getElementById('syncDot');
+      if (dot) dot.className = 'sync-dot' + (ok ? '' : ' offline');
     }
 
-    let state = (() => {
+    async function loadAllData() {
       try {
-        const raw = localStorage.getItem(STORE_KEY);
-        return raw ? JSON.parse(raw) : initialData();
-      } catch (e) { return initialData(); }
-    })();
-
-    function save() {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    let ordersSub = 'open';
-    let activeOrderId = null;
-    let ticketCustomer = '';
-    let ticketCat = 'Grünland';
-    let ticketSub = 'Mähen';
-    let ticketFreeText = '';
-    let ticketSelectedFields = [];
-    let ticketSlurryDistributor = 'Schleppschlauch / Schleppschuh';
-    let ticketSlurryUnits = '';
-    let ticketTillageStreu = 'Ohne Zwischenfruchtstreuer';
-    let ticketHectares = '';
-    let ticketDieselMode = 'liter';
-    let ticketTeam = [];
-    let balingEntries = [];
-    let balingErrors = [];
-    let timeMainMode = 'Meine Aufträge';
-    let yardSub = 'Waschen';
-    let precheckOrderId = null;
-    let selectedViewCustomer = 'Tabken';
-    let bossListFilter = 'offen';
-    let selectedBossOrderId = null;
-    let bossCustomer = '';
-    let bossSelectedFields = [];
-    let bossNewTeam = [blankTeamRow('')];
-
-    function blankTeamRow(driverName) {
-      return { role: 'Fahrer', tractor: 'New Holland T7.270 – CH 780', implement: '', driver: driverName || '', extName: '', soloTime: '', startH: '08', startM: '00', stopH: '12', stopM: '00', pause: 0 };
-    }
-    function ensureTimeFields(t) {
-      if (t.startH === undefined) t.startH = '08';
-      if (t.startM === undefined) t.startM = '00';
-      if (t.stopH === undefined) t.stopH = '12';
-      if (t.stopM === undefined) t.stopM = '00';
-      if (t.pause === undefined) t.pause = 0;
-      return t;
-    }
-
-    function toast(msg, isErr = false) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = isErr ? 'show error' : 'show';
-      clearTimeout(window._tt);
-      window._tt = setTimeout(() => el.classList.remove('show'), 2700);
-    }
-    function fmtDate(iso) {
-      if (!iso || !iso.includes('-')) return iso || '-';
-      const [y, m, d] = iso.split('-');
-      return `${d}.${m}.${y}`;
-    }
-    function comma(v) { return String(v || '').replace('.', ','); }
-    function pad2(n) { return String(Math.max(0, parseInt(n || '0', 10))).padStart(2, '0'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-    function isChefUser() { return state.users.find(u => u.name === state.currentUser)?.role === 'chef'; }
-    function canUserManageRental() {
-      const u = state.users.find(x => x.name === state.currentUser);
-      return Boolean(u && (u.role === 'chef' || u.canManageRental));
-    }
-    function isExternalRole(role) { return role === 'Wagen solo (Kunde)' || role === 'Zubringer solo (Kunde)' || role === 'Subunternehmer / Fremdfahrer'; }
-
-    function getRolesForCategory(cat, sub) {
-      if (cat === 'Ernte / Häckseln') return ['Häcksler', 'Abfahrer', 'Wagen solo (Kunde)', 'Walzer', 'Subunternehmer / Fremdfahrer'];
-      if (cat === 'Düngung' && sub === 'Gülle fahren') return ['Güllefass', 'Zubringer', 'Zubringer solo (Kunde)', 'Subunternehmer / Fremdfahrer'];
-      if (cat === 'Düngung' && sub === 'Gülle zubringen / auslagern') return ['Zubringer', 'Subunternehmer / Fremdfahrer'];
-      if (cat === 'Düngung' && sub === 'Festmist streuen') return ['Miststreuer', 'Teleskoplader / Radlader', 'Subunternehmer / Fremdfahrer'];
-      return ['Fahrer', 'Subunternehmer / Fremdfahrer'];
-    }
-
-    function openPickerModal(title, options, onSelect) {
-      document.getElementById('pickerTitle').textContent = title;
-      const box = document.getElementById('pickerOptions');
-      box.innerHTML = options.map((opt, idx) => `
-        <button type="button" class="select-option-btn" data-idx="${idx}">
-          <span>${opt.label}</span>
-          ${opt.badge ? `<span class="badge ${opt.badgeClass || 'badge-blue'}">${opt.badge}</span>` : `<span class="text-[#0b63ce] text-xs">Wählen</span>`}
-        </button>
-      `).join('') || `<div class="text-xs text-slate-500 text-center py-4">Keine Einträge vorhanden.</div>`;
-      box.querySelectorAll('.select-option-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          onSelect(options[+btn.dataset.idx].value);
-          closeModal('pickerModal');
-        });
-      });
-      document.getElementById('pickerModal').classList.remove('hidden');
-    }
-
-    function openCustomerPicker(target) {
-      const opts = state.customers.map(c => ({
-        value: c.name,
-        label: c.name + (c.note ? ` (${c.note})` : ''),
-        badge: `${c.fields.length} Schläge`
-      }));
-      openPickerModal('Kunde auswählen', opts, val => {
-        if (target === 'ticket') {
-          ticketCustomer = val;
-          ticketSelectedFields = [];
-          document.getElementById('tCustomerBtnText').textContent = val;
-          renderTicketFieldPicker();
-        } else if (target === 'view') {
-          selectedViewCustomer = val;
-          renderCustomersTab();
-        } else if (target === 'boss') {
-          bossCustomer = val;
-          bossSelectedFields = [];
-          document.getElementById('boCustomerBtnText').textContent = val;
-          renderBossFieldPicker();
+        const [{ data: cfg, error: e1 }, { data: ordRows, error: e2 }] = await Promise.all([
+          sb.from('app_data').select('data').eq('id', 'main').maybeSingle(),
+          sb.from('orders').select('*').order('date', { ascending: false })
+        ]);
+        if (e1 || e2) throw (e1 || e2);
+        if (cfg && cfg.data && Array.isArray(cfg.data.users)) {
+          appData = cfg.data;
+        } else {
+          await saveAppData();
         }
-      });
-    }
-
-    function openRolePicker(scope, idx) {
-      const cat = scope === 'ticket' ? ticketCat : document.getElementById('boCategory').value;
-      const sub = scope === 'ticket' ? ticketSub : document.getElementById('boSub').value;
-      const roles = getRolesForCategory(cat, sub);
-      openPickerModal('Teamposition auswählen', roles.map(r => ({ value: r, label: r })), val => {
-        const arr = scope === 'ticket' ? ticketTeam : bossNewTeam;
-        arr[idx].role = val;
-        if (isExternalRole(val)) arr[idx].driver = '';
-        if (scope === 'ticket') renderTicketTeamRows(); else renderBossTeamRows();
-      });
-    }
-
-    function openTractorPicker(scope, idx) {
-      const cat = scope === 'ticket' ? ticketCat : document.getElementById('boCategory').value;
-      const list = state.fleet.filter(f => f.active && (
-        f.type === 'Zugmaschine' ||
-        (f.type === 'Selbstfahrer' && (!f.category || f.category === cat || cat === 'Ernte / Häckseln' || cat === 'Teleskopladerarbeiten' || cat === 'Düngung'))
-      ));
-      const opts = list.map(f => ({
-        value: f.name, label: f.name,
-        badge: f.type === 'Selbstfahrer' ? 'Selbstfahrer' : (f.name.includes('Fremd') ? 'Fremd' : 'Schlepper'),
-        badgeClass: f.name.includes('Fremd') ? 'badge-warn' : 'badge-blue'
-      }));
-      opts.push({ value: 'Kundenfahrzeug', label: 'Kundenfahrzeug / Eigenleistung', badge: 'Kunde', badgeClass: 'badge-gray' });
-      openPickerModal('Schlepper / Fahrzeug auswählen', opts, val => {
-        const arr = scope === 'ticket' ? ticketTeam : bossNewTeam;
-        arr[idx].tractor = val;
-        if (scope === 'ticket') renderTicketTeamRows(); else renderBossTeamRows();
-      });
-    }
-
-    function openImplementPicker(scope, idx) {
-      const cat = scope === 'ticket' ? ticketCat : document.getElementById('boCategory').value;
-      const filtered = state.fleet.filter(f => f.active && (f.type === 'Anbaugerät' || f.type === 'Anhänger') && (!f.category || f.category === cat));
-      const opts = [{ value: '', label: 'Kein Anbaugerät / Ohne', badge: 'Leer', badgeClass: 'badge-gray' }]
-        .concat(filtered.map(f => ({
-          value: f.name, label: f.name,
-          badge: f.isRental ? 'Soloverleih' : (f.category || f.type),
-          badgeClass: f.isRental ? 'badge-green' : 'badge-blue'
-        })));
-      openPickerModal(`Anbaugerät / Wagen (${cat})`, opts, val => {
-        const arr = scope === 'ticket' ? ticketTeam : bossNewTeam;
-        arr[idx].implement = val;
-        if (scope === 'ticket') renderTicketTeamRows(); else renderBossTeamRows();
-      });
-    }
-
-    function openDriverPicker(scope, idx) {
-      const drivers = state.users.filter(u => u.role === 'driver');
-      const opts = [{ value: '', label: '-- Kein Fahrer (Entwurf) --', badge: 'Leer', badgeClass: 'badge-gray' }]
-        .concat(drivers.map(d => ({ value: d.name, label: d.name, badge: 'Fahrer' })));
-      openPickerModal('Fahrer auswählen', opts, val => {
-        const arr = scope === 'ticket' ? ticketTeam : bossNewTeam;
-        arr[idx].driver = val;
-        if (scope === 'ticket') renderTicketTeamRows(); else renderBossTeamRows();
-      });
-    }
-
-    function openUserSwitchModal() {
-      document.getElementById('userSwitchGrid').innerHTML = state.users.map(u => `
-        <button type="button" onclick="switchUser('${u.name}')" class="pill py-3 ${u.name === state.currentUser ? 'active' : ''}">
-          ${u.role === 'chef' ? '📊 ' : '🚜 '}${u.name}
-        </button>
-      `).join('');
-      document.getElementById('userSwitchModal').classList.remove('hidden');
-    }
-    function switchUser(name) {
-      state.currentUser = name;
-      save();
-      updateUserBadges();
-      closeModal('userSwitchModal');
-      toast('Angemeldet als ' + name);
-      if (isChefUser()) switchTab('boss');
-      else switchTab('orders');
-    }
-    function updateUserBadges() {
-      document.getElementById('headerUser').textContent = state.currentUser;
-      document.getElementById('sidebarUser').textContent = state.currentUser;
-    }
-
-    function stepTime(id, delta, max, cb) {
-      const el = document.getElementById(id);
-      let v = parseInt(el.value || '0', 10) + delta;
-      if (v > max) v = 0;
-      if (v < 0) v = max === 59 ? 55 : max;
-      el.value = pad2(v);
-      window[cb]();
-    }
-    function padAndCalc(id, max, cb) {
-      const el = document.getElementById(id);
-      let v = parseInt(el.value || '0', 10);
-      if (isNaN(v)) v = 0;
-      el.value = Math.min(max, Math.max(0, v));
-      window[cb]();
-    }
-    function calcMinutes(sh, sm, eh, em, pause) {
-      let d = (eh * 60 + em) - (sh * 60 + sm);
-      if (d < 0) d += 24 * 60;
-      const m = Math.max(0, d - pause);
-      return { min: m, text: `${Math.floor(m / 60)} Std. ${m % 60} Min.` };
-    }
-    function calcTimeNetto() {
-      const r = calcMinutes(+tmStartH.value, +tmStartM.value, +tmStopH.value, +tmStopM.value, +tmPause.value || 0);
-      document.getElementById('tmNetto').textContent = r.text;
-      return r;
-    }
-
-    // Uhr pro Teamposition steuern
-    function stepTeamTime(scope, idx, field, delta, max) {
-      const arr = scope === 'ticket' ? ticketTeam : bossNewTeam;
-      const t = ensureTimeFields(arr[idx]);
-      let v = parseInt(t[field] || '0', 10) + delta;
-      if (v > max) v = 0;
-      if (v < 0) v = max === 59 ? 55 : max;
-      t[field] = pad2(v);
-      updateTeamTimeSummary(t);
-      if (scope === 'ticket') renderTicketTeamRows(); else renderBossTeamRows();
-    }
-    function setTeamTimeField(scope, idx, field, val) {
-      const arr = scope === 'ticket' ? ticketTeam : bossNewTeam;
-      const t = ensureTimeFields(arr[idx]);
-      t[field] = field === 'pause' ? Math.max(0, parseInt(val || '0', 10) || 0) : pad2(val);
-      updateTeamTimeSummary(t);
-      const netEl = document.getElementById(`teamNetto_${scope}_${idx}`);
-      if (netEl) netEl.textContent = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0).text;
-    }
-    function updateTeamTimeSummary(t) {
-      const r = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0);
-      t.soloTime = `${pad2(t.startH)}:${pad2(t.startM)} – ${pad2(t.stopH)}:${pad2(t.stopM)} Uhr (${r.text})`;
-    }
-
-    const TITLES = { orders: 'Aufträge', ticket: 'Kundenzettel', time: 'Meine Zeit', customers: 'Kunden & Flächen', rental: 'Verleih', boss: 'Chef-Modus' };
-    function switchTab(tab) {
-      ['orders', 'ticket', 'time', 'customers', 'rental', 'boss'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        document.getElementById('mnav-' + t)?.classList.toggle('active', t === tab);
-        document.getElementById('dnav-' + t)?.classList.toggle('active', t === tab);
-      });
-      document.getElementById('headerTitle').textContent = TITLES[tab];
-      if (tab === 'orders') renderOrders();
-      if (tab === 'ticket') renderTicketUI();
-      if (tab === 'time') renderTimeTab();
-      if (tab === 'customers') renderCustomersTab();
-      if (tab === 'rental') renderRentals();
-      if (tab === 'boss') renderBoss();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // ==================== 1. AUFTRÄGE ====================
-    function setOrdersSub(sub) {
-      ordersSub = sub;
-      document.getElementById('ot-open').classList.toggle('active', sub === 'open');
-      document.getElementById('ot-done').classList.toggle('active', sub === 'done');
-      renderOrders();
-    }
-    function isOrderDoneForUser(o, user) {
-      return (o.ticketSubmittedBy || []).includes(user) && (o.timeLoggedBy || []).includes(user);
-    }
-    function getSingleMapsUrl(customerName, fieldName, explicitGps) {
-      if (explicitGps) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(explicitGps)}`;
-      const cust = state.customers.find(c => c.name === customerName);
-      if (cust && fieldName) {
-        const f = cust.fields.find(x => x.name === fieldName && x.gps);
-        if (f && f.gps) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.gps)}`;
+        orders = (ordRows || []).map(r => ({
+          id: r.id,
+          status: r.status,
+          customer: r.customer,
+          field: r.field,
+          work_type: r.work_type,
+          date: r.date,
+          ...(r.payload || {})
+        }));
+        setSyncStatus(true);
+      } catch (err) {
+        console.error('Supabase Fehler:', err);
+        setSyncStatus(false);
       }
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(customerName + ' ' + (fieldName || ''))}`;
+      populateLoginUsers();
+      if (currentUser) renderAll();
     }
-    function renderOrders() {
-      const u = state.currentUser;
-      const isChef = isChefUser();
-      const assigned = state.orders.filter(o => o.status !== 'entwurf' && (isChef || (o.team || []).some(t => t.driver === u)));
-      const openList = assigned.filter(o => (o.status === 'offen' || o.status === 'abgeschlossen') && !isOrderDoneForUser(o, u));
-      const doneList = assigned.filter(o => o.status === 'archiv' || isOrderDoneForUser(o, u));
 
-      document.getElementById('cntMyOpen').textContent = openList.length;
-      document.getElementById('cntMyDone').textContent = doneList.length;
+    async function saveAppData() {
+      await sb.from('app_data').upsert({ id: 'main', data: appData, updated_at: new Date().toISOString() });
+    }
 
-      const list = ordersSub === 'open' ? openList : doneList;
-      const el = document.getElementById('ordersList');
-      if (!list.length) {
-        el.innerHTML = `<div class="card text-sm text-slate-500 text-center col-span-full">${ordersSub === 'open' ? 'Keine offenen Aufträge für ' + u + '.' : 'Noch keine erledigten Aufträge.'}</div>`;
+    async function saveOrderToDb(order) {
+      const { id, status, customer, field, work_type, date, ...payload } = order;
+      await sb.from('orders').upsert({
+        id, status, customer, field, work_type, date, payload, updated_at: new Date().toISOString()
+      });
+    }
+
+    function populateLoginUsers() {
+      const sel = document.getElementById('loginUser');
+      if (!sel) return;
+      sel.innerHTML = appData.users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+    }
+
+    function doLogin() {
+      const uid = document.getElementById('loginUser').value;
+      const pin = document.getElementById('loginPin').value.trim();
+      const user = appData.users.find(u => u.id === uid && u.pin === pin);
+      if (!user) {
+        document.getElementById('loginErr').textContent = 'Name oder PIN falsch.';
         return;
       }
+      currentUser = user;
+      document.getElementById('loginErr').textContent = '';
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('currentUserLabel').textContent = user.name;
+      document.getElementById('chefBar').classList.toggle('hidden', user.role !== 'chef');
+      renderAll();
+    }
 
-      el.innerHTML = list.map(o => {
-        const zettelOk = (o.ticketSubmittedBy || []).includes(u);
-        const timeOk = (o.timeLoggedBy || []).includes(u);
-        const fields = o.selectedFields || [];
-        return `
-          <div class="card flex flex-col justify-between">
-            <div>
-              <div class="flex justify-between items-start gap-2">
-                <div>
-                  <div class="font-extrabold text-base">${o.customer}</div>
-                  <div class="text-sm font-semibold text-[#0b63ce]">${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</div>
-                </div>
-                <div class="flex flex-col items-end gap-1">
-                  ${zettelOk && !timeOk ? `<span class="badge badge-warn">Eigene Zeit noch offen</span>` : ''}
-                  ${zettelOk && timeOk ? `<span class="badge badge-green">✓ Erledigt</span>` : ''}
-                  ${!zettelOk ? `<span class="badge badge-blue">Offen</span>` : ''}
-                </div>
-              </div>
-              <div class="text-xs text-slate-600 mt-2 space-y-1">
-                <div>📅 ${fmtDate(o.date)} ${o.startTime ? `· ⏰ ab <strong>${o.startTime} Uhr</strong>` : ''}</div>
-                ${fields.length ? `
-                  <div class="space-y-1 mt-1">
-                    ${fields.map(fn => `
-                      <div class="flex justify-between items-center bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-                        <span>📍 ${fn}</span>
-                        <a href="${getSingleMapsUrl(o.customer, fn)}" target="_blank" rel="noopener" class="text-[#0b63ce] font-bold no-underline">🧭 Route</a>
-                      </div>
-                    `).join('')}
-                  </div>
-                ` : ''}
-                ${o.fieldNote ? `
-                  <div class="flex justify-between items-center bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-                    <span>📍 ${o.fieldNote}</span>
-                    <a href="${getSingleMapsUrl(o.customer, o.fieldNote, o.fieldNoteGps)}" target="_blank" rel="noopener" class="text-[#0b63ce] font-bold no-underline">🧭 Route</a>
-                  </div>
-                ` : ''}
-                ${o.presetBaling ? `<div class="pt-1"><span class="badge badge-gray">Vorgabe: ${o.presetBaling.type} · ${comma(o.presetBaling.size)} m · ${o.presetBaling.material} · ${o.presetBaling.layers} Lagen · ${o.presetBaling.knives} Messer</span></div>` : ''}
-              </div>
-              <div class="mt-2.5 space-y-1">
-                ${(o.team || []).map(t => {
-                  const ext = isExternalRole(t.role);
-                  return `
-                    <div class="flex justify-between items-center text-xs bg-[#f4f9ff] border border-[#d8e4f0] rounded-lg px-2.5 py-1.5 gap-2">
-                      <span><strong>${t.role}:</strong> ${t.extName ? t.extName : (t.tractor || '-')} ${t.implement ? '· ' + t.implement : ''}</span>
-                      <span class="${ext ? 'text-amber-700 font-bold' : 'text-[#084896] font-semibold'} whitespace-nowrap">
-                        ${t.soloTime ? '⏱ ' + t.soloTime : (ext ? 'Zeit offen' : (t.driver || 'Offen'))}
-                      </span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-2 mt-3">
-              ${ordersSub === 'open' ? `
-                <button type="button" onclick="openAddDriverModal(${o.id})" class="bg-[#e8f2ff] text-[#084896] border border-[#bfdbfe] text-xs font-bold py-2 px-3 rounded-xl cursor-pointer">+ Fahrer</button>
-                ${zettelOk && !timeOk ? `
-                  <button type="button" onclick="jumpToTimeForOrder(${o.id})" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-2 px-3 rounded-xl shadow cursor-pointer">⏱️ Jetzt Zeit eintragen</button>
-                ` : `
-                  <button type="button" onclick="openTicketForOrder(${o.id})" class="flex-1 bg-[#0b63ce] hover:bg-[#0952ab] text-white text-xs font-bold py-2 px-3 rounded-xl shadow cursor-pointer">📝 Zettel ausfüllen</button>
-                `}
-              ` : `
-                <button type="button" onclick="openDetailModal(${o.id})" class="flex-1 bg-[#e8f2ff] text-[#084896] text-xs font-bold py-2 px-3 rounded-xl cursor-pointer">Details ansehen</button>
-              `}
-            </div>
-          </div>
-        `;
-      }).join('');
+    function logout() {
+      currentUser = null;
+      document.getElementById('loginPin').value = '';
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
     }
-    function jumpToTimeForOrder(orderId) {
-      precheckOrderId = orderId;
-      setTimeMainMode('Meine Aufträge');
-      switchTab('time');
-    }
-    function openAddDriverModal(orderId) {
-      document.getElementById('adOrderId').value = orderId;
-      document.getElementById('adDriver').innerHTML = state.users.filter(u => u.role === 'driver').map(u => `<option value="${u.name}">${u.name}</option>`).join('');
-      document.getElementById('adRole').value = 'Verstärkung / 2. Fahrer';
-      document.getElementById('adMachine').value = '';
-      document.getElementById('addDriverModal').classList.remove('hidden');
-    }
-    function confirmAddDriver() {
-      const id = +document.getElementById('adOrderId').value;
-      const o = state.orders.find(x => x.id === id);
-      if (!o) return;
-      const row = blankTeamRow(document.getElementById('adDriver').value);
-      row.role = document.getElementById('adRole').value.trim() || 'Fahrer';
-      row.tractor = document.getElementById('adMachine').value.trim() || 'New Holland T7.270 – CH 780';
-      o.team.push(row);
-      save();
-      closeModal('addDriverModal');
-      toast('Fahrer hinzugefügt!');
+
+    function setTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
       renderOrders();
     }
 
-    // ==================== 2. ZETTEL ====================
-    function startFreshTicket() { resetTicketForm(); switchTab('ticket'); }
-    function openTicketForOrder(id) {
-      const o = state.orders.find(x => x.id === id);
-      if (!o) return;
-      activeOrderId = o.id;
-      ticketCustomer = o.customer;
-      ticketCat = o.category;
-      ticketSub = o.subCategory || (CATEGORIES[o.category].subs[0] || '');
-      ticketSelectedFields = [...(o.selectedFields || [])];
-      ticketTeam = (o.team || []).map(t => ensureTimeFields({ ...t }));
-      ticketHectares = o.hectares || '';
-      ticketDieselMode = o.dieselMode || 'liter';
-      balingErrors = [];
-
-      document.getElementById('tDate').value = o.date;
-      document.getElementById('tStartTime').value = o.startTime || '';
-      document.getElementById('tCustomerBtnText').textContent = ticketCustomer || '-- Kunde wählen --';
-      document.getElementById('tFieldNote').value = o.fieldNote || '';
-      document.getElementById('tFieldNoteGps').value = o.fieldNoteGps || '';
-      document.getElementById('tNote').value = o.note || '';
-      setDieselMode(ticketDieselMode);
-      document.getElementById('tDiesel').value = o.dieselLiters || '';
-
-      if (ticketCat === 'Pressen') {
-        if ((o.balingEntries || []).length) balingEntries = o.balingEntries.map(b => ({ ...b }));
-        else if (o.presetBaling) balingEntries = [{ ...o.presetBaling, count: '', presetRef: { ...o.presetBaling } }];
-        else balingEntries = [blankBaling()];
-      } else {
-        balingEntries = [];
-      }
-
-      const b = document.getElementById('activeOrderBanner');
-      b.classList.remove('hidden');
-      b.innerHTML = `Aktiver Auftrag: <strong>${o.customer}</strong> (${o.category}${o.startTime ? ' · Start ' + o.startTime + ' Uhr' : ''})`;
-      closeModal('detailModal');
-      switchTab('ticket');
-    }
-    function renderTicketFieldPicker() {
-      const cust = state.customers.find(c => c.name === ticketCustomer);
-      const wrap = document.getElementById('tFieldPickerWrap');
-      if (!cust) { wrap.classList.add('hidden'); return; }
-      wrap.classList.remove('hidden');
-      document.getElementById('tFieldCheckboxes').innerHTML = cust.fields.map(f => {
-        const ch = ticketSelectedFields.includes(f.name);
-        return `
-          <div class="flex items-center justify-between gap-2 bg-white border ${ch ? 'border-[#0b63ce]' : 'border-slate-200'} rounded-xl px-2.5 py-2">
-            <button type="button" class="text-xs font-bold text-left flex-1 ${ch ? 'text-[#0b63ce]' : 'text-slate-700'} cursor-pointer" onclick="toggleTicketField('${f.name.replace(/'/g, "\\'")}')">
-              ${ch ? '✓ ' : '○ '}${f.name}
-            </button>
-            <a href="${getSingleMapsUrl(cust.name, f.name, f.gps)}" target="_blank" rel="noopener" class="text-[11px] font-bold bg-[#e8f2ff] text-[#084896] px-2.5 py-1 rounded-lg no-underline whitespace-nowrap">🧭 Route</a>
-          </div>
-        `;
-      }).join('') || `<span class="text-xs text-slate-500">Noch keine Flächen hinterlegt.</span>`;
-    }
-    function toggleTicketField(name) {
-      if (ticketSelectedFields.includes(name)) ticketSelectedFields = ticketSelectedFields.filter(x => x !== name);
-      else ticketSelectedFields.push(name);
-      renderTicketFieldPicker();
-    }
-    function jumpToAddField(custName) {
-      if (custName) selectedViewCustomer = custName;
-      switchTab('customers');
-    }
-    function blankBaling() {
-      return { type: 'Rundballen', size: '', material: '', subMaterial: '', layers: '6', knives: '', count: '', presetRef: null };
-    }
-    function resetTicketForm() {
-      activeOrderId = null;
-      ticketCustomer = '';
-      ticketCat = 'Grünland';
-      ticketSub = 'Mähen';
-      ticketFreeText = '';
-      ticketSelectedFields = [];
-      ticketSlurryDistributor = 'Schleppschlauch / Schleppschuh';
-      ticketSlurryUnits = '';
-      ticketTillageStreu = 'Ohne Zwischenfruchtstreuer';
-      ticketHectares = '';
-      ticketTeam = [blankTeamRow(isChefUser() ? '' : state.currentUser)];
-      balingEntries = [];
-      balingErrors = [];
-      document.getElementById('activeOrderBanner').classList.add('hidden');
-      document.getElementById('ticketValidationBanner').classList.add('hidden');
-      document.getElementById('tCustomerBtnText').textContent = '-- Kunde wählen --';
-      document.getElementById('tStartTime').value = '';
-      document.getElementById('tFieldNote').value = '';
-      document.getElementById('tFieldNoteGps').value = '';
-      document.getElementById('tNote').value = '';
-      document.getElementById('tDiesel').value = '';
-      setDieselMode('liter');
-      renderTicketUI();
-    }
-    function selectTicketCat(cat) {
-      ticketCat = cat;
-      ticketSub = CATEGORIES[cat].subs[0] || '';
-      balingErrors = [];
-      if (cat === 'Pressen' && !balingEntries.length) balingEntries = [blankBaling()];
-      renderTicketUI();
-    }
-    function renderTicketUI() {
-      renderTicketFieldPicker();
-      document.getElementById('categoryGrid').innerHTML = Object.entries(CATEGORIES).map(([name, info]) => `
-        <button type="button" class="cat-btn ${ticketCat === name ? 'active' : ''}" onclick="selectTicketCat('${name}')">
-          <span class="text-lg">${info.icon}</span>
-          <span>${name}</span>
-        </button>
-      `).join('');
-
-      const area = document.getElementById('dynamicCategoryArea');
-      const subs = CATEGORIES[ticketCat].subs;
-      let html = '';
-
-      if (subs.length) {
-        html += `<label class="field-label">Unterkategorie</label><div class="flex flex-wrap gap-2">
-          ${subs.map(s => `<button type="button" class="pill ${ticketSub === s ? 'active' : ''}" onclick="ticketSub='${s}';renderTicketUI();">${s}</button>`).join('')}
-        </div>`;
-      }
-      if (['Transportarbeiten', 'Teleskopladerarbeiten', 'Sonstiges'].includes(ticketCat)) {
-        const ph = ticketCat === 'Transportarbeiten' ? 'z. B. Mulde – Sand / Stroh / Tieflader' : (ticketCat === 'Teleskopladerarbeiten' ? 'z. B. Misthaufen aufschieben / Paletten verladen' : 'Tätigkeit frei beschreiben ...');
-        html += `<label class="field-label">Tätigkeit (Freitext)</label>
-          <input type="text" value="${ticketFreeText}" oninput="ticketFreeText=this.value" placeholder="${ph}" />`;
-      }
-      if (ticketCat === 'Düngung' && ticketSub === 'Gülle fahren') {
-        html += `<div class="mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#bfdbfe]">
-          <label class="field-label m-0">Verteiler (Standard vorausgewählt)</label>
-          <div class="grid grid-cols-2 gap-2 mt-1">
-            <button type="button" class="pill ${ticketSlurryDistributor === 'Schleppschlauch / Schleppschuh' ? 'active' : ''}" onclick="ticketSlurryDistributor='Schleppschlauch / Schleppschuh';renderTicketUI();">Schleppschlauch / Schleppschuh</button>
-            <button type="button" class="pill ${ticketSlurryDistributor === 'Ohne' ? 'active' : ''}" onclick="ticketSlurryDistributor='Ohne';renderTicketUI();">Ohne</button>
-          </div>
-          <label class="field-label mt-2">Optional: Fässer / m³</label>
-          <input type="text" value="${ticketSlurryUnits}" oninput="ticketSlurryUnits=this.value" placeholder="z. B. 12 Fässer / 216 m³" />
-        </div>`;
-      }
-      if (ticketCat === 'Ernte / Häckseln') {
-        html += `<div class="mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#bfdbfe]">
-          <label class="field-label m-0">Hektarzähler (vom Häckslerfahrer)</label>
-          <input type="number" step="0.1" value="${ticketHectares}" oninput="ticketHectares=this.value" placeholder="z. B. 34.5 ha" />
-        </div>`;
-      }
-      if (ticketCat === 'Bodenbearbeitung' && ticketSub === 'Scheibeneggen') {
-        html += `<div class="mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#bfdbfe]">
-          <label class="field-label m-0">Zwischenfruchtstreuer</label>
-          <div class="grid grid-cols-2 gap-2 mt-1">
-            <button type="button" class="pill ${ticketTillageStreu === 'Mit Zwischenfruchtstreuer' ? 'active' : ''}" onclick="ticketTillageStreu='Mit Zwischenfruchtstreuer';renderTicketUI();">Mit Zwischenfruchtstreuer</button>
-            <button type="button" class="pill ${ticketTillageStreu === 'Ohne Zwischenfruchtstreuer' ? 'active' : ''}" onclick="ticketTillageStreu='Ohne Zwischenfruchtstreuer';renderTicketUI();">Ohne Zwischenfruchtstreuer</button>
-          </div>
-        </div>`;
-      }
-      if (ticketCat === 'Pressen') {
-        if (!balingEntries.length) balingEntries = [blankBaling()];
-        html += `<div class="mt-3 space-y-3">` + balingEntries.map((e, i) => {
-          const err = balingErrors[i] || {};
-          const isRound = e.type === 'Rundballen';
-          const sizes = isRound ? ['1.00', '1.25', '1.30', '1.50', '1.60'] : ['1.80', '2.20', '2.40'];
-          const changes = getPresetChanges(e);
-          return `
-            <div class="p-3 rounded-2xl border-2 ${Object.keys(err).length ? 'border-red-400 bg-red-50/40' : 'border-[#93c5fd] bg-[#f4f9ff]'}">
-              <div class="flex justify-between items-center pb-2 mb-2 border-b border-blue-200">
-                <span class="font-extrabold text-sm text-[#084896]">Ballen-Position ${i + 1}: ${e.type}</span>
-                ${balingEntries.length > 1 ? `<button type="button" onclick="balingEntries.splice(${i},1);renderTicketUI();" class="text-xs font-bold text-red-700 bg-red-100 px-2 py-1 rounded-lg cursor-pointer">Entfernen</button>` : ''}
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" class="pill ${isRound ? 'active' : ''}" onclick="updBal(${i},'type','Rundballen')">Rundballen</button>
-                <button type="button" class="pill ${!isRound ? 'active' : ''}" onclick="updBal(${i},'type','Quaderballen')">Quaderballen</button>
-              </div>
-              <label class="field-label">${isRound ? 'Durchmesser (m)' : 'Ballenlänge (m)'}</label>
-              <div class="flex flex-wrap gap-1.5 mb-1.5">
-                ${sizes.map(sz => `<button type="button" class="pill py-1.5 px-2.5 text-xs ${String(e.size) === sz ? 'active' : ''}" onclick="updBal(${i},'size','${sz}')">${comma(sz)} m</button>`).join('')}
-              </div>
-              <input type="number" step="0.05" value="${e.size}" oninput="balingEntries[${i}].size=this.value" placeholder="z. B. 1.00" class="${err.size ? 'input-error' : ''}" />
-              <label class="field-label">Material</label>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${['Gras', 'Heu', 'Stroh'].map(m => `<button type="button" class="pill ${e.material === m ? 'active' : ''} ${err.material ? 'pill-error' : ''}" onclick="updBal(${i},'material','${m}')">${m}</button>`).join('')}
-              </div>
-              ${e.material === 'Gras' ? `
-                <label class="field-label">Gras-Art</label>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" class="pill ${e.subMaterial === 'Silageballen' ? 'active' : ''} ${err.subMaterial ? 'pill-error' : ''}" onclick="updBal(${i},'subMaterial','Silageballen')">Silageballen</button>
-                  <button type="button" class="pill ${e.subMaterial === 'Heulageballen' ? 'active' : ''} ${err.subMaterial ? 'pill-error' : ''}" onclick="updBal(${i},'subMaterial','Heulageballen')">Heulageballen</button>
-                </div>
-              ` : ''}
-              ${e.material === 'Gras' && (e.subMaterial === 'Silageballen' || e.subMaterial === 'Heulageballen') ? `
-                <label class="field-label">Folienlagen (Standard: 6 Lagen)</label>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" class="pill ${e.layers === '6' ? 'active' : ''}" onclick="updBal(${i},'layers','6')">6 Lagen</button>
-                  <button type="button" class="pill ${e.layers === '8' ? 'active' : ''}" onclick="updBal(${i},'layers','8')">8 Lagen</button>
-                </div>
-              ` : ''}
-              <label class="field-label">Messer</label>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${['Keine', 'Halbe', 'Volle'].map(k => `<button type="button" class="pill ${e.knives === k ? 'active' : ''} ${err.knives ? 'pill-error' : ''}" onclick="updBal(${i},'knives','${k}')">${k}</button>`).join('')}
-              </div>
-              <label class="field-label">Ballenzahl (Stück) *</label>
-              <input type="number" min="1" inputmode="numeric" value="${e.count}" oninput="balingEntries[${i}].count=this.value" placeholder="z. B. 76" class="${err.count ? 'input-error' : ''}" />
-              ${changes.length ? `<div class="mt-2 bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold px-2.5 py-1.5 rounded-lg">⚠️ Geändert: ${changes.join(' · ')}</div>` : ''}
-            </div>
-          `;
-        }).join('') + `<button type="button" onclick="balingEntries.push(blankBaling());renderTicketUI();" class="w-full py-2.5 rounded-xl bg-[#e8f2ff] text-[#084896] border border-[#bfdbfe] font-bold text-sm cursor-pointer">+ Weitere Ballen hinzufügen</button></div>`;
-      }
-
-      area.innerHTML = html;
-      renderTicketTeamRows();
-    }
-    function updBal(i, f, v) {
-      balingEntries[i][f] = v;
-      if (f === 'material' && v !== 'Gras') balingEntries[i].subMaterial = '';
-      if (f === 'material' && v === 'Gras' && !balingEntries[i].layers) balingEntries[i].layers = '6';
-      if (f === 'type') balingEntries[i].size = '';
-      renderTicketUI();
-    }
-    function getPresetChanges(e) {
-      if (!e.presetRef) return [];
-      const r = e.presetRef, c = [];
-      if (r.type !== e.type) c.push(`${r.type} → ${e.type}`);
-      if (String(r.size) !== String(e.size) && e.size) c.push(`${comma(r.size)} m → ${comma(e.size)} m`);
-      if (r.material !== e.material && e.material) c.push(`${r.material} → ${e.material}`);
-      if (e.material === 'Gras' && r.subMaterial !== e.subMaterial && e.subMaterial) c.push(`${r.subMaterial} → ${e.subMaterial}`);
-      if (e.material === 'Gras' && e.subMaterial && String(r.layers) !== String(e.layers)) c.push(`${r.layers} Lagen → ${e.layers} Lagen`);
-      if (r.knives !== e.knives && e.knives) c.push(`${r.knives} Messer → ${e.knives} Messer`);
-      return c;
+    function fmtNum(n) {
+      return (Number(n) || 0).toFixed(1).replace('.', ',');
     }
 
-    function addTicketTeamRow() {
-      ticketTeam.push(blankTeamRow(isChefUser() ? '' : state.currentUser));
-      renderTicketTeamRows();
-    }
-    function renderTeamRowCards(arr, scope) {
-      const chef = isChefUser();
-      return arr.map((t, i) => {
-        ensureTimeFields(t);
-        const isSub = t.role === 'Subunternehmer / Fremdfahrer';
-        const isSoloCust = t.role === 'Wagen solo (Kunde)' || t.role === 'Zubringer solo (Kunde)';
-        const isExt = isSub || isSoloCust;
-        const canEditTime = chef || isExt || !t.driver || t.driver === state.currentUser;
-        const net = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0);
-        const showClock = (scope === 'ticket') && canEditTime;
-        return `
-          <div class="p-3 rounded-xl ${canEditTime && scope === 'ticket' ? 'bg-blue-50/40 border-2 border-[#93c5fd]' : 'bg-slate-50 border border-slate-200'} space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" class="picker-btn" onclick="openRolePicker('${scope}', ${i})">
-                <div><span class="p-label">Teamposition</span><span class="p-val">${t.role}</span></div>
-                <span class="text-[#0b63ce]">▾</span>
-              </button>
-              <button type="button" class="picker-btn" onclick="openDriverPicker('${scope}', ${i})" ${isExt ? 'disabled' : ''}>
-                <div><span class="p-label">Fahrer</span><span class="p-val">${isExt ? 'Extern / Kunde' : (t.driver || '-- Kein Fahrer --')}</span></div>
-                <span class="text-[#0b63ce]">▾</span>
-              </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" class="picker-btn" onclick="openTractorPicker('${scope}', ${i})">
-                <div><span class="p-label">Schlepper / Fahrzeug</span><span class="p-val">${t.tractor || '-- Wählen --'}</span></div>
-                <span class="text-[#0b63ce]">▾</span>
-              </button>
-              <button type="button" class="picker-btn" onclick="openImplementPicker('${scope}', ${i})">
-                <div><span class="p-label">Anbaugerät / Wagen</span><span class="p-val">${t.implement || '-- Kein Gerät --'}</span></div>
-                <span class="text-[#0b63ce]">▾</span>
-              </button>
-            </div>
-            ${isSub ? `
-              <input type="text" value="${t.extName || ''}" oninput="${scope === 'ticket' ? 'ticketTeam' : 'bossNewTeam'}[${i}].extName=this.value" placeholder="Subunternehmer / Fremdfahrer (z. B. Lohnunternehmen Müller)" class="bg-amber-50 border-amber-300" />
-            ` : ''}
-
-            ${showClock ? `
-              <div class="pt-2 border-t border-blue-200">
-                <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1.5">
-                  ⏱️ ${isExt ? 'Zeit dieser externen Position (von jedem im Team eintragbar)' : 'Deine Arbeitszeit für diese Position'}
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div class="time-picker-box">
-                    <div class="text-[10px] font-extrabold text-[#084896] uppercase mb-1">Startzeit</div>
-                    <div class="flex items-center justify-center gap-1">
-                      <div class="w-11 flex flex-col items-center">
-                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startH',1,23)">▲</button>
-                        <input class="wheel-input" type="number" min="0" max="23" value="${t.startH}" oninput="setTeamTimeField('${scope}',${i},'startH',this.value)" />
-                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startH',-1,23)">▼</button>
-                      </div>
-                      <span class="font-black text-lg text-[#084896]">:</span>
-                      <div class="w-11 flex flex-col items-center">
-                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startM',5,59)">▲</button>
-                        <input class="wheel-input" type="number" min="0" max="59" value="${t.startM}" oninput="setTeamTimeField('${scope}',${i},'startM',this.value)" />
-                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startM',-5,59)">▼</button>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="time-picker-box">
-                    <div class="text-[10px] font-extrabold text-[#084896] uppercase mb-1">Endzeit</div>
-                    <div class="flex items-center justify-center gap-1">
-                      <div class="w-11 flex flex-col items-center">
-                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopH',1,23)">▲</button>
-                        <input class="wheel-input" type="number" min="0" max="23" value="${t.stopH}" oninput="setTeamTimeField('${scope}',${i},'stopH',this.value)" />
-                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopH',-1,23)">▼</button>
-                      </div>
-                      <span class="font-black text-lg text-[#084896]">:</span>
-                      <div class="w-11 flex flex-col items-center">
-                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopM',5,59)">▲</button>
-                        <input class="wheel-input" type="number" min="0" max="59" value="${t.stopM}" oninput="setTeamTimeField('${scope}',${i},'stopM',this.value)" />
-                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopM',-5,59)">▼</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="mt-2 flex items-center gap-3">
-                  <div class="w-28">
-                    <label class="field-label m-0 mb-0.5">Pause (Min.)</label>
-                    <input type="number" min="0" value="${t.pause}" oninput="setTeamTimeField('${scope}',${i},'pause',this.value)" />
-                  </div>
-                  <div class="flex-1 netto-box mt-3">
-                    <span class="text-xs font-bold">Netto</span>
-                    <span class="text-base font-black" id="teamNetto_${scope}_${i}">${net.text}</span>
-                  </div>
-                </div>
-              </div>
-            ` : (scope === 'ticket' ? `
-              <div class="pt-1 text-xs font-semibold text-slate-500 bg-slate-100 rounded-lg px-2.5 py-2">
-                🔒 Zeit gesperrt (nur für <strong>${t.driver}</strong> oder Chef): <span class="text-slate-700">${t.soloTime || 'noch keine Zeit eingetragen'}</span>
-              </div>
-            ` : '')}
-
-            ${arr.length > 1 ? `
-              <div class="text-right">
-                <button type="button" onclick="${scope === 'ticket' ? 'ticketTeam.splice('+i+',1);renderTicketTeamRows()' : 'bossNewTeam.splice('+i+',1);renderBossTeamRows()'};" class="text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-lg cursor-pointer">Position entfernen</button>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-    function renderTicketTeamRows() {
-      document.getElementById('ticketTeamRows').innerHTML = renderTeamRowCards(ticketTeam, 'ticket');
+    function calcDieselTotal(order) {
+      return (order.positions || []).reduce((sum, p) => {
+        if (p.dieselMode === 'liter') return sum + (Number(p.dieselLiters) || 0);
+        return sum;
+      }, 0);
     }
 
-    function setDieselMode(mode) {
-      ticketDieselMode = mode;
-      const inp = document.getElementById('tDiesel');
-      document.getElementById('btnDieselNone').classList.toggle('active', mode === 'Nicht getankt');
-      document.getElementById('btnDieselMulti').classList.toggle('active', mode === 'Mehrere Aufträge');
-      inp.disabled = mode !== 'liter';
-      if (mode !== 'liter') inp.value = '';
-    }
-    function onDieselInput() {
-      if (document.getElementById('tDiesel').value) setDieselMode('liter');
-    }
-    function submitTicket() {
-      const banner = document.getElementById('ticketValidationBanner');
-      if (!ticketCustomer) {
-        banner.classList.remove('hidden');
-        banner.textContent = 'Bitte zuerst einen Kunden auswählen.';
-        return toast('Kunde fehlt!', true);
-      }
-      if (ticketCat === 'Pressen') {
-        balingErrors = balingEntries.map(e => {
-          const err = {};
-          if (!e.size || parseFloat(e.size) <= 0) err.size = true;
-          if (!e.material) err.material = true;
-          if (e.material === 'Gras' && !e.subMaterial) err.subMaterial = true;
-          if (!e.knives) err.knives = true;
-          if (!e.count || parseInt(e.count, 10) <= 0) err.count = true;
-          return err;
-        });
-        if (balingErrors.some(x => Object.keys(x).length > 0)) {
-          banner.classList.remove('hidden');
-          banner.textContent = 'Bitte alle rot markierten Pflichtfelder bei den Ballen ausfüllen.';
-          renderTicketUI();
-          return toast('Pflichtfelder fehlen!', true);
-        }
-      }
-      banner.classList.add('hidden');
-      // Teamzeiten sauber aktualisieren und Gesamt-Netto berechnen
-      let totalMin = 0;
-      ticketTeam.forEach(t => {
-        ensureTimeFields(t);
-        const r = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0);
-        if (isChefUser() || isExternalRole(t.role) || t.driver === state.currentUser || !t.driver) {
-          t.soloTime = `${pad2(t.startH)}:${pad2(t.startM)} – ${pad2(t.stopH)}:${pad2(t.stopM)} Uhr (${r.text})`;
-        }
-        totalMin += r.min;
-      });
-      const totalText = `${Math.floor(totalMin / 60)} Std. ${totalMin % 60} Min.`;
-
-      const existing = state.orders.find(o => o.id === activeOrderId);
-      const subBy = existing ? [...new Set([...(existing.ticketSubmittedBy || []), state.currentUser])] : [state.currentUser];
-      const timeBy = existing ? [...(existing.timeLoggedBy || [])] : [];
-
-      const payload = {
-        date: document.getElementById('tDate').value,
-        startTime: document.getElementById('tStartTime').value || '',
-        customer: ticketCustomer,
-        selectedFields: [...ticketSelectedFields],
-        fieldNote: document.getElementById('tFieldNote').value.trim(),
-        fieldNoteGps: document.getElementById('tFieldNoteGps').value.trim(),
-        category: ticketCat,
-        subCategory: CATEGORIES[ticketCat].subs.length ? ticketSub : ticketFreeText,
-        team: ticketTeam.map(t => ({ ...t })),
-        ticketSubmittedBy: subBy,
-        timeLoggedBy: timeBy,
-        hectares: ticketHectares,
-        slurryDistributor: ticketCat === 'Düngung' && ticketSub === 'Gülle fahren' ? ticketSlurryDistributor : '',
-        slurryUnits: ticketSlurryUnits,
-        tillageStreu: ticketCat === 'Bodenbearbeitung' && ticketSub === 'Scheibeneggen' ? ticketTillageStreu : '',
-        balingEntries: ticketCat === 'Pressen' ? balingEntries.map(e => ({ ...e, changes: getPresetChanges(e) })) : [],
-        netto: totalText,
-        nettoMinutes: totalMin,
-        dieselMode: ticketDieselMode,
-        dieselLiters: ticketDieselMode === 'liter' ? document.getElementById('tDiesel').value : '',
-        note: document.getElementById('tNote').value.trim(),
-        status: 'abgeschlossen',
-        invoiceNo: existing ? (existing.invoiceNo || '') : ''
-      };
-      if (existing) Object.assign(existing, payload);
-      else state.orders.unshift({ id: Date.now(), presetBaling: null, ...payload });
-      save();
-      toast('Zettel abgesendet & im Chef-Modus unter „Abgeschlossen“!');
-      resetTicketForm();
-      ordersSub = 'open';
-      switchTab('orders');
+    function getCompletionStats(order) {
+      const pos = order.positions || [];
+      const done = pos.filter(p => p.done).length;
+      return { done, total: pos.length };
     }
 
-    // ==================== 3. MEINE ZEIT ====================
-    function setTimeMainMode(m) {
-      timeMainMode = m;
-      document.getElementById('tmModeOrders').classList.toggle('active', m === 'Meine Aufträge');
-      document.getElementById('tmModeYard').classList.toggle('active', m === 'Hoftage');
-      document.getElementById('tmOrdersWrap').classList.toggle('hidden', m !== 'Meine Aufträge');
-      document.getElementById('tmYardWrap').classList.toggle('hidden', m !== 'Hoftage');
-    }
-    function setYardSub(s) {
-      yardSub = s;
-      ['Waschen', 'Werkstatt', 'Sonstiges'].forEach(x => document.getElementById('ys-' + x).classList.toggle('active', x === s));
-    }
-    function getDriverPayoutObj(name) {
-      const p = state.driverPayouts && state.driverPayouts[name];
-      if (!p) return { paidHours: 0, note: '' };
-      if (typeof p === 'number') return { paidHours: p, note: '' };
-      return { paidHours: Number(p.paidHours || 0), note: p.note || '' };
-    }
-    function renderTimeTab() {
-      const u = state.currentUser;
-      document.getElementById('timeDriverLabel').textContent = u;
-
-      const mine = state.driverTimes.filter(t => t.driver === u);
-      const totalMin = mine.reduce((s, t) => s + t.nettoMin, 0);
-      const ordMin = mine.filter(t => t.mode === 'Meine Aufträge').reduce((s, t) => s + t.nettoMin, 0);
-      const yardMin = mine.filter(t => t.mode === 'Hoftage').reduce((s, t) => s + t.nettoMin, 0);
-
-      const po = getDriverPayoutObj(u);
-      const totalHours = totalMin / 60;
-      const openHours = Math.max(0, totalHours - po.paidHours);
-
-      const fmtH = v => v.toFixed(1).replace('.', ',') + ' Std.';
-      document.getElementById('timeTotalHours').textContent = fmtH(totalHours);
-      document.getElementById('timeOrderHours').textContent = fmtH(ordMin / 60);
-      document.getElementById('timeYardHours').textContent = fmtH(yardMin / 60);
-      document.getElementById('timePaidHours').textContent = fmtH(po.paidHours);
-      document.getElementById('timeOpenHours').textContent = fmtH(openHours);
-
-      const statusBadge = document.getElementById('timeDriverStatusBadge');
-      if (statusBadge) {
-        if (po.note) {
-          statusBadge.textContent = po.note;
-          statusBadge.classList.remove('hidden');
-        } else {
-          statusBadge.classList.add('hidden');
-        }
-      }
-
-      const openForMe = state.orders.filter(o =>
-        (o.status === 'offen' || o.status === 'abgeschlossen') &&
-        (isChefUser() || (o.team || []).some(t => t.driver === u)) &&
-        !(o.timeLoggedBy || []).includes(u)
-      );
-      document.getElementById('tmOrderCheckboxes').innerHTML = openForMe.map(o => `
-        <label class="flex items-center gap-2 text-xs bg-[#f8fbff] border border-slate-200 rounded-lg p-2.5 cursor-pointer">
-          <input type="checkbox" class="tm-ord-cb w-4 h-4 accent-[#0b63ce]" value="${o.id}" ${precheckOrderId === o.id ? 'checked' : ''} />
-          <span><strong>${o.customer}</strong> – ${o.subCategory || o.category} (${fmtDate(o.date)})</span>
-        </label>
-      `).join('') || `<div class="text-xs text-slate-500 p-2 bg-slate-50 rounded-lg">Alle Aufträge sind bereits abgehakt.</div>`;
-      precheckOrderId = null;
-
-      document.getElementById('myTimeList').innerHTML = mine.map(t => `
-        <div class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-slate-200 flex justify-between items-center gap-2">
-          <div class="text-xs text-slate-700 truncate">
-            <strong class="text-[#084896]">${fmtDate(t.date)}</strong> · ${t.detail}
-          </div>
-          <span class="badge badge-blue shrink-0">${t.netto}</span>
-        </div>
-      `).join('') || `<div class="text-xs text-slate-500">Noch keine Einträge.</div>`;
-      calcTimeNetto();
-    }
-    function saveDriverTime() {
-      const r = calcTimeNetto();
-      let detail = '';
-      if (timeMainMode === 'Meine Aufträge') {
-        const checkedIds = [...document.querySelectorAll('.tm-ord-cb:checked')].map(c => +c.value);
-        const names = [];
-        checkedIds.forEach(oid => {
-          const o = state.orders.find(x => x.id === oid);
-          if (o) {
-            o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
-            names.push(`${o.customer} – ${o.subCategory || o.category}`);
+    function renderKPIs() {
+      let totalHours = 0;
+      orders.forEach(o => {
+        (o.positions || []).forEach(p => {
+          if (currentUser.role === 'chef' || p.userId === currentUser.id) {
+            totalHours += Number(p.hours) || 0;
           }
         });
-        detail = names.length ? names.join(', ') : 'Lohnarbeit / Einsatz';
-      } else {
-        detail = `${yardSub}: ${document.getElementById('tmYardDetail').value.trim() || yardSub}`;
-      }
-      state.driverTimes.unshift({
-        id: Date.now(), driver: state.currentUser,
-        date: document.getElementById('tmDate').value,
-        mode: timeMainMode, detail,
-        start: `${pad2(tmStartH.value)}:${pad2(tmStartM.value)}`,
-        stop: `${pad2(tmStopH.value)}:${pad2(tmStopM.value)}`,
-        pause: +tmPause.value || 0,
-        nettoMin: r.min, netto: r.text
       });
-      save();
-      document.getElementById('tmYardDetail').value = '';
-      toast('Zeit gespeichert! Markierte Aufträge abgeschlossen.');
-      renderTimeTab();
-    }
-
-    // ==================== 4. KUNDEN & FLÄCHEN ====================
-    function renderCustomersTab() {
-      const cust = state.customers.find(c => c.name === selectedViewCustomer) || state.customers[0];
-      if (!cust) return;
-      selectedViewCustomer = cust.name;
-      document.getElementById('custViewBtnText').textContent = cust.name;
-      document.getElementById('addFldCustLabel').textContent = cust.name;
-      const chef = isChefUser();
-
-      document.getElementById('selectedCustomerDetail').innerHTML = `
-        <div class="p-3 rounded-xl bg-[#f8fbff] border border-slate-200">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
-            <div>
-              <span class="font-extrabold text-base text-[#084896]">${cust.name}</span>
-              ${cust.note ? `<span class="text-xs text-slate-500 ml-1">(${cust.note})</span>` : ''}
-              ${cust.addedBy ? `<span class="badge badge-warn ml-1">Neu von ${cust.addedBy}</span>` : ''}
-            </div>
-            ${chef ? `<button type="button" onclick="deleteCustomer('${cust.id}')" class="text-[11px] font-bold text-red-700 bg-red-50 px-2 py-1 rounded-lg cursor-pointer">Kunde löschen</button>` : ''}
-          </div>
-          <div class="space-y-2">
-            ${cust.fields.map(f => `
-              <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap justify-between items-center gap-2 text-xs">
-                <div>
-                  <strong class="text-sm">${f.name}</strong>
-                  ${f.gps ? `<div class="text-slate-500">${f.gps}</div>` : ''}
-                  ${f.addedBy ? `<span class="badge badge-warn mt-1">Neu von ${f.addedBy}</span>` : ''}
-                </div>
-                <div class="flex items-center gap-2">
-                  ${f.gps ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.gps)}" target="_blank" rel="noopener" class="bg-[#e8f2ff] text-[#084896] font-bold px-2.5 py-1.5 rounded-lg no-underline">🧭 Route</a>` : ''}
-                  ${chef ? `<button type="button" onclick="deleteField('${cust.id}','${f.id}')" class="text-red-600 font-bold cursor-pointer px-1">✕</button>` : ''}
-                </div>
-              </div>
-            `).join('') || `<div class="text-xs text-slate-400">Noch keine Schläge hinterlegt.</div>`}
-          </div>
-        </div>
-      `;
-    }
-    function addCustomer() {
-      const name = document.getElementById('custNewName').value.trim();
-      if (!name) return toast('Bitte Kundenname eingeben!', true);
-      state.customers.push({
-        id: 'c_' + Date.now(), name,
-        note: document.getElementById('custNewNote').value.trim(),
-        addedBy: isChefUser() ? null : state.currentUser,
-        fields: []
-      });
-      selectedViewCustomer = name;
-      save();
-      document.getElementById('custNewName').value = '';
-      document.getElementById('custNewNote').value = '';
-      toast('Kunde gespeichert!');
-      renderCustomersTab();
-    }
-    function addFieldToSelectedCustomer() {
-      const fldName = document.getElementById('fldNewName').value.trim();
-      if (!fldName) return toast('Bitte Flächenname eingeben!', true);
-      const c = state.customers.find(x => x.name === selectedViewCustomer);
-      if (c) {
-        c.fields.push({
-          id: 'fl_' + Date.now(), name: fldName,
-          gps: document.getElementById('fldNewGps').value.trim(),
-          addedBy: isChefUser() ? null : state.currentUser
-        });
-        save();
-      }
-      document.getElementById('fldNewName').value = '';
-      document.getElementById('fldNewGps').value = '';
-      toast('Fläche gespeichert!');
-      renderCustomersTab();
-    }
-    function captureGPS(targetInputId) {
-      const el = document.getElementById(targetInputId);
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          pos => {
-            el.value = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
-            toast('GPS-Standort gespeichert!');
-          },
-          () => {
-            el.value = '52.7150, 8.2180';
-            toast('Fallback-Koordinaten eingetragen.');
-          },
-          { timeout: 3000 }
-        );
-      } else {
-        el.value = '52.7150, 8.2180';
-        toast('Fallback-Koordinaten eingetragen.');
-      }
-    }
-    function deleteCustomer(id) {
-      state.customers = state.customers.filter(c => c.id !== id);
-      selectedViewCustomer = state.customers[0]?.name || '';
-      save(); renderCustomersTab();
-    }
-    function deleteField(cid, fid) {
-      const c = state.customers.find(x => x.id === cid);
-      if (c) { c.fields = c.fields.filter(f => f.id !== fid); save(); renderCustomersTab(); }
-    }
-
-    // ==================== 5. SOLOVERLEIH ====================
-    function renderRentals() {
-      const canEdit = canUserManageRental();
-      document.getElementById('rentalFormFields').classList.toggle('hidden', !canEdit);
-      document.getElementById('rentalReadOnlyNotice').classList.toggle('hidden', canEdit);
-
-      const rentalMachines = state.fleet.filter(f => f.isRental && f.active);
-      document.getElementById('rMachine').innerHTML = rentalMachines.map(f => `<option value="${f.name}">${f.name}</option>`).join('');
-      const sorted = [...state.rentals].sort((a, b) => a.date.localeCompare(b.date));
-      document.getElementById('rentalList').innerHTML = sorted.map(r => `
-        <div class="p-3 rounded-xl bg-[#f8fbff] border border-slate-200 flex justify-between items-center gap-2">
-          <div>
-            <div class="font-extrabold text-sm text-[#084896]">${r.machine}</div>
-            <div class="text-xs text-slate-700 font-semibold">Kunde: ${r.customer} ${r.note ? '· ' + r.note : ''}</div>
-          </div>
-          <span class="badge badge-blue">📅 ${fmtDate(r.date)}</span>
-        </div>
-      `).join('');
-    }
-    function addRental() {
-      if (!canUserManageRental()) return toast('Keine Berechtigung für den Verleih!', true);
-      const cust = document.getElementById('rCustomer').value.trim();
-      if (!cust) return toast('Bitte Kunden eingeben!', true);
-      state.rentals.push({
-        id: Date.now(), date: document.getElementById('rDate').value,
-        machine: document.getElementById('rMachine').value,
-        customer: cust, note: document.getElementById('rNote').value.trim()
-      });
-      save();
-      document.getElementById('rCustomer').value = '';
-      document.getElementById('rNote').value = '';
-      toast('Verleih-Termin eingetragen!');
-      renderRentals();
-    }
-
-    // ==================== 6. CHEF-MODUS ====================
-    function switchBossSub(sub) {
-      ['overview', 'new', 'hours', 'fleet'].forEach(s => {
-        document.getElementById('boss-' + s).classList.toggle('hidden', s !== sub);
-        document.getElementById('bt-' + s).classList.toggle('active', s === sub);
-      });
-      renderBoss();
-    }
-    function setBossListFilter(f) {
-      bossListFilter = f;
-      ['offen', 'abgeschlossen', 'entwurf', 'archiv'].forEach(x => document.getElementById('bs-' + x).classList.toggle('active', x === f));
-      document.getElementById('archiveFilters').classList.toggle('hidden', f !== 'archiv');
-      renderBossOverview();
-    }
-    function renderBoss() {
-      const custOpts = `<option value="">Alle Kunden</option>` + state.customers.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
-      const sel = document.getElementById('archiveCustomerFilter');
-      if (sel) {
-        const prev = sel.value;
-        sel.innerHTML = custOpts;
-        sel.value = prev;
-      }
-      renderBossOverview();
-      document.getElementById('boCategory').innerHTML = Object.keys(CATEGORIES).map(k => `<option value="${k}">${k}</option>`).join('');
-      document.getElementById('fmCategory').innerHTML = Object.keys(CATEGORIES).map(k => `<option value="${k}">${k}</option>`).join('');
-      updateBossNewForm();
-      renderBossTeamRows();
-      renderBossHours();
-      renderFleet();
-    }
-    function fmtBalLine(b) {
-      const p = [`${b.count}× ${b.type}`, `${comma(b.size)} m`, b.material === 'Gras' ? `Gras (${(b.subMaterial || '').replace('ballen', '')})` : b.material];
-      if (b.material === 'Gras' && b.subMaterial) p.push(`${b.layers} Lagen`);
-      p.push(`${b.knives} Messer`);
-      return p.join(' · ');
-    }
-    function statusBadgeClass(st) {
-      if (st === 'archiv') return 'badge-green';
-      if (st === 'abgeschlossen') return 'badge-blue';
-      if (st === 'entwurf') return 'badge-warn';
-      return 'badge-gray';
-    }
-    function buildDetailHtml(o) {
-      const fieldsText = [...(o.selectedFields || []), o.fieldNote].filter(Boolean).join(', ') || '-';
-      return `
-        <div class="flex justify-between items-start gap-2 pb-2 mb-3 border-b border-slate-200">
-          <div>
-            <div class="font-extrabold text-lg text-[#084896]">${o.customer}</div>
-            <div class="text-xs text-slate-500">${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</div>
-          </div>
-          <span class="badge ${statusBadgeClass(o.status)}">${o.status.toUpperCase()}</span>
-        </div>
-        <div class="space-y-1.5 text-xs">
-          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Datum / Start</span><strong>${fmtDate(o.date)}${o.startTime ? ' · ab ' + o.startTime + ' Uhr' : ''}</strong></div>
-          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Flächen</span><strong class="text-right">${fieldsText}</strong></div>
-          ${o.hectares ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Hektarzähler</span><strong>${comma(o.hectares)} ha</strong></div>` : ''}
-          ${o.slurryDistributor ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Verteiler</span><strong>${o.slurryDistributor} ${o.slurryUnits ? '(' + o.slurryUnits + ')' : ''}</strong></div>` : ''}
-          ${o.tillageStreu ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Streuer</span><strong>${o.tillageStreu}</strong></div>` : ''}
-          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Gesamtzeit (Zettel)</span><strong>${o.netto || 'Noch offen'}</strong></div>
-          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Diesel</span><strong>${o.dieselMode === 'liter' ? (o.dieselLiters ? o.dieselLiters + ' L' : '-') : o.dieselMode}</strong></div>
-          ${o.invoiceNo ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Rechnungsnr.</span><strong>${o.invoiceNo}</strong></div>` : ''}
-        </div>
-        ${(o.balingEntries || []).length ? `
-          <div class="mt-3">
-            <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Ballen-Positionen</div>
-            ${o.balingEntries.map(b => `
-              <div class="p-2 rounded-lg bg-[#f4f9ff] border border-[#bfdbfe] mb-1.5 text-xs">
-                <div class="font-bold text-[#084896]">${fmtBalLine(b)}</div>
-                ${(b.changes || []).length ? `<div class="mt-0.5 text-amber-800 font-bold">⚠️ Geändert: ${b.changes.join(' · ')}</div>` : ''}
-              </div>
-            `).join('')}
-          </div>
-        ` : ''}
-        <div class="mt-3">
-          <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Teampositionen & Fahrzeuge</div>
-          ${(o.team || []).map(t => {
-            const ext = isExternalRole(t.role);
-            return `
-              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 mb-1 text-xs flex justify-between gap-2">
-                <span><strong>${t.role}:</strong> ${t.extName ? t.extName : (t.tractor || '-')} ${t.implement ? '· ' + t.implement : ''}<br><span class="text-slate-500">${ext ? 'Extern / Kunde' : (t.driver || 'Offen')}</span></span>
-                <span class="font-bold whitespace-nowrap ${t.soloTime ? 'text-[#084896]' : 'text-amber-700'}">${t.soloTime || 'Zeit offen'}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-        ${o.note ? `<div class="mt-3 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"><strong>Notiz:</strong> ${o.note}</div>` : ''}
-        <div class="flex flex-wrap gap-2 mt-4">
-          <button type="button" onclick="printOrderPDF(${o.id})" class="bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">🖨️ Als PDF drucken</button>
-          ${(o.status === 'offen' || o.status === 'abgeschlossen') ? `<button type="button" onclick="openInvoiceModal(${o.id})" class="flex-1 bg-green-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">✓ Rechnung gestellt</button>` : ''}
-          ${o.status === 'entwurf' ? `<button type="button" onclick="openTicketForOrder(${o.id})" class="flex-1 bg-[#0b63ce] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">Bearbeiten / Zuweisen</button>` : ''}
-        </div>
-      `;
-    }
-    function printOrderPDF(id) {
-      const o = state.orders.find(x => x.id === id);
-      if (!o) return;
-      const fields = [...(o.selectedFields || []), o.fieldNote].filter(Boolean).join(', ') || '-';
-      const win = window.open('', '_blank');
-      win.document.write(`
-        <!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Kundenzettel ${o.customer}</title>
-        <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{color:#084896;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:14px}td,th{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:13px}th{background:#f1f5f9}</style>
-        </head><body>
-        <h1>Lohnunternehmen Cloer – Digitaler Kundenzettel</h1>
-        <div><strong>Kunde:</strong> ${o.customer}  |  <strong>Datum:</strong> ${fmtDate(o.date)} ${o.startTime ? 'ab ' + o.startTime + ' Uhr' : ''} ${o.invoiceNo ? ' |  <strong>Rechnungsnr.:</strong> ' + o.invoiceNo : ''}</div>
-        <table>
-          <tr><th>Kategorie</th><td>${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</td></tr>
-          <tr><th>Flächen / Schläge</th><td>${fields}</td></tr>
-          <tr><th>Gesamtzeit (Zettel)</th><td>${o.netto || '-'}</td></tr>
-          <tr><th>Diesel</th><td>${o.dieselMode === 'liter' ? (o.dieselLiters ? o.dieselLiters + ' L' : '-') : o.dieselMode}</td></tr>
-          ${o.hectares ? `<tr><th>Hektarzähler</th><td>${comma(o.hectares)} ha</td></tr>` : ''}
-          ${o.note ? `<tr><th>Notiz</th><td>${o.note}</td></tr>` : ''}
-        </table>
-        <h3>Teampositionen & Maschinen</h3>
-        <table><tr><th>Teamposition</th><th>Fahrer / Name</th><th>Schlepper / Gerät</th><th>Zeit</th></tr>
-        ${(o.team || []).map(t => `<tr><td>${t.role}</td><td>${t.extName || t.driver || '-'}</td><td>${t.tractor || '-'} ${t.implement ? '· ' + t.implement : ''}</td><td>${t.soloTime || '-'}</td></tr>`).join('')}
-        </table>
-        ${(o.balingEntries || []).length ? `<h3>Ballen-Positionen</h3><ul>${o.balingEntries.map(b => `<li>${fmtBalLine(b)}</li>`).join('')}</ul>` : ''}
-        <script>window.onload=function(){window.print()}<\/script></body></html>
-      `);
-      win.document.close();
-    }
-    function renderBossOverview() {
-      document.getElementById('cntOffen').textContent = state.orders.filter(o => o.status === 'offen').length;
-      document.getElementById('cntAbgeschlossen').textContent = state.orders.filter(o => o.status === 'abgeschlossen').length;
-      document.getElementById('cntEntwurf').textContent = state.orders.filter(o => o.status === 'entwurf').length;
-      document.getElementById('cntArchiv').textContent = state.orders.filter(o => o.status === 'archiv').length;
-      const q = (document.getElementById('archiveSearch').value || '').toLowerCase();
-      const custFilter = (document.getElementById('archiveCustomerFilter')?.value || '');
-      const list = state.orders.filter(o => {
-        if (o.status !== bossListFilter) return false;
-        if (bossListFilter === 'archiv') {
-          if (custFilter && o.customer !== custFilter) return false;
-          if (q && !(o.invoiceNo || '').toLowerCase().includes(q) && !(o.customer || '').toLowerCase().includes(q)) return false;
+      const paidHours = (appData.payouts || []).reduce((sum, py) => {
+        if (currentUser.role === 'chef' || py.userId === currentUser.id) {
+          return sum + (Number(py.hours) || 0);
         }
-        return true;
-      });
-      document.getElementById('bossOverviewList').innerHTML = list.map(o => {
-        const hasChanges = (o.balingEntries || []).some(b => (b.changes || []).length > 0);
-        return `
-          <div onclick="openDetailModal(${o.id})" class="card cursor-pointer hover:border-[#0b63ce]">
-            <div class="flex justify-between items-start gap-2">
-              <div>
-                <div class="font-extrabold text-base">${o.customer}</div>
-                <div class="text-sm font-semibold text-[#0b63ce]">${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</div>
-              </div>
-              <div class="flex flex-col items-end gap-1">
-                <span class="badge ${statusBadgeClass(o.status)}">${o.status.toUpperCase()}</span>
-                ${hasChanges ? `<span class="badge badge-warn">Vorgabe geändert</span>` : ''}
-                ${o.invoiceNo ? `<span class="badge badge-gray">RE: ${o.invoiceNo}</span>` : ''}
-              </div>
-            </div>
-            <div class="flex justify-between items-center text-xs text-slate-600 mt-2">
-              <span>📅 ${fmtDate(o.date)} ${o.startTime ? `· ⏰ ${o.startTime} Uhr` : ''}  ·  ${o.netto ? `🕒 ${o.netto}` : 'Zeit offen'}</span>
-              <span class="text-[#0b63ce] font-bold">Details öffnen →</span>
-            </div>
-          </div>
-        `;
-      }).join('') || `<div class="card text-sm text-slate-500 text-center col-span-full">Keine Einträge in „${bossListFilter}“.</div>`;
-    }
-    function openDetailModal(id) {
-      const o = state.orders.find(x => x.id === id);
-      if (!o) return;
-      document.getElementById('detailModalBody').innerHTML = buildDetailHtml(o);
-      document.getElementById('detailModal').classList.remove('hidden');
-    }
-    function openInvoiceModal(id) {
-      document.getElementById('invOrderId').value = id;
-      document.getElementById('invNumber').value = '';
-      document.getElementById('invoiceModal').classList.remove('hidden');
-    }
-    function confirmInvoice() {
-      const id = +document.getElementById('invOrderId').value;
-      const num = document.getElementById('invNumber').value.trim();
-      if (!num) return toast('Bitte Rechnungsnummer eingeben!', true);
-      const o = state.orders.find(x => x.id === id);
-      if (o) { o.status = 'archiv'; o.invoiceNo = num; save(); }
-      closeModal('invoiceModal');
-      closeModal('detailModal');
-      toast('Ins Archiv verschoben!');
-      renderBossOverview();
-    }
-    function renderBossFieldPicker() {
-      const cust = state.customers.find(c => c.name === bossCustomer);
-      const wrap = document.getElementById('boFieldPickerWrap');
-      if (!cust) { wrap.classList.add('hidden'); return; }
-      wrap.classList.remove('hidden');
-      document.getElementById('boFieldCheckboxes').innerHTML = cust.fields.map(f => {
-        const ch = bossSelectedFields.includes(f.name);
-        return `<button type="button" class="pill ${ch ? 'active' : ''}" onclick="toggleBossField('${f.name.replace(/'/g, "\\'")}')">${ch ? '✓ ' : ''}${f.name}</button>`;
-      }).join('');
-    }
-    function toggleBossField(name) {
-      if (bossSelectedFields.includes(name)) bossSelectedFields = bossSelectedFields.filter(x => x !== name);
-      else bossSelectedFields.push(name);
-      renderBossFieldPicker();
-    }
-    function updateBossNewForm() {
-      const cat = document.getElementById('boCategory').value;
-      const subs = CATEGORIES[cat].subs;
-      document.getElementById('boSub').innerHTML = subs.length ? subs.map(s => `<option value="${s}">${s}</option>`).join('') : `<option value="">(Keine Unterkategorie)</option>`;
-      document.getElementById('boPressenPreset').classList.toggle('hidden', cat !== 'Pressen');
-    }
-    function addBossTeamRow() {
-      bossNewTeam.push(blankTeamRow(''));
-      renderBossTeamRows();
-    }
-    function renderBossTeamRows() {
-      document.getElementById('boTeamRows').innerHTML = renderTeamRowCards(bossNewTeam, 'boss');
-    }
-    function saveBossOrder(status) {
-      if (!bossCustomer) return toast('Bitte Kunden auswählen!', true);
-      const cat = document.getElementById('boCategory').value;
-      const hasDriver = bossNewTeam.some(t => t.driver);
-      const finalStatus = (!hasDriver || status === 'entwurf') ? 'entwurf' : 'offen';
-      state.orders.unshift({
-        id: Date.now(), status: finalStatus,
-        date: document.getElementById('boDate').value,
-        startTime: document.getElementById('boStartTime').value || '',
-        customer: bossCustomer, selectedFields: [...bossSelectedFields],
-        fieldNote: document.getElementById('boFieldNote').value.trim(),
-        fieldNoteGps: '',
-        category: cat, subCategory: document.getElementById('boSub').value,
-        team: bossNewTeam.map(t => ({ ...t })),
-        presetBaling: cat === 'Pressen' ? {
-          type: document.getElementById('boBallType').value,
-          size: document.getElementById('boBallSize').value.replace(',', '.'),
-          material: document.getElementById('boBallMat').value,
-          subMaterial: document.getElementById('boBallSub').value,
-          layers: document.getElementById('boBallLayers').value,
-          knives: document.getElementById('boBallKnives').value
-        } : null,
-        balingEntries: [], ticketSubmittedBy: [], timeLoggedBy: [],
-        hectares: '', start: '', stop: '', pause: 0, netto: '', nettoMinutes: 0,
-        dieselMode: 'liter', dieselLiters: '', note: '', invoiceNo: ''
-      });
-      save();
-      toast(finalStatus === 'entwurf' ? 'Als Entwurf gespeichert!' : 'Auftrag gesendet!');
-      switchBossSub('overview');
-      setBossListFilter(finalStatus);
+        return sum;
+      }, 0);
+      document.getElementById('kpiTotalHours').textContent = fmtNum(totalHours) + ' h';
+      document.getElementById('kpiPaidHours').textContent = fmtNum(paidHours) + ' h';
+      document.getElementById('kpiOpenHours').textContent = fmtNum(totalHours - paidHours) + ' h';
     }
 
-    // Fahrer-Stunden, Auszahlungen, Rechte & Verwaltung
-    function openPayoutModal(driverName) {
-      const po = getDriverPayoutObj(driverName);
-      document.getElementById('poDriverName').value = driverName;
-      document.getElementById('payoutTitle').textContent = `Auszahlung / Stunden: ${driverName}`;
-      document.getElementById('poPaidHours').value = po.paidHours || 0;
-      document.getElementById('poNote').value = po.note || '';
-      document.getElementById('payoutModal').classList.remove('hidden');
-    }
-    function confirmPayout() {
-      const name = document.getElementById('poDriverName').value;
-      const paidHours = Math.max(0, parseFloat(document.getElementById('poPaidHours').value || '0') || 0);
-      const note = document.getElementById('poNote').value.trim();
-      if (!state.driverPayouts) state.driverPayouts = {};
-      state.driverPayouts[name] = { paidHours, note };
-      save();
-      closeModal('payoutModal');
-      toast(`Auszahlung für ${name} gespeichert!`);
-      renderBossHours();
-    }
-    function addDriver() {
-      const name = document.getElementById('newDriverName').value.trim();
-      if (!name) return toast('Bitte Fahrernamen eingeben!', true);
-      if (state.users.some(u => u.name.toLowerCase() === name.toLowerCase())) return toast('Fahrer existiert bereits!', true);
-      state.users.push({ name, role: 'driver', canManageRental: false });
-      save();
-      document.getElementById('newDriverName').value = '';
-      toast(`Fahrer ${name} angelegt!`);
-      renderBossHours();
-    }
-    function toggleDriverRentalRight(name) {
-      const u = state.users.find(x => x.name === name);
-      if (!u) return;
-      u.canManageRental = !u.canManageRental;
-      save();
-      toast(`${name}: Verleih-Recht ${u.canManageRental ? 'erteilt' : 'entzogen'}`);
-      renderBossHours();
-    }
-    function renameDriver(oldName) {
-      const newName = prompt('Neuer Name für ' + oldName + ':', oldName);
-      if (!newName || !newName.trim() || newName.trim() === oldName) return;
-      const n = newName.trim();
-      const u = state.users.find(x => x.name === oldName);
-      if (u) u.name = n;
-      state.driverTimes.forEach(t => { if (t.driver === oldName) t.driver = n; });
-      state.orders.forEach(o => (o.team || []).forEach(t => { if (t.driver === oldName) t.driver = n; }));
-      if (state.driverPayouts && state.driverPayouts[oldName]) {
-        state.driverPayouts[n] = state.driverPayouts[oldName];
-        delete state.driverPayouts[oldName];
+    function renderOrders() {
+      const list = document.getElementById('ordersList');
+      const filtered = orders.filter(o => o.status === currentTab);
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Keine Einträge in „${currentTab}“.</div>`;
+        return;
       }
-      if (state.currentUser === oldName) { state.currentUser = n; updateUserBadges(); }
-      save();
-      toast('Name geändert!');
-      renderBossHours();
-    }
-    function deleteDriver(name) {
-      if (!confirm(`Fahrer "${name}" wirklich entfernen?`)) return;
-      state.users = state.users.filter(u => u.name !== name);
-      save();
-      toast(`Fahrer ${name} entfernt.`);
-      renderBossHours();
-    }
-    function printAllDriverHoursPDF() {
-      const drivers = state.users.filter(u => u.role === 'driver');
-      const win = window.open('', '_blank');
-      win.document.write(`
-        <!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Fahrer-Stunden Übersicht</title>
-        <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{color:#084896}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:13px}th{background:#f1f5f9}</style>
-        </head><body><h1>Lohnunternehmen Cloer – Fahrer-Stunden</h1>
-        <table><tr><th>Fahrer</th><th>Aufträge</th><th>Hoftage</th><th>Gesamt</th><th>Ausgezahlt</th><th>Noch offen</th><th>Hinweis</th></tr>
-        ${drivers.map(d => {
-          const list = state.driverTimes.filter(t => t.driver === d.name);
-          const ordH = list.filter(t => t.mode === 'Meine Aufträge').reduce((s, t) => s + t.nettoMin, 0) / 60;
-          const yardH = list.filter(t => t.mode === 'Hoftage').reduce((s, t) => s + t.nettoMin, 0) / 60;
-          const totH = ordH + yardH;
-          const po = getDriverPayoutObj(d.name);
-          const openH = Math.max(0, totH - po.paidHours);
-          const f = v => v.toFixed(1).replace('.', ',') + ' Std.';
-          return `<tr><td><strong>${d.name}</strong></td><td>${f(ordH)}</td><td>${f(yardH)}</td><td><strong>${f(totH)}</strong></td><td>${f(po.paidHours)}</td><td><strong>${f(openH)}</strong></td><td>${po.note || '-'}</td></tr>`;
-        }).join('')}
-        </table><script>window.onload=function(){window.print()}<\/script></body></html>
-      `);
-      win.document.close();
-    }
-    function renderBossHours() {
-      const drivers = state.users.filter(u => u.role === 'driver');
-      document.getElementById('bossHoursList').innerHTML = drivers.map(d => {
-        const list = state.driverTimes.filter(t => t.driver === d.name);
-        const ordH = list.filter(t => t.mode === 'Meine Aufträge').reduce((s, t) => s + t.nettoMin, 0) / 60;
-        const yardH = list.filter(t => t.mode === 'Hoftage').reduce((s, t) => s + t.nettoMin, 0) / 60;
-        const totH = ordH + yardH;
-        const po = getDriverPayoutObj(d.name);
-        const openH = Math.max(0, totH - po.paidHours);
-        const f = v => v.toFixed(1).replace('.', ',') + ' Std.';
+      list.innerHTML = filtered.map(o => {
+        const st = getCompletionStats(o);
+        let badge = '';
+        if (o.status === 'abgeschlossen') {
+          badge = (st.total > 0 && st.done === st.total)
+            ? `<span class="badge badge-ok">✓ Komplett</span>`
+            : `<span class="badge badge-warn">⏳ ${st.done}/${st.total} fertig</span>`;
+        } else {
+          badge = `<span class="badge badge-neutral">${st.done}/${st.total} Fahrer</span>`;
+        }
+        const diesel = calcDieselTotal(o);
         return `
-          <details class="rounded-xl border border-slate-200 bg-[#f8fbff] p-3">
-            <summary class="flex flex-wrap justify-between items-center gap-2 cursor-pointer font-bold">
-              <span>${d.name}</span>
-              <span class="flex flex-wrap gap-1.5">
-                <span class="badge badge-blue">Gesamt: ${f(totH)}</span>
-                <span class="badge badge-green">Ausgezahlt: ${f(po.paidHours)}</span>
-                <span class="badge badge-warn">Offen: ${f(openH)}</span>
-              </span>
-            </summary>
-            <div class="mt-3 flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200">
-              <div class="text-xs text-slate-600">Aufträge: <strong>${f(ordH)}</strong> · Hoftage: <strong>${f(yardH)}</strong> ${po.note ? '· <em>' + po.note + '</em>' : ''}</div>
-              <button type="button" onclick="openPayoutModal('${d.name}')" class="bg-[#0b63ce] text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">💶 Auszahlung / Stunden bearbeiten</button>
+          <div class="card">
+            <div class="order-head">
+              <div>
+                <div class="order-title">${o.customer || 'Ohne Kunde'} – ${o.work_type || 'Auftrag'}</div>
+                <div class="order-meta">${o.date || ''} · Fläche: ${o.field || '-'} · Diesel: ${fmtNum(diesel)} L</div>
+              </div>
+              ${badge}
             </div>
-            <div class="mt-2 space-y-1.5">
-              ${list.map(t => `<div class="text-xs bg-white p-2 rounded-lg border border-slate-200 flex justify-between gap-2"><span><strong>${fmtDate(t.date)}</strong> · ${t.mode}: ${t.detail}</span><strong>${t.netto}</strong></div>`).join('') || `<div class="text-xs text-slate-500">Keine Einträge.</div>`}
+            <div class="chip-row">
+              <button class="btn btn-primary btn-sm" onclick="openDetail('${o.id}')">Öffnen / Eintragen</button>
+              ${currentUser.role === 'chef' ? `<button class="btn btn-light btn-sm" onclick="openOrderModal('${o.id}')">✎ Bearbeiten</button>` : ''}
             </div>
-          </details>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderOrders();
+    }
+
+    // === AUFTRAG MODAL ===
+    function populateCustomerSelect(selectedName) {
+      const sel = document.getElementById('ordCustomer');
+      sel.innerHTML = appData.customers.map(c =>
+        `<option value="${c.name}" ${c.name === selectedName ? 'selected' : ''}>${c.name}</option>`
+      ).join('');
+    }
+
+    function populateFieldSelect(selectedField) {
+      const cname = document.getElementById('ordCustomer').value;
+      const cust = appData.customers.find(c => c.name === cname);
+      const sel = document.getElementById('ordField');
+      const fields = cust ? (cust.fields || []) : [];
+      sel.innerHTML = fields.map(f =>
+        `<option value="${f}" ${f === selectedField ? 'selected' : ''}>${f}</option>`
+      ).join('') + `<option value="">– Keine / Sonstige –</option>`;
+    }
+
+    async function saveNewFieldToCustomer() {
+      const cname = document.getElementById('ordCustomer').value;
+      const newField = document.getElementById('newFieldInput').value.trim();
+      if (!cname || !newField) return;
+      const cust = appData.customers.find(c => c.name === cname);
+      if (cust) {
+        if (!Array.isArray(cust.fields)) cust.fields = [];
+        if (!cust.fields.includes(newField)) cust.fields.push(newField);
+        await saveAppData();
+        populateFieldSelect(newField);
+        document.getElementById('newFieldInput').value = '';
+      }
+    }
+
+    function addPositionRow(pos = {}) {
+      const box = document.getElementById('ordPositionsBox');
+      const div = document.createElement('div');
+      div.className = 'pos-item';
+      div.innerHTML = `
+        <div class="row-2">
+          <select class="pos-user">
+            ${appData.users.filter(u => u.role !== 'chef').map(u =>
+              `<option value="${u.id}" ${u.id === pos.userId ? 'selected' : ''}>${u.name}</option>`
+            ).join('')}
+          </select>
+          <input type="text" class="pos-role" placeholder="Rolle (z. B. Häcksler)" value="${pos.role || ''}" />
+        </div>
+        <div style="margin-top:6px;text-align:right;">
+          <button type="button" class="btn btn-light btn-sm" onclick="this.closest('.pos-item').remove()">Entfernen</button>
+        </div>
+      `;
+      box.appendChild(div);
+    }
+
+    function openOrderModal(orderId = '') {
+      document.getElementById('editOrderId').value = orderId;
+      const ord = orders.find(o => o.id === orderId);
+      document.getElementById('orderModalTitle').textContent = ord ? 'Auftrag bearbeiten' : 'Neuer Auftrag';
+      document.getElementById('ordDate').value = ord ? ord.date : new Date().toISOString().slice(0, 10);
+      document.getElementById('ordWork').value = ord ? (ord.work_type || '') : '';
+      document.getElementById('ordStatus').value = ord ? ord.status : 'offen';
+      document.getElementById('ordNote').value = ord ? (ord.note || '') : '';
+      populateCustomerSelect(ord ? ord.customer : '');
+      populateFieldSelect(ord ? ord.field : '');
+      const box = document.getElementById('ordPositionsBox');
+      box.innerHTML = '';
+      if (ord && (ord.positions || []).length) {
+        ord.positions.forEach(p => addPositionRow(p));
+      } else {
+        addPositionRow({ userId: 'jan', role: 'Häcksler' });
+      }
+      document.getElementById('orderModal').classList.add('open');
+    }
+
+    async function saveOrder() {
+      const id = document.getElementById('editOrderId').value || ('ord_' + Date.now());
+      const existing = orders.find(o => o.id === id);
+      const rows = Array.from(document.querySelectorAll('#ordPositionsBox .pos-item'));
+      const positions = rows.map((row, idx) => {
+        const userId = row.querySelector('.pos-user').value;
+        const role = row.querySelector('.pos-role').value.trim();
+        const prev = existing && existing.positions ? existing.positions[idx] : null;
+        return {
+          userId,
+          role,
+          hours: prev && prev.userId === userId ? (prev.hours || 0) : 0,
+          dieselMode: prev && prev.userId === userId ? (prev.dieselMode || 'none') : 'none',
+          dieselLiters: prev && prev.userId === userId ? (prev.dieselLiters || 0) : 0,
+          done: prev && prev.userId === userId ? !!prev.done : false
+        };
+      });
+      const order = {
+        id,
+        status: document.getElementById('ordStatus').value,
+        date: document.getElementById('ordDate').value,
+        customer: document.getElementById('ordCustomer').value,
+        field: document.getElementById('ordField').value,
+        work_type: document.getElementById('ordWork').value.trim(),
+        note: document.getElementById('ordNote').value.trim(),
+        invoiced: existing ? !!existing.invoiced : false,
+        positions
+      };
+      await saveOrderToDb(order);
+      await loadAllData();
+      closeModal('orderModal');
+    }
+
+    // === DETAILANSICHT / DIESEL PRO FAHRER / PDF ===
+    function openDetail(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const totalDiesel = calcDieselTotal(o);
+      const rowsHtml = (o.positions || []).map((p, idx) => {
+        const user = appData.users.find(u => u.id === p.userId);
+        const canEdit = currentUser.role === 'chef' || currentUser.id === p.userId;
+        const dieselText = p.dieselMode === 'liter'
+          ? `${fmtNum(p.dieselLiters)} L`
+          : (p.dieselMode === 'multi' ? 'Mehrere Aufträge' : 'Nicht getankt');
+        return `
+          <tr>
+            <td><strong>${user ? user.name : p.userId}</strong><br><span style="font-size:0.78rem;color:var(--muted);">${p.role || ''}</span></td>
+            <td>
+              ${canEdit ? `<input type="number" step="0.25" value="${p.hours || 0}" id="hr_${idx}" style="width:76px;" class="no-print" /><span class="only-print-val" style="display:none;">${fmtNum(p.hours)} h</span>` : `${fmtNum(p.hours)} h`}
+            </td>
+            <td>
+              ${canEdit ? `
+                <select id="dm_${idx}" class="no-print" onchange="document.getElementById('dl_${idx}').classList.toggle('hidden', this.value!=='liter')" style="margin-bottom:4px;">
+                  <option value="none" ${p.dieselMode==='none'?'selected':''}>Nicht getankt</option>
+                  <option value="liter" ${p.dieselMode==='liter'?'selected':''}>Liter</option>
+                  <option value="multi" ${p.dieselMode==='multi'?'selected':''}>Mehrere Aufträge</option>
+                </select>
+                <input type="number" step="1" id="dl_${idx}" value="${p.dieselLiters || ''}" placeholder="L" class="no-print ${p.dieselMode==='liter'?'':'hidden'}" style="width:76px;" />
+              ` : dieselText}
+            </td>
+            <td>
+              ${canEdit ? `<label class="no-print" style="display:flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" id="dn_${idx}" ${p.done?'checked':''} style="width:auto;" /> Fertig</label>` : (p.done ? '✓ Fertig' : '⏳ Offen')}
+            </td>
+          </tr>
         `;
       }).join('');
 
-      document.getElementById('bossDriverManageList').innerHTML = drivers.map(d => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-          <strong class="text-[#084896]">${d.name}</strong>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="toggleDriverRentalRight('${d.name}')" class="px-2 py-1 rounded-lg font-bold border cursor-pointer ${d.canManageRental ? 'bg-[#0b63ce] text-white border-[#0b63ce]' : 'bg-white text-slate-500 border-slate-300'}">
-              ${d.canManageRental ? '✓ Verleih' : 'Verleih'}
-            </button>
-            <button type="button" onclick="renameDriver('${d.name}')" class="bg-white border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">Umbenennen</button>
-            <button type="button" onclick="deleteDriver('${d.name}')" class="bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded-lg font-bold cursor-pointer">✕</button>
-          </div>
+      document.getElementById('detailContent').innerHTML = `
+        <div style="margin-bottom:10px;">
+          <div style="font-size:1.15rem;font-weight:700;color:var(--primary);">Lohnunternehmen Cloer – Auftragszettel</div>
+          <div style="font-size:0.9rem;"><strong>Kunde:</strong> ${o.customer || '-'} | <strong>Fläche:</strong> ${o.field || '-'} | <strong>Datum:</strong> ${o.date || '-'}</div>
+          <div style="font-size:0.9rem;"><strong>Tätigkeit:</strong> ${o.work_type || '-'} ${o.note ? `| <strong>Notiz:</strong> ${o.note}` : ''}</div>
         </div>
-      `).join('');
+        <table class="print-table">
+          <thead>
+            <tr><th>Fahrer / Rolle</th><th>Stunden</th><th>Diesel</th><th>Status</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr>
+              <th colspan="2">Gesamt-Diesel (dieser Auftrag)</th>
+              <th colspan="2">${fmtNum(totalDiesel)} Liter</th>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="flex-between no-print" style="margin-top:14px;">
+          <button class="btn btn-primary btn-sm" onclick="saveDetailEntries('${o.id}')">💾 Eingaben speichern</button>
+          ${currentUser.role === 'chef' ? `
+            <div class="chip-row" style="margin:0;">
+              <button class="btn btn-accent btn-sm" onclick="markInvoiced('${o.id}')">✓ Rechnung gestellt</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      document.getElementById('detailModal').classList.add('open');
     }
 
-    function renderFleet() {
-      document.getElementById('fleetList').innerHTML = state.fleet.map((f, i) => `
-        <div class="p-2.5 rounded-xl border border-slate-200 bg-[#f8fbff] flex flex-wrap justify-between items-center gap-2 ${f.active ? '' : 'opacity-50'}">
-          <div>
-            <div class="font-bold text-sm">${f.name}</div>
-            <div class="text-xs text-slate-500">${f.type}${f.category ? ' · ' + f.category : ''}${f.isRental ? ' · <strong class="text-[#0b63ce]">Soloverleih</strong>' : ''}</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="state.fleet[${i}].isRental=!state.fleet[${i}].isRental;save();renderFleet();" class="text-xs font-bold px-2.5 py-1 rounded-lg border cursor-pointer ${f.isRental ? 'bg-[#0b63ce] text-white border-[#0b63ce]' : 'bg-white text-slate-600'}">Verleih</button>
-            <button type="button" onclick="state.fleet[${i}].active=!state.fleet[${i}].active;save();renderFleet();" class="text-xs font-bold px-2.5 py-1 rounded-lg border cursor-pointer ${f.active ? 'bg-green-100 text-green-800 border-green-300' : 'bg-slate-200 text-slate-700'}">${f.active ? 'Aktiv' : 'Inaktiv'}</button>
-          </div>
-        </div>
-      `).join('');
-    }
-    function addFleetMachine() {
-      const name = document.getElementById('fmName').value.trim();
-      if (!name) return toast('Bitte Bezeichnung eingeben!', true);
-      const type = document.getElementById('fmType').value;
-      state.fleet.unshift({
-        id: 'f_' + Date.now(), name, type,
-        category: type === 'Zugmaschine' ? '' : document.getElementById('fmCategory').value,
-        isRental: document.getElementById('fmRental').checked,
-        active: true
+    async function saveDetailEntries(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      (o.positions || []).forEach((p, idx) => {
+        const hr = document.getElementById(`hr_${idx}`);
+        const dm = document.getElementById(`dm_${idx}`);
+        const dl = document.getElementById(`dl_${idx}`);
+        const dn = document.getElementById(`dn_${idx}`);
+        if (hr) p.hours = Number(hr.value) || 0;
+        if (dm) p.dieselMode = dm.value;
+        if (dl && dm && dm.value === 'liter') p.dieselLiters = Number(dl.value) || 0;
+        if (dn) p.done = dn.checked;
       });
-      save();
-      document.getElementById('fmName').value = '';
-      toast('Maschine gespeichert!');
-      renderFleet();
+      await saveOrderToDb(o);
+      await loadAllData();
+      closeModal('detailModal');
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      const today = new Date().toISOString().slice(0, 10);
-      ['tDate', 'tmDate', 'rDate', 'boDate'].forEach(id => document.getElementById(id).value = today);
-      updateUserBadges();
-      resetTicketForm();
-      renderOrders();
-    });
+    // Punkt 2: Detailansicht schließt sich automatisch bei „Rechnung gestellt“
+    async function markInvoiced(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.invoiced = true;
+      o.status = 'archiv';
+      await saveOrderToDb(o);
+      await loadAllData();
+      closeModal('detailModal');
+    }
+
+    // === AUSZAHLUNGEN ===
+    function openPayoutModal() {
+      const sel = document.getElementById('payUser');
+      sel.innerHTML = appData.users.filter(u => u.role !== 'chef').map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+      document.getElementById('payDate').value = new Date().toISOString().slice(0, 10);
+      renderPayoutList();
+      document.getElementById('payoutModal').classList.add('open');
+    }
+
+    function renderPayoutList() {
+      const box = document.getElementById('payoutList');
+      const items = [...(appData.payouts || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (!items.length) {
+        box.innerHTML = '<div style="color:var(--muted);font-size:0.86rem;">Noch keine Auszahlungen eingetragen.</div>';
+        return;
+      }
+      box.innerHTML = `<table class="print-table"><thead><tr><th>Datum</th><th>Fahrer</th><th>Std.</th><th>Hinweis</th></tr></thead><tbody>` +
+        items.map(py => {
+          const u = appData.users.find(x => x.id === py.userId);
+          return `<tr><td>${py.date}</td><td>${u ? u.name : py.userId}</td><td>${fmtNum(py.hours)} h</td><td>${py.note || ''}</td></tr>`;
+        }).join('') + `</tbody></table>`;
+    }
+
+    async function addPayout() {
+      const hours = Number(document.getElementById('payHours').value) || 0;
+      if (hours <= 0) return;
+      if (!Array.isArray(appData.payouts)) appData.payouts = [];
+      appData.payouts.push({
+        id: 'pay_' + Date.now(),
+        userId: document.getElementById('payUser').value,
+        date: document.getElementById('payDate').value,
+        hours,
+        note: document.getElementById('payNote').value.trim()
+      });
+      await saveAppData();
+      document.getElementById('payHours').value = '';
+      document.getElementById('payNote').value = '';
+      renderPayoutList();
+      renderKPIs();
+    }
+
+    // === STAMMDATEN & TESTDATEN ===
+    function openMasterDataModal() {
+      document.getElementById('teamList').innerHTML = appData.users.map(u =>
+        `<div class="flex-between" style="padding:4px 0;border-bottom:1px solid #f3f4f6;"><span><strong>${u.name}</strong></span><span>PIN: <code>${u.pin}</code></span></div>`
+      ).join('');
+      document.getElementById('masterModal').classList.add('open');
+    }
+
+    async function addCustomer() {
+      const name = document.getElementById('newCustName').value.trim();
+      if (!name) return;
+      appData.customers.push({ id: 'c_' + Date.now(), name, fields: [] });
+      await saveAppData();
+      document.getElementById('newCustName').value = '';
+      alert(`Kunde „${name}“ wurde angelegt.`);
+    }
+
+    async function resetTestData() {
+      if (!confirm('Wirklich alle Aufträge und Auszahlungen löschen?')) return;
+      await sb.from('orders').delete().neq('id', '');
+      appData.payouts = [];
+      await saveAppData();
+      await loadAllData();
+      closeModal('masterModal');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    loadAllData();
   </script>
 </body>
 </html>
