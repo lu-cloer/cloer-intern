@@ -4,823 +4,707 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Digitale Stunden-App – Lohnunternehmen Cloer</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
+    .hidden { display: none !important; }
     :root {
-      --primary: #1b365d;
-      --primary-light: #2b5082;
-      --accent: #4e733b;
-      --bg: #f4f6f8;
+      --primary: #0b63ce;
+      --primary-hover: #0952ab;
+      --primary-dark: #084896;
+      --primary-light: #e8f2ff;
+      --primary-border: #bfdbfe;
+      --bg: #f4f7fb;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --warn-bg: #fff7ed;
-      --warn-text: #c2410c;
-      --warn-border: #fdba74;
-      --ok-bg: #ecfdf5;
-      --ok-text: #047857;
-      --ok-border: #6ee7b7;
-      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #d8e4f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(11, 99, 206, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 80px;
+      padding-bottom: 84px;
+      min-height: 100vh;
     }
-    .header {
-      background: var(--primary);
+
+    @media (min-width: 900px) {
+      body { padding-bottom: 28px; padding-left: 256px; }
+      header { left: 256px !important; }
+      main { max-width: 1280px !important; padding: 24px 28px !important; }
+      #desktopSidebar { display: flex !important; }
+      #mobileNav { display: none !important; }
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #fff;
       padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       position: sticky;
       top: 0;
+      z-index: 30;
+      box-shadow: 0 3px 12px rgba(8, 72, 150, 0.22);
+    }
+
+    #desktopSidebar {
+      display: none;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 256px;
+      background: #fff;
+      border-right: 1px solid var(--border);
       z-index: 40;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      padding: 18px 14px;
+      box-shadow: 4px 0 18px rgba(11, 99, 206, 0.05);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img {
-      width: 44px; height: 44px; border-radius: 10px;
-      object-fit: cover; background: #fff; border: 2px solid rgba(255,255,255,0.25);
+
+    #mobileNav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 14px rgba(11, 99, 206, 0.08);
+      z-index: 40;
     }
-    .brand-title { font-size: 1.05rem; font-weight: 700; line-height: 1.15; }
-    .brand-sub { font-size: 0.78rem; opacity: 0.85; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .sync-dot {
-      width: 10px; height: 10px; border-radius: 50%; background: #22c55e;
-      display: inline-block; margin-right: 4px;
+
+    .nav-btn-desktop {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 11px 14px; border-radius: 12px; font-size: 0.92rem; font-weight: 700;
+      color: var(--muted); background: transparent; border: none; cursor: pointer;
+      text-align: left; margin-bottom: 4px; transition: all 0.12s;
     }
-    .sync-dot.offline { background: #ef4444; }
-    .btn {
-      border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.9rem;
-      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
-      justify-content: center; gap: 6px; transition: opacity 0.15s;
+    .nav-btn-desktop:hover { background: var(--bg); color: var(--primary-dark); }
+    .nav-btn-desktop.active { background: var(--primary-light); color: var(--primary); }
+
+    .nav-btn-mobile {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 2px; border-radius: 10px; font-size: 0.62rem; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
-    .btn:active { opacity: 0.8; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-light { background: #e5e7eb; color: var(--text); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 6px 10px; font-size: 0.8rem; }
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
-    .container { max-width: 900px; margin: 0 auto; padding: 14px; }
+    .nav-btn-mobile.active { background: var(--primary-light); color: var(--primary); }
+
     .card {
-      background: var(--card); border-radius: 12px; padding: 14px;
-      margin-bottom: 12px; border: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
-    .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      margin-bottom: 14px; background: #e5e7eb; padding: 4px; border-radius: 10px;
+
+    label.field-label {
+      display: block; font-size: 0.72rem; font-weight: 800; color: #334155;
+      margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.03em;
     }
-    .tab-btn {
-      border: none; background: transparent; padding: 9px 4px; border-radius: 7px;
-      font-size: 0.82rem; font-weight: 600; color: #374151; cursor: pointer;
+
+    input[type="text"], input[type="password"], input[type="number"],
+    input[type="date"], input[type="time"], select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1.5px solid var(--border); font-size: 0.92rem; font-weight: 500;
+      background: #f8fbff; color: var(--text);
     }
-    .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); background: #fff;
+      box-shadow: 0 0 0 3px rgba(11, 99, 206, 0.14);
+    }
+    input:disabled, select:disabled {
+      background: #e2e8f0; color: #64748b; cursor: not-allowed;
+    }
+    .input-error {
+      border-color: var(--danger) !important;
+      background: #fff5f5 !important;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12) !important;
+    }
+
+    .picker-btn {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1.5px solid var(--primary-border); background: #f8fbff;
+      color: var(--text); font-size: 0.88rem; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; text-align: left; transition: all 0.12s;
+    }
+    .picker-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+    .picker-btn:disabled { background: #e2e8f0; color: #64748b; border-color: #cbd5e1; cursor: not-allowed; }
+    .picker-btn .p-label { font-size: 0.65rem; text-transform: uppercase; color: var(--muted); display: block; font-weight: 800; }
+    .picker-btn .p-val { font-size: 0.88rem; color: var(--primary-dark); display: block; }
+
+    .pill {
+      padding: 8px 11px; border-radius: 11px;
+      border: 1.5px solid var(--primary-border); background: #f0f6fc;
+      color: var(--primary-dark); font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; text-align: center; transition: all 0.1s;
+    }
+    .pill.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(11, 99, 206, 0.22);
+    }
+    .pill.pill-error { border-color: var(--danger); background: #fff5f5; color: var(--danger); }
+
+    .cat-btn {
+      padding: 10px 8px; border-radius: 12px;
+      border: 1.5px solid var(--primary-border); background: #f4f9ff;
+      color: var(--primary-dark); font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; text-align: center; display: flex; flex-direction: column;
+      align-items: center; gap: 3px;
+    }
+    .cat-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(11, 99, 206, 0.25);
+    }
+
+    .time-picker-box {
+      background: #f8fbff; border: 1.5px solid var(--primary-border);
+      border-radius: 13px; padding: 9px 6px; text-align: center;
+    }
+    .wheel-btn {
+      width: 100%; height: 28px; border: none;
+      background: var(--primary-light); color: var(--primary-dark);
+      font-size: 0.8rem; font-weight: 800; border-radius: 7px; cursor: pointer;
+    }
+    .wheel-input {
+      width: 100% !important; text-align: center;
+      font-size: 1.35rem !important; font-weight: 800 !important;
+      padding: 4px 2px !important; margin: 4px 0 !important;
+      border-radius: 9px !important; border: 1.5px solid var(--primary-border) !important;
+      background: #fff !important; color: var(--primary-dark) !important;
+    }
+
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; white-space: nowrap;
     }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
-    .badge-neutral { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
-    .kpi-blue {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center;
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-red { background: var(--danger-bg); color: var(--danger); }
+    .badge-gray { background: #e2e8f0; color: #475569; }
+
+    #toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      background: var(--primary-dark); color: #fff; padding: 10px 18px;
+      border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); z-index: 150;
+      opacity: 0; pointer-events: none; transition: all 0.2s; max-width: 92%; text-align: center;
     }
-    .kpi-val { font-size: 1.35rem; font-weight: 800; }
-    .kpi-lbl { font-size: 0.75rem; opacity: 0.85; }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
-    input, select, textarea {
-      width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px;
-      font-size: 0.92rem; background: #fff; color: var(--text);
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.error { background: var(--danger); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 100;
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
-    .order-title { font-weight: 700; font-size: 1rem; color: var(--primary); }
-    .order-meta { font-size: 0.84rem; color: var(--muted); }
-    .pos-item {
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-      margin-bottom: 8px; background: #fafafa;
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-panel { border-radius: 20px !important; }
     }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-      display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px;
+    .modal-panel {
+      background: #fff; width: 100%; max-width: 580px; max-height: 88vh;
+      overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: #fff; width: 100%; max-width: 640px; max-height: 92vh;
-      overflow-y: auto; border-radius: 14px; padding: 16px;
-    }
-    .modal-header {
+
+    .netto-box {
+      background: linear-gradient(135deg, #e8f2ff, #d4e8ff);
+      border: 2px solid #93c5fd; border-radius: 13px;
+      padding: 11px 14px; margin-top: 12px;
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
+      color: var(--primary-dark);
     }
-    .login-screen {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+
+    .subtab {
+      padding: 8px 13px; border-radius: 999px;
+      border: 1.5px solid var(--primary-border); background: #fff;
+      color: var(--primary-dark); font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .login-box {
-      background: #fff; width: 100%; max-width: 380px; padding: 24px;
-      border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center;
+    .subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .select-option-btn {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #f8fbff;
+      color: var(--text); font-weight: 700; font-size: 0.9rem;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; text-align: left;
     }
-    .login-box img { width: 88px; height: 88px; border-radius: 18px; margin-bottom: 12px; object-fit: cover; }
-    .hidden { display: none !important; }
-    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-    @media print {
-      body { background: #fff; padding: 0; }
-      .header, .no-print, .tabs, .modal-header .btn { display: none !important; }
-      .modal-bg { position: static; background: none; display: block !important; padding: 0; }
-      .modal { max-width: 100%; max-height: none; overflow: visible; box-shadow: none; padding: 0; }
-      .print-a4 { font-family: Arial, sans-serif; color: #000; }
-      .print-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-      .print-table th, .print-table td { border: 1px solid #333; padding: 6px 8px; font-size: 12px; text-align: left; }
-      .print-table th { background: #f3f4f6; }
-    }
-    .print-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    .print-table th, .print-table td { border: 1px solid var(--border); padding: 6px 8px; font-size: 0.84rem; text-align: left; }
-    .print-table th { background: #f3f4f6; }
+    .select-option-btn:hover { background: var(--primary-light); border-color: var(--primary); }
   </style>
 </head>
 <body>
 
-  <!-- LOGIN -->
-  <div id="loginScreen" class="login-screen">
-    <div class="login-box">
-      <img src="logo.jpg" alt="LU Cloer Logo" onerror="this.style.display='none'" />
-      <h2 style="margin:0;color:var(--primary);">Digitale Stunden-App</h2>
-      <div style="color:var(--muted);font-size:0.9rem;margin-bottom:18px;">Lohnunternehmen Cloer</div>
-      <div class="form-group" style="text-align:left;">
-        <label>Name auswählen</label>
-        <select id="loginUser"></select>
+  <!-- Desktop Sidebar -->
+  <aside id="desktopSidebar">
+    <div class="flex items-center gap-3 mb-6 px-2">
+      <img src="logo.jpg" alt="LU Cloer" class="w-10 h-10 rounded-xl object-cover bg-white border border-slate-200 shadow-sm" onerror="this.style.display='none'" />
+      <div>
+        <div class="font-extrabold text-[#084896] text-base leading-tight">Digitale Stunden-App</div>
+        <div class="text-xs text-slate-500 font-medium">Lohnunternehmen Cloer</div>
       </div>
-      <div class="form-group" style="text-align:left;">
-        <label>PIN eingeben</label>
-        <input id="loginPin" type="password" inputmode="numeric" placeholder="4-stellige PIN" maxlength="8" />
-      </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">Anmelden</button>
-      <div id="loginErr" style="color:var(--danger);font-size:0.85rem;margin-top:8px;"></div>
     </div>
-  </div>
+    <nav class="flex-1">
+      <button type="button" class="nav-btn-desktop" id="dnav-orders" onclick="switchTab('orders')">📋 <span>Aufträge</span></button>
+      <button type="button" class="nav-btn-desktop" id="dnav-ticket" onclick="switchTab('ticket')">📝 <span>Zettel</span></button>
+      <button type="button" class="nav-btn-desktop" id="dnav-time" onclick="switchTab('time')">⏱️ <span>Meine Zeit</span></button>
+      <button type="button" class="nav-btn-desktop" id="dnav-customers" onclick="switchTab('customers')">📍 <span>Kunden & Flächen</span></button>
+      <button type="button" class="nav-btn-desktop" id="dnav-rental" onclick="switchTab('rental')">📅 <span>Verleih</span></button>
+      <button type="button" class="nav-btn-desktop" id="dnav-boss" onclick="switchTab('boss')">📊 <span>Chef-Modus</span></button>
+    </nav>
+    <div class="mt-auto pt-4 border-t border-slate-200 px-2">
+      <div class="text-xs text-slate-500">Angemeldet als</div>
+      <div class="font-bold text-sm text-[#084896]" id="sidebarUser">Michael</div>
+      <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
+        <span id="syncDotSide" class="w-2 h-2 rounded-full bg-green-500 inline-block"></span>
+        <span id="syncTextSide">Cloud verbunden</span>
+      </div>
+      <button type="button" onclick="openUserSwitchModal()" class="mt-2 w-full bg-[#e8f2ff] text-[#084896] border border-[#bfdbfe] text-xs font-bold py-2 rounded-xl cursor-pointer">
+        Fahrer / Chef wechseln
+      </button>
+    </div>
+  </aside>
 
-  <!-- MAIN APP -->
-  <div id="mainApp" class="hidden">
-    <header class="header">
-      <div class="brand">
-        <img src="logo.jpg" alt="LU Cloer" onerror="this.style.display='none'" />
+  <!-- Header -->
+  <header>
+    <div class="max-w-[1280px] mx-auto flex justify-between items-center gap-3">
+      <div class="flex items-center gap-2.5">
+        <img src="logo.jpg" alt="LU Cloer" class="w-9 h-9 rounded-xl object-cover bg-white/95 lg:hidden border border-white/40" onerror="this.style.display='none'" />
         <div>
-          <div class="brand-title">Digitale Stunden-App</div>
-          <div class="brand-sub">Lohnunternehmen Cloer</div>
+          <h1 class="text-base font-extrabold leading-tight" id="headerTitle">Aufträge</h1>
+          <div class="text-[11px] text-blue-100">Digitale Stunden-App · Lohnunternehmen Cloer</div>
         </div>
       </div>
-      <div class="header-actions">
-        <span style="font-size:0.78rem;"><span id="syncDot" class="sync-dot"></span><span id="currentUserLabel"></span></span>
-        <button class="btn btn-outline" onclick="logout()">Abmelden</button>
-      </div>
-    </header>
-
-    <div class="container">
-      <!-- Chef Action Bar -->
-      <div id="chefBar" class="flex-between no-print" style="margin-bottom:12px;">
-        <div class="chip-row" style="margin:0;">
-          <button class="btn btn-accent btn-sm" onclick="openOrderModal()">+ Neuer Auftrag</button>
-          <button class="btn btn-light btn-sm" onclick="openPayoutModal()">💶 Auszahlungen</button>
-          <button class="btn btn-light btn-sm" onclick="openMasterDataModal()">⚙️ Team & Kunden</button>
-        </div>
-        <button class="btn btn-light btn-sm" onclick="loadAllData()">↻ Aktualisieren</button>
-      </div>
-
-      <!-- Blaues Stundenkonto (reine Zahlen oben) -->
-      <div class="kpi-blue no-print">
-        <div>
-          <div class="kpi-val" id="kpiTotalHours">0,0 h</div>
-          <div class="kpi-lbl">Gesamtstunden</div>
-        </div>
-        <div>
-          <div class="kpi-val" id="kpiPaidHours">0,0 h</div>
-          <div class="kpi-lbl">Ausgezahlt</div>
-        </div>
-        <div>
-          <div class="kpi-val" id="kpiOpenHours">0,0 h</div>
-          <div class="kpi-lbl">Offen</div>
-        </div>
-      </div>
-
-      <!-- 4 Reiter (unverändert: Offen | Abgeschlossen | Entwürfe | Archiv) -->
-      <div class="tabs no-print">
-        <button class="tab-btn active" onclick="setTab('offen', this)">Offen</button>
-        <button class="tab-btn" onclick="setTab('abgeschlossen', this)">Abgeschlossen</button>
-        <button class="tab-btn" onclick="setTab('entwurf', this)">Entwürfe</button>
-        <button class="tab-btn" onclick="setTab('archiv', this)">Archiv</button>
-      </div>
-
-      <div id="ordersList"></div>
+      <button type="button" onclick="openUserSwitchModal()" class="bg-white/20 hover:bg-white/30 border border-white/30 rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-2 cursor-pointer">
+        <span id="syncDotHead" class="w-2 h-2 rounded-full bg-green-400"></span>
+        <span id="headerUser">Michael</span>
+        <span class="text-[10px] opacity-80">▾</span>
+      </button>
     </div>
-  </div>
+  </header>
 
-  <!-- MODAL: AUFTRAG ANLEGEN / BEARBEITEN -->
-  <div id="orderModal" class="modal-bg">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 style="margin:0;" id="orderModalTitle">Neuer Auftrag</h3>
-        <button class="btn btn-light btn-sm" onclick="closeModal('orderModal')">✕</button>
-      </div>
-      <input type="hidden" id="editOrderId" />
-      <div class="row-2">
-        <div class="form-group">
-          <label>Datum</label>
-          <input type="date" id="ordDate" />
+  <div id="toast"></div>
+
+  <main class="max-w-[580px] mx-auto p-3.5">
+
+    <!-- ==================== 1. AUFTRÄGE ==================== -->
+    <section id="tab-orders">
+      <div class="card flex flex-wrap justify-between items-center gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="subtab active" id="ot-open" onclick="setOrdersSub('open')">Offen (<span id="cntMyOpen">0</span>)</button>
+          <button type="button" class="subtab" id="ot-done" onclick="setOrdersSub('done')">Erledigt (<span id="cntMyDone">0</span>)</button>
         </div>
-        <div class="form-group">
-          <label>Arbeit / Tätigkeit</label>
-          <input type="text" id="ordWork" placeholder="z. B. Mais häckseln" />
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Kunde</label>
-          <select id="ordCustomer" onchange="populateFieldSelect()"></select>
-        </div>
-        <div class="form-group">
-          <label>Fläche</label>
-          <select id="ordField"></select>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="syncFromSupabase(true)" class="bg-[#e8f2ff] text-[#084896] text-xs font-bold px-3 py-2.5 rounded-xl cursor-pointer">↻</button>
+          <button type="button" onclick="startFreshTicket()" class="bg-[#0b63ce] hover:bg-[#0952ab] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow cursor-pointer">
+            + Eigenen Auftrag
+          </button>
         </div>
       </div>
-      <!-- Zusätzliche Fläche direkt beim Kunden speichern -->
-      <div class="card" style="background:#f8fafc;padding:10px;margin-bottom:12px;">
-        <label style="margin-bottom:6px;">Neue Fläche direkt beim Kunden speichern</label>
-        <div class="flex-between">
-          <input type="text" id="newFieldInput" placeholder="z. B. Großer Kamp (12 ha)" style="flex:1;" />
-          <button type="button" class="btn btn-light btn-sm" onclick="saveNewFieldToCustomer()">+ Speichern</button>
+      <div id="ordersList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== 2. ZETTEL (KUNDENZETTEL) ==================== -->
+    <section id="tab-ticket" class="hidden">
+      <div class="card max-w-3xl mx-auto">
+        <div class="flex justify-between items-start gap-2 mb-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-[#084896]">Digitaler Kundenzettel</h2>
+            <div class="text-xs text-slate-500">Zeit & Diesel direkt bei jeder Teamposition eintragen.</div>
+          </div>
+          <button type="button" onclick="resetTicketForm()" class="text-xs font-bold text-[#0b63ce] bg-[#e8f2ff] px-3 py-1.5 rounded-lg cursor-pointer">Neu</button>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label>Status</label>
-        <select id="ordStatus">
-          <option value="offen">Offen</option>
-          <option value="entwurf">Entwurf</option>
-          <option value="abgeschlossen">Abgeschlossen</option>
-          <option value="archiv">Archiv</option>
-        </select>
-      </div>
+        <div id="activeOrderBanner" class="hidden mb-3 bg-[#e8f2ff] border border-[#bfdbfe] text-[#084896] text-xs font-semibold p-2.5 rounded-xl"></div>
 
-      <div class="form-group">
-        <label>Team-Positionen (Fahrer & Rolle)</label>
-        <div id="ordPositionsBox"></div>
-        <button type="button" class="btn btn-light btn-sm" onclick="addPositionRow()">+ Fahrer hinzufügen</button>
-      </div>
-
-      <div class="form-group">
-        <label>Notiz (optional)</label>
-        <textarea id="ordNote" rows="2"></textarea>
-      </div>
-
-      <div class="flex-between">
-        <button type="button" class="btn btn-light" onclick="closeModal('orderModal')">Abbrechen</button>
-        <button type="button" class="btn btn-primary" onclick="saveOrder()">Speichern</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: DETAILANSICHT / FAHRER-EINTRAG / PDF-DRUCK -->
-  <div id="detailModal" class="modal-bg">
-    <div class="modal print-a4">
-      <div class="modal-header no-print">
-        <h3 style="margin:0;">Auftragsdetails</h3>
-        <div class="chip-row" style="margin:0;">
-          <button class="btn btn-light btn-sm" onclick="window.print()">🖨️ PDF / Drucken</button>
-          <button class="btn btn-light btn-sm" onclick="closeModal('detailModal')">✕</button>
-        </div>
-      </div>
-      <div id="detailContent"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: AUSZAHLUNGEN IM ZEITVERLAUF -->
-  <div id="payoutModal" class="modal-bg">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 style="margin:0;">Auszahlungen im Zeitverlauf</h3>
-        <button class="btn btn-light btn-sm" onclick="closeModal('payoutModal')">✕</button>
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Fahrer</label>
-          <select id="payUser"></select>
-        </div>
-        <div class="form-group">
-          <label>Datum</label>
-          <input type="date" id="payDate" />
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Stunden</label>
-          <input type="number" step="0.25" id="payHours" placeholder="z. B. 20" />
-        </div>
-        <div class="form-group">
-          <label>Hinweis</label>
-          <input type="text" id="payNote" placeholder="z. B. Abrechnung Dez" />
-        </div>
-      </div>
-      <button class="btn btn-accent btn-sm" onclick="addPayout()" style="margin-bottom:14px;">+ Auszahlung buchen</button>
-      <div id="payoutList"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: TEAM & KUNDEN -->
-  <div id="masterModal" class="modal-bg">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 style="margin:0;">Team, Kunden & Testdaten</h3>
-        <button class="btn btn-light btn-sm" onclick="closeModal('masterModal')">✕</button>
-      </div>
-      <h4>Team & PINs</h4>
-      <div id="teamList" style="margin-bottom:12px;"></div>
-      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
-      <h4>Neuer Kunde</h4>
-      <div class="flex-between" style="margin-bottom:12px;">
-        <input type="text" id="newCustName" placeholder="Kundenname" style="flex:1;" />
-        <button class="btn btn-primary btn-sm" onclick="addCustomer()">+ Anlegen</button>
-      </div>
-      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
-      <h4>Testdaten aufräumen</h4>
-      <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
-        Löscht alle Aufträge und Auszahlungen in der Cloud. Fahrer-PINs und Kunden/Flächen bleiben erhalten.
-      </p>
-      <button class="btn btn-danger btn-sm" onclick="resetTestData()">🗑️ Alle Aufträge & Auszahlungen zurücksetzen</button>
-    </div>
-  </div>
-
-  <script>
-    // === SUPABASE KONFIGURATION ===
-    const SUPABASE_URL = 'https://lhtiyrwsvavouhsmazrz.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_FCzqvWXFxStxRp3J_A6LmA_SU3SwsaL';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const DEFAULT_APP_DATA = {
-      users: [
-        { id: 'chef', name: 'Chef (Cloer)', role: 'chef', pin: '1234', canRent: true },
-        { id: 'jan', name: 'Jan', role: 'fahrer', pin: '1111', canRent: true },
-        { id: 'michael', name: 'Michael', role: 'fahrer', pin: '2222', canRent: false },
-        { id: 'paul', name: 'Paul', role: 'fahrer', pin: '3333', canRent: false },
-        { id: 'dirk', name: 'Dirk', role: 'fahrer', pin: '4444', canRent: false },
-        { id: 'kundenfahrer', name: 'Kundenfahrer (solo)', role: 'fahrer', pin: '5555', canRent: false }
-      ],
-      customers: [
-        { id: 'c1', name: 'Hof Meyer', fields: ['Hauswiese', 'Nordkamp'] },
-        { id: 'c2', name: 'Schulte GbR', fields: ['Moorweg', 'Silagefläche Süd'] }
-      ],
-      payouts: []
-    };
-
-    let appData = structuredClone(DEFAULT_APP_DATA);
-    let orders = [];
-    let currentUser = null;
-    let currentTab = 'offen';
-
-    function setSyncStatus(ok) {
-      const dot = document.getElementById('syncDot');
-      if (dot) dot.className = 'sync-dot' + (ok ? '' : ' offline');
-    }
-
-    async function loadAllData() {
-      try {
-        const [{ data: cfg, error: e1 }, { data: ordRows, error: e2 }] = await Promise.all([
-          sb.from('app_data').select('data').eq('id', 'main').maybeSingle(),
-          sb.from('orders').select('*').order('date', { ascending: false })
-        ]);
-        if (e1 || e2) throw (e1 || e2);
-        if (cfg && cfg.data && Array.isArray(cfg.data.users)) {
-          appData = cfg.data;
-        } else {
-          await saveAppData();
-        }
-        orders = (ordRows || []).map(r => ({
-          id: r.id,
-          status: r.status,
-          customer: r.customer,
-          field: r.field,
-          work_type: r.work_type,
-          date: r.date,
-          ...(r.payload || {})
-        }));
-        setSyncStatus(true);
-      } catch (err) {
-        console.error('Supabase Fehler:', err);
-        setSyncStatus(false);
-      }
-      populateLoginUsers();
-      if (currentUser) renderAll();
-    }
-
-    async function saveAppData() {
-      await sb.from('app_data').upsert({ id: 'main', data: appData, updated_at: new Date().toISOString() });
-    }
-
-    async function saveOrderToDb(order) {
-      const { id, status, customer, field, work_type, date, ...payload } = order;
-      await sb.from('orders').upsert({
-        id, status, customer, field, work_type, date, payload, updated_at: new Date().toISOString()
-      });
-    }
-
-    function populateLoginUsers() {
-      const sel = document.getElementById('loginUser');
-      if (!sel) return;
-      sel.innerHTML = appData.users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
-    }
-
-    function doLogin() {
-      const uid = document.getElementById('loginUser').value;
-      const pin = document.getElementById('loginPin').value.trim();
-      const user = appData.users.find(u => u.id === uid && u.pin === pin);
-      if (!user) {
-        document.getElementById('loginErr').textContent = 'Name oder PIN falsch.';
-        return;
-      }
-      currentUser = user;
-      document.getElementById('loginErr').textContent = '';
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
-      document.getElementById('currentUserLabel').textContent = user.name;
-      document.getElementById('chefBar').classList.toggle('hidden', user.role !== 'chef');
-      renderAll();
-    }
-
-    function logout() {
-      currentUser = null;
-      document.getElementById('loginPin').value = '';
-      document.getElementById('mainApp').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
-    }
-
-    function setTab(tab, btn) {
-      currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderOrders();
-    }
-
-    function fmtNum(n) {
-      return (Number(n) || 0).toFixed(1).replace('.', ',');
-    }
-
-    function calcDieselTotal(order) {
-      return (order.positions || []).reduce((sum, p) => {
-        if (p.dieselMode === 'liter') return sum + (Number(p.dieselLiters) || 0);
-        return sum;
-      }, 0);
-    }
-
-    function getCompletionStats(order) {
-      const pos = order.positions || [];
-      const done = pos.filter(p => p.done).length;
-      return { done, total: pos.length };
-    }
-
-    function renderKPIs() {
-      let totalHours = 0;
-      orders.forEach(o => {
-        (o.positions || []).forEach(p => {
-          if (currentUser.role === 'chef' || p.userId === currentUser.id) {
-            totalHours += Number(p.hours) || 0;
-          }
-        });
-      });
-      const paidHours = (appData.payouts || []).reduce((sum, py) => {
-        if (currentUser.role === 'chef' || py.userId === currentUser.id) {
-          return sum + (Number(py.hours) || 0);
-        }
-        return sum;
-      }, 0);
-      document.getElementById('kpiTotalHours').textContent = fmtNum(totalHours) + ' h';
-      document.getElementById('kpiPaidHours').textContent = fmtNum(paidHours) + ' h';
-      document.getElementById('kpiOpenHours').textContent = fmtNum(totalHours - paidHours) + ' h';
-    }
-
-    function renderOrders() {
-      const list = document.getElementById('ordersList');
-      const filtered = orders.filter(o => o.status === currentTab);
-      if (!filtered.length) {
-        list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Keine Einträge in „${currentTab}“.</div>`;
-        return;
-      }
-      list.innerHTML = filtered.map(o => {
-        const st = getCompletionStats(o);
-        let badge = '';
-        if (o.status === 'abgeschlossen') {
-          badge = (st.total > 0 && st.done === st.total)
-            ? `<span class="badge badge-ok">✓ Komplett</span>`
-            : `<span class="badge badge-warn">⏳ ${st.done}/${st.total} fertig</span>`;
-        } else {
-          badge = `<span class="badge badge-neutral">${st.done}/${st.total} Fahrer</span>`;
-        }
-        const diesel = calcDieselTotal(o);
-        return `
-          <div class="card">
-            <div class="order-head">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="field-label" for="tDate">Datum</label>
+            <input id="tDate" type="date" />
+          </div>
+          <div>
+            <label class="field-label" for="tStartTime">Start-Uhrzeit (Auftrag)</label>
+            <input id="tStartTime" type="time" />
+          </div>
+          <div>
+            <label class="field-label">Kunde</label>
+            <button type="button" class="picker-btn" onclick="openCustomerPicker('ticket')">
               <div>
-                <div class="order-title">${o.customer || 'Ohne Kunde'} – ${o.work_type || 'Auftrag'}</div>
-                <div class="order-meta">${o.date || ''} · Fläche: ${o.field || '-'} · Diesel: ${fmtNum(diesel)} L</div>
+                <span class="p-label">Ausgewählter Kunde</span>
+                <span class="p-val" id="tCustomerBtnText">-- Kunde wählen --</span>
               </div>
-              ${badge}
+              <span class="text-[#0b63ce] text-sm">▾</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optionale Flächen-Mehrfachauswahl mit Routen-Links -->
+        <div id="tFieldPickerWrap" class="hidden mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#bfdbfe]">
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="field-label m-0">Flächen / Schläge auswählen (optional)</label>
+            <button type="button" onclick="jumpToAddField(ticketCustomer)" class="text-[11px] font-bold text-[#0b63ce] cursor-pointer">+ Neue Fläche</button>
+          </div>
+          <div id="tFieldCheckboxes" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Zusätzliche Fläche direkt beim Kunden speichern -->
+        <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <label class="field-label m-0 mb-1" for="tFieldNote">Zusätzliche Fläche / Einmal-Schlag (optional)</label>
+          <input id="tFieldNote" type="text" placeholder="z. B. Wiese hinterm Wald" />
+          <div class="flex gap-2 mt-2">
+            <input id="tFieldNoteGps" type="text" placeholder="GPS-Koordinaten (optional)" />
+            <button type="button" onclick="captureGPS('tFieldNoteGps')" class="bg-[#e8f2ff] border border-[#bfdbfe] text-[#084896] text-xs font-bold px-3 rounded-xl whitespace-nowrap cursor-pointer">
+              📍 Standort
+            </button>
+          </div>
+          <label class="flex items-center gap-2 mt-2.5 text-xs font-bold text-[#084896] cursor-pointer">
+            <input id="tSaveExtraField" type="checkbox" class="w-4 h-4 accent-[#0b63ce]" />
+            <span>Diese Fläche direkt dauerhaft beim Kunden speichern</span>
+          </label>
+        </div>
+
+        <label class="field-label mt-4">Hauptkategorie</label>
+        <div id="categoryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1"></div>
+
+        <div id="dynamicCategoryArea" class="mt-4"></div>
+
+        <!-- Fahrzeuge & Teampositionen (Uhr & Diesel pro Position!) -->
+        <div class="mt-4 pt-3 border-t border-slate-200">
+          <label class="field-label m-0 mb-2">Fahrzeuge & Teampositionen (Zeit & Diesel pro Fahrer)</label>
+          <div id="ticketTeamRows" class="space-y-3"></div>
+          <button type="button" onclick="addTicketTeamRow()" class="w-full mt-3 text-xs font-bold bg-[#e8f2ff] hover:bg-blue-100 text-[#084896] border border-[#bfdbfe] px-3 py-2.5 rounded-xl cursor-pointer">
+            + Weiteres Fahrzeug / Fahrer hinzufügen
+          </button>
+        </div>
+
+        <label class="field-label mt-4" for="tNote">Notiz / Panne</label>
+        <textarea id="tNote" rows="2" placeholder="Besonderheiten, Zufahrt, Panne, Absprache ..."></textarea>
+
+        <div id="ticketValidationBanner" class="hidden mt-3 bg-red-50 border border-red-300 text-red-700 text-xs font-bold p-3 rounded-xl"></div>
+
+        <button type="button" onclick="submitTicket()" class="w-full mt-4 bg-[#0b63ce] hover:bg-[#0952ab] text-white font-bold py-3.5 rounded-xl shadow cursor-pointer text-base">
+          ✓ Zettel absenden (an Chef als „Abgeschlossen“)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MEINE ZEIT ==================== -->
+    <section id="tab-time" class="hidden">
+      <div class="max-w-2xl mx-auto">
+        <div class="card">
+          <h2 class="text-base font-extrabold text-[#084896] mb-2">Persönliche Zeit erfassen</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="tmModeOrders" class="pill active" onclick="setTimeMainMode('Meine Aufträge')">Meine Aufträge</button>
+            <button type="button" id="tmModeYard" class="pill" onclick="setTimeMainMode('Hoftage')">Hoftage</button>
+          </div>
+
+          <div id="tmOrdersWrap" class="mt-3">
+            <label class="field-label">Offene Aufträge anhaken (verschwinden danach hier)</label>
+            <div id="tmOrderCheckboxes" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+          </div>
+
+          <div id="tmYardWrap" class="hidden mt-3">
+            <label class="field-label">Hoftag-Kategorie</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="pill active" id="ys-Waschen" onclick="setYardSub('Waschen')">Waschen</button>
+              <button type="button" class="pill" id="ys-Werkstatt" onclick="setYardSub('Werkstatt')">Werkstatt</button>
+              <button type="button" class="pill" id="ys-Sonstiges" onclick="setYardSub('Sonstiges')">Sonstiges</button>
             </div>
-            <div class="chip-row">
-              <button class="btn btn-primary btn-sm" onclick="openDetail('${o.id}')">Öffnen / Eintragen</button>
-              ${currentUser.role === 'chef' ? `<button class="btn btn-light btn-sm" onclick="openOrderModal('${o.id}')">✎ Bearbeiten</button>` : ''}
+            <label class="field-label" for="tmYardDetail">Beschreibung (Freitext)</label>
+            <input id="tmYardDetail" type="text" placeholder="z. B. Schwader repariert / Ersatzteile geholt" />
+          </div>
+
+          <label class="field-label mt-3" for="tmDate">Datum</label>
+          <input id="tmDate" type="date" />
+
+          <div class="grid grid-cols-2 gap-3 mt-2">
+            <div class="time-picker-box">
+              <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Startzeit</div>
+              <div class="flex items-center justify-center gap-1">
+                <div class="w-12 flex flex-col items-center">
+                  <button type="button" class="wheel-btn" onclick="stepTime('tmStartH', 1, 23, 'calcTimeNetto')">▲</button>
+                  <input id="tmStartH" class="wheel-input" type="number" min="0" max="23" value="07" oninput="padAndCalc('tmStartH', 23, 'calcTimeNetto')" />
+                  <button type="button" class="wheel-btn" onclick="stepTime('tmStartH', -1, 23, 'calcTimeNetto')">▼</button>
+                </div>
+                <span class="font-black text-xl text-[#084896]">:</span>
+                <div class="w-12 flex flex-col items-center">
+                  <button type="button" class="wheel-btn" onclick="stepTime('tmStartM', 5, 59, 'calcTimeNetto')">▲</button>
+                  <input id="tmStartM" class="wheel-input" type="number" min="0" max="59" value="00" oninput="padAndCalc('tmStartM', 59, 'calcTimeNetto')" />
+                  <button type="button" class="wheel-btn" onclick="stepTime('tmStartM', -5, 59, 'calcTimeNetto')">▼</button>
+                </div>
+              </div>
+            </div>
+            <div class="time-picker-box">
+              <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Endzeit</div>
+              <div class="flex items-center justify-center gap-1">
+                <div class="w-12 flex flex-col items-center">
+                  <button type="button" class="wheel-btn" onclick="stepTime('tmStopH', 1, 23, 'calcTimeNetto')">▲</button>
+                  <input id="tmStopH" class="wheel-input" type="number" min="0" max="23" value="15" oninput="padAndCalc('tmStopH', 23, 'calcTimeNetto')" />
+                  <button type="button" class="wheel-btn" onclick="stepTime('tmStopH', -1, 23, 'calcTimeNetto')">▼</button>
+                </div>
+                <span class="font-black text-xl text-[#084896]">:</span>
+                <div class="w-12 flex flex-col items-center">
+                  <button type="button" class="wheel-btn" onclick="stepTime('tmStopM', 5, 59, 'calcTimeNetto')">▲</button>
+                  <input id="tmStopM" class="wheel-input" type="number" min="0" max="59" value="30" oninput="padAndCalc('tmStopM', 59, 'calcTimeNetto')" />
+                  <button type="button" class="wheel-btn" onclick="stepTime('tmStopM', -5, 59, 'calcTimeNetto')">▼</button>
+                </div>
+              </div>
             </div>
           </div>
-        `;
-      }).join('');
-    }
 
-    function renderAll() {
-      renderKPIs();
-      renderOrders();
-    }
+          <label class="field-label" for="tmPause">Pause (Minuten)</label>
+          <input id="tmPause" type="number" min="0" value="30" oninput="calcTimeNetto()" />
 
-    // === AUFTRAG MODAL ===
-    function populateCustomerSelect(selectedName) {
-      const sel = document.getElementById('ordCustomer');
-      sel.innerHTML = appData.customers.map(c =>
-        `<option value="${c.name}" ${c.name === selectedName ? 'selected' : ''}>${c.name}</option>`
-      ).join('');
-    }
+          <div class="netto-box">
+            <span class="text-sm font-bold">Netto-Arbeitszeit</span>
+            <span class="text-lg font-black" id="tmNetto">8 Std. 0 Min.</span>
+          </div>
 
-    function populateFieldSelect(selectedField) {
-      const cname = document.getElementById('ordCustomer').value;
-      const cust = appData.customers.find(c => c.name === cname);
-      const sel = document.getElementById('ordField');
-      const fields = cust ? (cust.fields || []) : [];
-      sel.innerHTML = fields.map(f =>
-        `<option value="${f}" ${f === selectedField ? 'selected' : ''}>${f}</option>`
-      ).join('') + `<option value="">– Keine / Sonstige –</option>`;
-    }
-
-    async function saveNewFieldToCustomer() {
-      const cname = document.getElementById('ordCustomer').value;
-      const newField = document.getElementById('newFieldInput').value.trim();
-      if (!cname || !newField) return;
-      const cust = appData.customers.find(c => c.name === cname);
-      if (cust) {
-        if (!Array.isArray(cust.fields)) cust.fields = [];
-        if (!cust.fields.includes(newField)) cust.fields.push(newField);
-        await saveAppData();
-        populateFieldSelect(newField);
-        document.getElementById('newFieldInput').value = '';
-      }
-    }
-
-    function addPositionRow(pos = {}) {
-      const box = document.getElementById('ordPositionsBox');
-      const div = document.createElement('div');
-      div.className = 'pos-item';
-      div.innerHTML = `
-        <div class="row-2">
-          <select class="pos-user">
-            ${appData.users.filter(u => u.role !== 'chef').map(u =>
-              `<option value="${u.id}" ${u.id === pos.userId ? 'selected' : ''}>${u.name}</option>`
-            ).join('')}
-          </select>
-          <input type="text" class="pos-role" placeholder="Rolle (z. B. Häcksler)" value="${pos.role || ''}" />
+          <button type="button" onclick="saveDriverTime()" class="w-full mt-4 bg-[#0b63ce] hover:bg-[#0952ab] text-white font-bold py-3 rounded-xl shadow cursor-pointer">
+            + Zeit speichern & Aufträge abschließen
+          </button>
         </div>
-        <div style="margin-top:6px;text-align:right;">
-          <button type="button" class="btn btn-light btn-sm" onclick="this.closest('.pos-item').remove()">Entfernen</button>
-        </div>
-      `;
-      box.appendChild(div);
-    }
 
-    function openOrderModal(orderId = '') {
-      document.getElementById('editOrderId').value = orderId;
-      const ord = orders.find(o => o.id === orderId);
-      document.getElementById('orderModalTitle').textContent = ord ? 'Auftrag bearbeiten' : 'Neuer Auftrag';
-      document.getElementById('ordDate').value = ord ? ord.date : new Date().toISOString().slice(0, 10);
-      document.getElementById('ordWork').value = ord ? (ord.work_type || '') : '';
-      document.getElementById('ordStatus').value = ord ? ord.status : 'offen';
-      document.getElementById('ordNote').value = ord ? (ord.note || '') : '';
-      populateCustomerSelect(ord ? ord.customer : '');
-      populateFieldSelect(ord ? ord.field : '');
-      const box = document.getElementById('ordPositionsBox');
-      box.innerHTML = '';
-      if (ord && (ord.positions || []).length) {
-        ord.positions.forEach(p => addPositionRow(p));
-      } else {
-        addPositionRow({ userId: 'jan', role: 'Häcksler' });
-      }
-      document.getElementById('orderModal').classList.add('open');
-    }
-
-    async function saveOrder() {
-      const id = document.getElementById('editOrderId').value || ('ord_' + Date.now());
-      const existing = orders.find(o => o.id === id);
-      const rows = Array.from(document.querySelectorAll('#ordPositionsBox .pos-item'));
-      const positions = rows.map((row, idx) => {
-        const userId = row.querySelector('.pos-user').value;
-        const role = row.querySelector('.pos-role').value.trim();
-        const prev = existing && existing.positions ? existing.positions[idx] : null;
-        return {
-          userId,
-          role,
-          hours: prev && prev.userId === userId ? (prev.hours || 0) : 0,
-          dieselMode: prev && prev.userId === userId ? (prev.dieselMode || 'none') : 'none',
-          dieselLiters: prev && prev.userId === userId ? (prev.dieselLiters || 0) : 0,
-          done: prev && prev.userId === userId ? !!prev.done : false
-        };
-      });
-      const order = {
-        id,
-        status: document.getElementById('ordStatus').value,
-        date: document.getElementById('ordDate').value,
-        customer: document.getElementById('ordCustomer').value,
-        field: document.getElementById('ordField').value,
-        work_type: document.getElementById('ordWork').value.trim(),
-        note: document.getElementById('ordNote').value.trim(),
-        invoiced: existing ? !!existing.invoiced : false,
-        positions
-      };
-      await saveOrderToDb(order);
-      await loadAllData();
-      closeModal('orderModal');
-    }
-
-    // === DETAILANSICHT / DIESEL PRO FAHRER / PDF ===
-    function openDetail(orderId) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o) return;
-      const totalDiesel = calcDieselTotal(o);
-      const rowsHtml = (o.positions || []).map((p, idx) => {
-        const user = appData.users.find(u => u.id === p.userId);
-        const canEdit = currentUser.role === 'chef' || currentUser.id === p.userId;
-        const dieselText = p.dieselMode === 'liter'
-          ? `${fmtNum(p.dieselLiters)} L`
-          : (p.dieselMode === 'multi' ? 'Mehrere Aufträge' : 'Nicht getankt');
-        return `
-          <tr>
-            <td><strong>${user ? user.name : p.userId}</strong><br><span style="font-size:0.78rem;color:var(--muted);">${p.role || ''}</span></td>
-            <td>
-              ${canEdit ? `<input type="number" step="0.25" value="${p.hours || 0}" id="hr_${idx}" style="width:76px;" class="no-print" /><span class="only-print-val" style="display:none;">${fmtNum(p.hours)} h</span>` : `${fmtNum(p.hours)} h`}
-            </td>
-            <td>
-              ${canEdit ? `
-                <select id="dm_${idx}" class="no-print" onchange="document.getElementById('dl_${idx}').classList.toggle('hidden', this.value!=='liter')" style="margin-bottom:4px;">
-                  <option value="none" ${p.dieselMode==='none'?'selected':''}>Nicht getankt</option>
-                  <option value="liter" ${p.dieselMode==='liter'?'selected':''}>Liter</option>
-                  <option value="multi" ${p.dieselMode==='multi'?'selected':''}>Mehrere Aufträge</option>
-                </select>
-                <input type="number" step="1" id="dl_${idx}" value="${p.dieselLiters || ''}" placeholder="L" class="no-print ${p.dieselMode==='liter'?'':'hidden'}" style="width:76px;" />
-              ` : dieselText}
-            </td>
-            <td>
-              ${canEdit ? `<label class="no-print" style="display:flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" id="dn_${idx}" ${p.done?'checked':''} style="width:auto;" /> Fertig</label>` : (p.done ? '✓ Fertig' : '⏳ Offen')}
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('detailContent').innerHTML = `
-        <div style="margin-bottom:10px;">
-          <div style="font-size:1.15rem;font-weight:700;color:var(--primary);">Lohnunternehmen Cloer – Auftragszettel</div>
-          <div style="font-size:0.9rem;"><strong>Kunde:</strong> ${o.customer || '-'} | <strong>Fläche:</strong> ${o.field || '-'} | <strong>Datum:</strong> ${o.date || '-'}</div>
-          <div style="font-size:0.9rem;"><strong>Tätigkeit:</strong> ${o.work_type || '-'} ${o.note ? `| <strong>Notiz:</strong> ${o.note}` : ''}</div>
-        </div>
-        <table class="print-table">
-          <thead>
-            <tr><th>Fahrer / Rolle</th><th>Stunden</th><th>Diesel</th><th>Status</th></tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-          <tfoot>
-            <tr>
-              <th colspan="2">Gesamt-Diesel (dieser Auftrag)</th>
-              <th colspan="2">${fmtNum(totalDiesel)} Liter</th>
-            </tr>
-          </tfoot>
-        </table>
-        <div class="flex-between no-print" style="margin-top:14px;">
-          <button class="btn btn-primary btn-sm" onclick="saveDetailEntries('${o.id}')">💾 Eingaben speichern</button>
-          ${currentUser.role === 'chef' ? `
-            <div class="chip-row" style="margin:0;">
-              <button class="btn btn-accent btn-sm" onclick="markInvoiced('${o.id}')">✓ Rechnung gestellt</button>
+        <!-- Blaues Stundenkonto: nur reine Zahlen oben -->
+        <div class="rounded-2xl p-4 mb-4 text-white shadow-lg" style="background: linear-gradient(135deg, #0b63ce, #084896);">
+          <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+            <div class="text-xs text-blue-100 font-bold uppercase">Mein Stundenkonto (<span id="timeDriverLabel">Michael</span>)</div>
+            <div class="text-right">
+              <div class="text-[10px] text-blue-100 font-bold uppercase">Gesamtstunden</div>
+              <div class="text-xl font-black leading-tight" id="timeTotalHours">0,0 Std.</div>
             </div>
-          ` : ''}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-white/20">
+            <div class="bg-white/15 rounded-xl p-2.5">
+              <div class="text-[10px] text-blue-100 font-bold uppercase">Auftragsstunden</div>
+              <div class="text-base font-extrabold mt-0.5" id="timeOrderHours">0,0 Std.</div>
+            </div>
+            <div class="bg-white/15 rounded-xl p-2.5">
+              <div class="text-[10px] text-blue-100 font-bold uppercase">Hofstunden</div>
+              <div class="text-base font-extrabold mt-0.5" id="timeYardHours">0,0 Std.</div>
+            </div>
+            <div class="bg-emerald-500/30 border border-emerald-200/40 rounded-xl p-2.5">
+              <div class="text-[10px] text-emerald-100 font-bold uppercase">Ausgezahlt</div>
+              <div class="text-base font-extrabold mt-0.5" id="timePaidHours">0,0 Std.</div>
+            </div>
+            <div class="bg-amber-500/30 border border-amber-200/40 rounded-xl p-2.5">
+              <div class="text-[10px] text-amber-100 font-bold uppercase">Noch offen</div>
+              <div class="text-base font-extrabold mt-0.5" id="timeOpenHours">0,0 Std.</div>
+            </div>
+          </div>
         </div>
-      `;
-      document.getElementById('detailModal').classList.add('open');
-    }
 
-    async function saveDetailEntries(orderId) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o) return;
-      (o.positions || []).forEach((p, idx) => {
-        const hr = document.getElementById(`hr_${idx}`);
-        const dm = document.getElementById(`dm_${idx}`);
-        const dl = document.getElementById(`dl_${idx}`);
-        const dn = document.getElementById(`dn_${idx}`);
-        if (hr) p.hours = Number(hr.value) || 0;
-        if (dm) p.dieselMode = dm.value;
-        if (dl && dm && dm.value === 'liter') p.dieselLiters = Number(dl.value) || 0;
-        if (dn) p.done = dn.checked;
-      });
-      await saveOrderToDb(o);
-      await loadAllData();
-      closeModal('detailModal');
-    }
+        <div class="card">
+          <h3 class="text-sm font-extrabold text-[#084896] mb-2">Zeitverlauf</h3>
+          <div id="myTimeList" class="space-y-1.5"></div>
+        </div>
+        <div class="card">
+          <h3 class="text-sm font-extrabold text-[#084896] mb-2">Auszahlungen im Zeitverlauf</h3>
+          <div id="myPayoutHistoryList" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
 
-    // Punkt 2: Detailansicht schließt sich automatisch bei „Rechnung gestellt“
-    async function markInvoiced(orderId) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o) return;
-      o.invoiced = true;
-      o.status = 'archiv';
-      await saveOrderToDb(o);
-      await loadAllData();
-      closeModal('detailModal');
-    }
+    <!-- ==================== 4. KUNDEN & FLÄCHEN ==================== -->
+    <section id="tab-customers" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card lg:col-span-2">
+          <div class="mb-3">
+            <h2 class="text-base font-extrabold text-[#084896]">Kunden & Schläge</h2>
+            <p class="text-xs text-slate-500">Kunde per Pop-up wählen – kein langes Durchscrollen.</p>
+          </div>
+          <button type="button" class="picker-btn mb-3" onclick="openCustomerPicker('view')">
+            <div>
+              <span class="p-label">Aktiver Kunde</span>
+              <span class="p-val" id="custViewBtnText">Tabken</span>
+            </div>
+            <span class="bg-[#0b63ce] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Kunde auswählen ▾</span>
+          </button>
+          <div id="selectedCustomerDetail"></div>
+        </div>
 
-    // === AUSZAHLUNGEN ===
-    function openPayoutModal() {
-      const sel = document.getElementById('payUser');
-      sel.innerHTML = appData.users.filter(u => u.role !== 'chef').map(u => `<option value="${u.id}">${u.name}</option>`).join('');
-      document.getElementById('payDate').value = new Date().toISOString().slice(0, 10);
-      renderPayoutList();
-      document.getElementById('payoutModal').classList.add('open');
-    }
+        <div class="card lg:col-span-1">
+          <h3 class="text-sm font-extrabold text-[#084896]">Neue Fläche / Schlag ergänzen</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Hinzufügen für Fahrer, Löschen nur im Chef-Modus.</p>
+          <label class="field-label">Für Kunde</label>
+          <div class="text-xs font-bold text-[#084896] bg-[#e8f2ff] px-3 py-2 rounded-lg" id="addFldCustLabel">Tabken</div>
+          <label class="field-label" for="fldNewName">Flächenname</label>
+          <input id="fldNewName" type="text" placeholder="z. B. Wiese am Wald (8 ha)" />
+          <label class="field-label" for="fldNewGps">GPS-Koordinaten (optional)</label>
+          <div class="flex gap-2">
+            <input id="fldNewGps" type="text" placeholder="52.7123, 8.2145" />
+            <button type="button" onclick="captureGPS('fldNewGps')" class="bg-[#e8f2ff] border border-[#bfdbfe] text-[#084896] text-xs font-bold px-3 rounded-xl whitespace-nowrap cursor-pointer">
+              📍 GPS
+            </button>
+          </div>
+          <button type="button" onclick="addFieldToSelectedCustomer()" class="w-full mt-3 bg-[#0b63ce] text-white font-bold py-2.5 rounded-xl shadow cursor-pointer">+ GPS-Standort & Fläche speichern</button>
 
-    function renderPayoutList() {
-      const box = document.getElementById('payoutList');
-      const items = [...(appData.payouts || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      if (!items.length) {
-        box.innerHTML = '<div style="color:var(--muted);font-size:0.86rem;">Noch keine Auszahlungen eingetragen.</div>';
-        return;
-      }
-      box.innerHTML = `<table class="print-table"><thead><tr><th>Datum</th><th>Fahrer</th><th>Std.</th><th>Hinweis</th></tr></thead><tbody>` +
-        items.map(py => {
-          const u = appData.users.find(x => x.id === py.userId);
-          return `<tr><td>${py.date}</td><td>${u ? u.name : py.userId}</td><td>${fmtNum(py.hours)} h</td><td>${py.note || ''}</td></tr>`;
-        }).join('') + `</tbody></table>`;
-    }
+          <hr class="my-4 border-slate-200" />
 
-    async function addPayout() {
-      const hours = Number(document.getElementById('payHours').value) || 0;
-      if (hours <= 0) return;
-      if (!Array.isArray(appData.payouts)) appData.payouts = [];
-      appData.payouts.push({
-        id: 'pay_' + Date.now(),
-        userId: document.getElementById('payUser').value,
-        date: document.getElementById('payDate').value,
-        hours,
-        note: document.getElementById('payNote').value.trim()
-      });
-      await saveAppData();
-      document.getElementById('payHours').value = '';
-      document.getElementById('payNote').value = '';
-      renderPayoutList();
-      renderKPIs();
-    }
+          <h3 class="text-sm font-extrabold text-[#084896]">Neuen Kunden anlegen</h3>
+          <label class="field-label" for="custNewName">Kundenname</label>
+          <input id="custNewName" type="text" placeholder="z. B. Hof Meyer" />
+          <label class="field-label" for="custNewNote">Hinweis / Ort (optional)</label>
+          <input id="custNewNote" type="text" placeholder="z. B. Hauptstraße 12" />
+          <button type="button" onclick="addCustomer()" class="w-full mt-3 bg-[#0b63ce] text-white font-bold py-2.5 rounded-xl shadow cursor-pointer">+ Kunde hinzufügen</button>
+        </div>
+      </div>
+    </section>
 
-    // === STAMMDATEN & TESTDATEN ===
-    function openMasterDataModal() {
-      document.getElementById('teamList').innerHTML = appData.users.map(u =>
-        `<div class="flex-between" style="padding:4px 0;border-bottom:1px solid #f3f4f6;"><span><strong>${u.name}</strong></span><span>PIN: <code>${u.pin}</code></span></div>`
-      ).join('');
-      document.getElementById('masterModal').classList.add('open');
-    }
+    <!-- ==================== 5. SOLOVERLEIH ==================== -->
+    <section id="tab-rental" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card lg:col-span-1" id="rentalFormCard">
+          <h2 class="text-base font-extrabold text-[#084896]">Soloverleih eintragen</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Inkl. Horsch Joker mit & ohne Sääufsatz.</p>
+          <div id="rentalFormFields">
+            <label class="field-label" for="rDate">Datum</label>
+            <input id="rDate" type="date" />
+            <label class="field-label" for="rMachine">Solomaschine</label>
+            <select id="rMachine"></select>
+            <label class="field-label" for="rCustomer">Kunde</label>
+            <input id="rCustomer" type="text" placeholder="z. B. Tapphorn" />
+            <label class="field-label" for="rNote">Notiz / Menge</label>
+            <input id="rNote" type="text" placeholder="z. B. ca. 20 ha" />
+            <button type="button" onclick="addRental()" class="w-full mt-4 bg-[#0b63ce] text-white font-bold py-3 rounded-xl shadow cursor-pointer">
+              + Termin eintragen
+            </button>
+          </div>
+          <div id="rentalReadOnlyNotice" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+            🔒 Du hast aktuell nur Leserechte für den Verleih. Der Chef kann dir unter <em>Fahrer verwalten</em> das Verleih-Recht freischalten.
+          </div>
+        </div>
+        <div class="card lg:col-span-2">
+          <h3 class="text-base font-extrabold text-[#084896] mb-2">Verleih-Kalender</h3>
+          <div id="rentalList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
 
-    async function addCustomer() {
-      const name = document.getElementById('newCustName').value.trim();
-      if (!name) return;
-      appData.customers.push({ id: 'c_' + Date.now(), name, fields: [] });
-      await saveAppData();
-      document.getElementById('newCustName').value = '';
-      alert(`Kunde „${name}“ wurde angelegt.`);
-    }
+    <!-- ==================== 6. CHEF-MODUS ==================== -->
+    <section id="tab-boss" class="hidden">
+      <div class="flex gap-2 overflow-x-auto pb-2 mb-3">
+        <button type="button" class="subtab active" id="bt-overview" onclick="switchBossSub('overview')">Aufträge & Zettel</button>
+        <button type="button" class="subtab" id="bt-new" onclick="switchBossSub('new')">Auftrag anlegen</button>
+        <button type="button" class="subtab" id="bt-hours" onclick="switchBossSub('hours')">Fahrer-Stunden</button>
+        <button type="button" class="subtab" id="bt-fleet" onclick="switchBossSub('fleet')">Fuhrpark</button>
+      </div>
 
-    async function resetTestData() {
-      if (!confirm('Wirklich alle Aufträge und Auszahlungen löschen?')) return;
-      await sb.from('orders').delete().neq('id', '');
-      appData.payouts = [];
-      await saveAppData();
-      await loadAllData();
-      closeModal('masterModal');
-    }
+      <!-- Chef A: Offen / Abgeschlossen / Entwürfe / Archiv -->
+      <div id="boss-overview">
+        <div class="flex flex-wrap gap-2 mb-3 items-center justify-between">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="subtab active" id="bs-offen" onclick="setBossListFilter('offen')">Offen (<span id="cntOffen">0</span>)</button>
+            <button type="button" class="subtab" id="bs-abgeschlossen" onclick="setBossListFilter('abgeschlossen')">Abgeschlossen (<span id="cntAbgeschlossen">0</span>)</button>
+            <button type="button" class="subtab" id="bs-entwurf" onclick="setBossListFilter('entwurf')">Entwürfe (<span id="cntEntwurf">0</span>)</button>
+            <button type="button" class="subtab" id="bs-archiv" onclick="setBossListFilter('archiv')">Archiv (<span id="cntArchiv">0</span>)</button>
+          </div>
+          <div id="archiveFilters" class="hidden flex flex-wrap gap-2 w-full sm:w-auto">
+            <select id="archiveCustomerFilter" class="sm:w-48" onchange="renderBossOverview()"></select>
+            <input id="archiveSearch" type="text" placeholder="Suche Rechnungsnr. ..." class="sm:w-44" oninput="renderBossOverview()" />
+          </div>
+        </div>
+        <div id="bossOverviewList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+      </div>
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+      <!-- Chef B: Neuer Auftrag / Entwurf -->
+      <div id="boss-new" class="hidden">
+        <div class="card max-w-3xl">
+          <h2 class="text-base font-extrabold text-[#084896] mb-1">Neuer Auftrag oder Entwurf</h2>
+          <p class="text-xs text-slate-500 mb-3">Inklusive Start-Uhrzeit, Teampositionen und Fahrer-Auswahl.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="field-label" for="boDate">Datum</label>
+              <input id="boDate" type="date" />
+            </div>
+            <div>
+              <label class="field-label" for="boStartTime">Start-Uhrzeit</label>
+              <input id="boStartTime" type="time" />
+            </div>
+            <div>
+              <label class="field-label">Kunde</label>
+              <button type="button" class="picker-btn" onclick="openCustomerPicker('boss')">
+                <div>
+                  <span class="p-label">Ausgewählter Kunde</span>
+                  <span class="p-val" id="boCustomerBtnText">-- Kunde wählen --</span>
+                </div>
+                <span class="text-[#0b63ce]">▾</span>
+              </button>
+            </div>
+          </div>
 
-    loadAllData();
-  </script>
-</body>
-</html>
+          <div id="boFieldPickerWrap" class="hidden mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#bfdbfe]">
+            <label class="field-label m-0 mb-1.5">Flächen auswählen (optional, Mehrfachauswahl)</label>
+            <div id="boFieldCheckboxes" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <label class="field-label" for="boFieldNote">Flächen-Hinweis (optional)</label>
+          <input id="boFieldNote" type="text" placeholder="z. B. ca. 20 ha" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
+            <div>
+              <label class="field-label" for="boCategory">Hauptkategorie</label>
+              <select id="boCategory" onchange="updateBossNewForm()"></select>
+            </div>
+            <div>
+              <label class="field-label" for="boSub">Unterkategorie / Tätigkeit</label>
+              <select id="boSub"></select>
+            </div>
+          </div>
+
+          <div id="boPressenPreset" class="hidden mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#93c5fd]">
+            <div class="text-xs font-extrabold text-[#084896] mb-2">Pressen-Vorgabe (vom Fahrer vor Ort änderbar)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div><label class="field-label m-0">Typ</label><select id="boBallType"><option>Rundballen</option><option>Quaderballen</option></select></div>
+              <div><label class="field-label m-0">Maß (m)</label><input id="boBallSize" type="text" value="1.30" /></div>
+              <div><label class="field-label m-0">Material</label><select id="boBallMat"><option>Gras</option><option>Heu</option><option>Stroh</option></select></div>
+              <div><label class="field-label m-0">Gras-Art</label><select id="boBallSub"><option>Silageballen</option><option>Heulageballen</option></select></div>
+              <div><label class="field-label m-0">Lagen</label><select id="boBallLayers"><option value="6">6 Lagen</option><option value="8">8 Lagen</option></select></div>
+              <div><label class="field-label m-0">Messer</label><select id="boBallKnives"><option>Keine</option><option>Halbe</option><option selected>Volle</option></select></div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label class="field-label m-0 mb-2">Fahrzeuge & Teampositionen</label>
+            <div id="boTeamRows" class="space-y-2.5"></div>
+            <button type="button" onclick="addBossTeamRow()" class="w-full mt-3 text-xs font-bold bg-[#e8f2ff] hover:bg-blue-100 text-[#084896] border border-[#bfdbfe] px-3 py-2.5 rounded-xl cursor-pointer">
+              + Weiteres Fahrzeug / Fahrer hinzufügen
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
+            <button type="button" onclick="saveBossOrder('entwurf')" class="w-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-3 rounded-xl border border-amber-300 cursor-pointer">
+              Als Entwurf speichern
+            </button>
+            <button type="button" onclick="saveBossOrder('offen')" class="w-full bg-[#0b63ce] hover:bg-[#0952ab] text-white font-bold py-3 rounded-xl shadow cursor-pointer">
+              Speichern & ans Team senden
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chef C: Fahrer-Stunden & Verwaltung -->
+      <div id="boss-hours" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card lg:col-span-2">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+              <div>
+                <h2 class="
