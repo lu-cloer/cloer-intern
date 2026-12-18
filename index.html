@@ -218,7 +218,7 @@
       .modal-panel { border-radius: 20px !important; }
     }
     .modal-panel {
-      background: #fff; width: 100%; max-width: 540px; max-height: 88vh;
+      background: #fff; width: 100%; max-width: 560px; max-height: 88vh;
       overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
@@ -324,7 +324,7 @@
         <div class="flex justify-between items-start gap-2 mb-2">
           <div>
             <h2 class="text-lg font-extrabold text-[#084896]">Digitaler Kundenzettel</h2>
-            <div class="text-xs text-slate-500">Alle 8 Kategorien · Eigene Zeit pro Teamposition · Pflichtfeldprüfung</div>
+            <div class="text-xs text-slate-500">Die Zeit-Uhr sitzt direkt bei deiner eigenen Teamposition.</div>
           </div>
           <button type="button" onclick="resetTicketForm()" class="text-xs font-bold text-[#0b63ce] bg-[#e8f2ff] px-3 py-1.5 rounded-lg cursor-pointer">Neu</button>
         </div>
@@ -378,58 +378,13 @@
         <!-- Dynamische Unterkategorien & Spezialfelder -->
         <div id="dynamicCategoryArea" class="mt-4"></div>
 
-        <!-- Fahrzeuge & Teampositionen (Button UNTEN!) -->
+        <!-- Fahrzeuge & Teampositionen (Uhr sitzt direkt in jeder Karte!) -->
         <div class="mt-4 pt-3 border-t border-slate-200">
-          <label class="field-label m-0 mb-2">Fahrzeuge & Teampositionen (inkl. Zeit pro Position)</label>
-          <div id="ticketTeamRows" class="space-y-2.5"></div>
+          <label class="field-label m-0 mb-2">Fahrzeuge & Teampositionen (Uhr direkt bei deinem Namen)</label>
+          <div id="ticketTeamRows" class="space-y-3"></div>
           <button type="button" onclick="addTicketTeamRow()" class="w-full mt-3 text-xs font-bold bg-[#e8f2ff] hover:bg-blue-100 text-[#084896] border border-[#bfdbfe] px-3 py-2.5 rounded-xl cursor-pointer">
             + Weiteres Fahrzeug / Fahrer hinzufügen
           </button>
-        </div>
-
-        <!-- Gesamtzeit Kundenzettel (nur kompakt als Referenz/Schnellwahl) -->
-        <label class="field-label mt-4">Gesamt-Arbeitszeit (Kundenzettel / Maschine)</label>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="time-picker-box">
-            <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Startzeit</div>
-            <div class="flex items-center justify-center gap-1">
-              <div class="w-12 flex flex-col items-center">
-                <button type="button" class="wheel-btn" onclick="stepTime('tStartH', 1, 23, 'calcTicketNetto')">▲</button>
-                <input id="tStartH" class="wheel-input" type="number" min="0" max="23" value="08" oninput="padAndCalc('tStartH', 23, 'calcTicketNetto')" />
-                <button type="button" class="wheel-btn" onclick="stepTime('tStartH', -1, 23, 'calcTicketNetto')">▼</button>
-              </div>
-              <span class="font-black text-xl text-[#084896]">:</span>
-              <div class="w-12 flex flex-col items-center">
-                <button type="button" class="wheel-btn" onclick="stepTime('tStartM', 5, 59, 'calcTicketNetto')">▲</button>
-                <input id="tStartM" class="wheel-input" type="number" min="0" max="59" value="00" oninput="padAndCalc('tStartM', 59, 'calcTicketNetto')" />
-                <button type="button" class="wheel-btn" onclick="stepTime('tStartM', -5, 59, 'calcTicketNetto')">▼</button>
-              </div>
-            </div>
-          </div>
-          <div class="time-picker-box">
-            <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Endzeit</div>
-            <div class="flex items-center justify-center gap-1">
-              <div class="w-12 flex flex-col items-center">
-                <button type="button" class="wheel-btn" onclick="stepTime('tStopH', 1, 23, 'calcTicketNetto')">▲</button>
-                <input id="tStopH" class="wheel-input" type="number" min="0" max="23" value="12" oninput="padAndCalc('tStopH', 23, 'calcTicketNetto')" />
-                <button type="button" class="wheel-btn" onclick="stepTime('tStopH', -1, 23, 'calcTicketNetto')">▼</button>
-              </div>
-              <span class="font-black text-xl text-[#084896]">:</span>
-              <div class="w-12 flex flex-col items-center">
-                <button type="button" class="wheel-btn" onclick="stepTime('tStopM', 5, 59, 'calcTicketNetto')">▲</button>
-                <input id="tStopM" class="wheel-input" type="number" min="0" max="59" value="30" oninput="padAndCalc('tStopM', 59, 'calcTicketNetto')" />
-                <button type="button" class="wheel-btn" onclick="stepTime('tStopM', -5, 59, 'calcTicketNetto')">▼</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="mt-2">
-          <label class="field-label" for="tPause">Pause (Minuten)</label>
-          <input id="tPause" type="number" min="0" value="15" oninput="calcTicketNetto()" />
-        </div>
-        <div class="netto-box">
-          <span class="text-sm font-bold">Netto-Arbeitszeit</span>
-          <span class="text-lg font-black" id="tNetto">4 Std. 15 Min.</span>
         </div>
 
         <!-- Diesel -->
@@ -616,20 +571,25 @@
     <!-- ==================== 5. SOLOVERLEIH ==================== -->
     <section id="tab-rental" class="hidden">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="card lg:col-span-1">
+        <div class="card lg:col-span-1" id="rentalFormCard">
           <h2 class="text-base font-extrabold text-[#084896]">Soloverleih eintragen</h2>
           <p class="text-xs text-slate-500 mt-0.5">Inkl. Horsch Joker mit & ohne Sääufsatz.</p>
-          <label class="field-label" for="rDate">Datum</label>
-          <input id="rDate" type="date" />
-          <label class="field-label" for="rMachine">Solomaschine</label>
-          <select id="rMachine"></select>
-          <label class="field-label" for="rCustomer">Kunde</label>
-          <input id="rCustomer" type="text" placeholder="z. B. Tapphorn" />
-          <label class="field-label" for="rNote">Notiz / Menge</label>
-          <input id="rNote" type="text" placeholder="z. B. ca. 20 ha" />
-          <button type="button" onclick="addRental()" class="w-full mt-4 bg-[#0b63ce] text-white font-bold py-3 rounded-xl shadow cursor-pointer">
-            + Termin eintragen
-          </button>
+          <div id="rentalFormFields">
+            <label class="field-label" for="rDate">Datum</label>
+            <input id="rDate" type="date" />
+            <label class="field-label" for="rMachine">Solomaschine</label>
+            <select id="rMachine"></select>
+            <label class="field-label" for="rCustomer">Kunde</label>
+            <input id="rCustomer" type="text" placeholder="z. B. Tapphorn" />
+            <label class="field-label" for="rNote">Notiz / Menge</label>
+            <input id="rNote" type="text" placeholder="z. B. ca. 20 ha" />
+            <button type="button" onclick="addRental()" class="w-full mt-4 bg-[#0b63ce] text-white font-bold py-3 rounded-xl shadow cursor-pointer">
+              + Termin eintragen
+            </button>
+          </div>
+          <div id="rentalReadOnlyNotice" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+            🔒 Du hast aktuell nur Leserechte für den Verleih. Der Chef kann dir unter <em>Fahrer verwalten</em> das Verleih-Recht freischalten.
+          </div>
         </div>
         <div class="card lg:col-span-2">
           <h3 class="text-base font-extrabold text-[#084896] mb-2">Verleih-Kalender</h3>
@@ -661,14 +621,7 @@
             <input id="archiveSearch" type="text" placeholder="Suche Rechnungsnr. ..." class="sm:w-44" oninput="renderBossOverview()" />
           </div>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div id="bossOverviewList" class="lg:col-span-7 space-y-3"></div>
-          <div class="hidden lg:block lg:col-span-5 sticky top-20">
-            <div class="card" id="bossDetailPane">
-              <div class="text-sm text-slate-500 text-center py-8">Wähle links einen Auftrag oder Zettel aus, um alle Details hier zu sehen.</div>
-            </div>
-          </div>
-        </div>
+        <div id="bossOverviewList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
       </div>
 
       <!-- Chef B: Neuer Auftrag / Entwurf -->
@@ -764,7 +717,8 @@
           </div>
 
           <div class="card lg:col-span-1">
-            <h3 class="text-sm font-extrabold text-[#084896] mb-2">Fahrer verwalten</h3>
+            <h3 class="text-sm font-extrabold text-[#084896] mb-1">Fahrer & Rechte verwalten</h3>
+            <p class="text-[11px] text-slate-500 mb-2">Aktiviere <strong>Verleih</strong>, damit der Fahrer selbst Verleih-Termine eintragen darf.</p>
             <label class="field-label" for="newDriverName">Neuen Fahrer anlegen</label>
             <div class="flex gap-2">
               <input id="newDriverName" type="text" placeholder="Vorname / Name" />
@@ -894,7 +848,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Detailansicht (Mobile) -->
+  <!-- MODAL: Detailansicht (PC & Mobile!) -->
   <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target.id==='detailModal') closeModal('detailModal')">
     <div class="modal-panel">
       <div class="flex justify-between items-center pb-2 mb-3 border-b border-slate-200">
@@ -917,19 +871,19 @@
       'Sonstiges': { icon: '🧰', subs: [] }
     };
 
-    const STORE_KEY = 'agrarlohn_app_final_v6';
+    const STORE_KEY = 'agrarlohn_app_final_v7';
 
     function initialData() {
       return {
         currentUser: 'Michael',
         users: [
-          { name: 'Michael', role: 'driver' },
-          { name: 'Jan', role: 'driver' },
-          { name: 'Dominik', role: 'driver' },
-          { name: 'Dirk', role: 'driver' },
-          { name: 'Nico', role: 'driver' },
-          { name: 'Paul', role: 'driver' },
-          { name: 'Chef', role: 'chef' }
+          { name: 'Michael', role: 'driver', canManageRental: true },
+          { name: 'Jan', role: 'driver', canManageRental: false },
+          { name: 'Dominik', role: 'driver', canManageRental: false },
+          { name: 'Dirk', role: 'driver', canManageRental: false },
+          { name: 'Nico', role: 'driver', canManageRental: false },
+          { name: 'Paul', role: 'driver', canManageRental: false },
+          { name: 'Chef', role: 'chef', canManageRental: true }
         ],
         driverPayouts: {},
         customers: [
@@ -1003,7 +957,7 @@
             category: 'Pressen',
             subCategory: '',
             team: [
-              { role: 'Fahrer', tractor: 'New Holland T7.270 – CH 780', implement: 'Claas Rollant 455 Uniwrap', driver: 'Michael', extName: '', soloTime: '' }
+              { role: 'Fahrer', tractor: 'New Holland T7.270 – CH 780', implement: 'Claas Rollant 455 Uniwrap', driver: 'Michael', extName: '', soloTime: '', startH: '15', startM: '00', stopH: '18', stopM: '30', pause: 0 }
             ],
             presetBaling: { type: 'Rundballen', size: '1.30', material: 'Gras', subMaterial: 'Silageballen', layers: '6', knives: 'Volle' },
             balingEntries: [],
@@ -1027,9 +981,9 @@
             category: 'Ernte / Häckseln',
             subCategory: 'Gras häckseln',
             team: [
-              { role: 'Häcksler', tractor: 'Claas Jaguar 960 (Häcksler) – CH 990', implement: '', driver: 'Jan', extName: '', soloTime: '' },
-              { role: 'Abfahrer', tractor: 'New Holland T7.270 – CH 780', implement: 'Strautmann Giga-Trailer 1', driver: 'Dominik', extName: '', soloTime: '' },
-              { role: 'Wagen solo (Kunde)', tractor: 'Kundenfahrzeug', implement: 'Solo-Wagen', driver: '', extName: '', soloTime: '' }
+              { role: 'Häcksler', tractor: 'Claas Jaguar 960 (Häcksler) – CH 990', implement: '', driver: 'Jan', extName: '', soloTime: '', startH: '07', startM: '30', stopH: '15', stopM: '00', pause: 30 },
+              { role: 'Abfahrer', tractor: 'New Holland T7.270 – CH 780', implement: 'Strautmann Giga-Trailer 1', driver: 'Michael', extName: '', soloTime: '', startH: '08', startM: '00', stopH: '15', stopM: '00', pause: 30 },
+              { role: 'Wagen solo (Kunde)', tractor: 'Kundenfahrzeug', implement: 'Solo-Wagen', driver: '', extName: '', soloTime: '', startH: '08', startM: '00', stopH: '12', stopM: '00', pause: 0 }
             ],
             presetBaling: null,
             balingEntries: [],
@@ -1038,7 +992,7 @@
             hectares: '',
             start: '', stop: '', pause: 0, netto: '', nettoMinutes: 0,
             dieselMode: 'liter', dieselLiters: '',
-            note: 'Bei Wagen solo (Kunde) darf jeder Fahrer der Gruppe die Zeit eintragen.',
+            note: 'Die Zeit-Uhr öffnet sich direkt in deiner eigenen Position.',
             invoiceNo: ''
           },
           {
@@ -1053,7 +1007,7 @@
             category: 'Düngung',
             subCategory: 'Festmist streuen',
             team: [
-              { role: 'Miststreuer', tractor: 'New Holland T7.300 – CH 310', implement: 'Strautmann Streublitz VS 2005', driver: '', extName: '', soloTime: '' }
+              { role: 'Miststreuer', tractor: 'New Holland T7.300 – CH 310', implement: 'Strautmann Streublitz VS 2005', driver: '', extName: '', soloTime: '', startH: '08', startM: '00', stopH: '12', stopM: '00', pause: 0 }
             ],
             presetBaling: null,
             balingEntries: [],
@@ -1111,7 +1065,19 @@
     let selectedBossOrderId = null;
     let bossCustomer = '';
     let bossSelectedFields = [];
-    let bossNewTeam = [{ role: 'Fahrer', tractor: 'New Holland T7.270 – CH 780', implement: '', driver: '', extName: '', soloTime: '' }];
+    let bossNewTeam = [blankTeamRow('')];
+
+    function blankTeamRow(driverName) {
+      return { role: 'Fahrer', tractor: 'New Holland T7.270 – CH 780', implement: '', driver: driverName || '', extName: '', soloTime: '', startH: '08', startM: '00', stopH: '12', stopM: '00', pause: 0 };
+    }
+    function ensureTimeFields(t) {
+      if (t.startH === undefined) t.startH = '08';
+      if (t.startM === undefined) t.startM = '00';
+      if (t.stopH === undefined) t.stopH = '12';
+      if (t.stopM === undefined) t.stopM = '00';
+      if (t.pause === undefined) t.pause = 0;
+      return t;
+    }
 
     function toast(msg, isErr = false) {
       const el = document.getElementById('toast');
@@ -1129,6 +1095,10 @@
     function pad2(n) { return String(Math.max(0, parseInt(n || '0', 10))).padStart(2, '0'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function isChefUser() { return state.users.find(u => u.name === state.currentUser)?.role === 'chef'; }
+    function canUserManageRental() {
+      const u = state.users.find(x => x.name === state.currentUser);
+      return Boolean(u && (u.role === 'chef' || u.canManageRental));
+    }
     function isExternalRole(role) { return role === 'Wagen solo (Kunde)' || role === 'Zubringer solo (Kunde)' || role === 'Subunternehmer / Fremdfahrer'; }
 
     function getRolesForCategory(cat, sub) {
@@ -1282,15 +1252,34 @@
       const m = Math.max(0, d - pause);
       return { min: m, text: `${Math.floor(m / 60)} Std. ${m % 60} Min.` };
     }
-    function calcTicketNetto() {
-      const r = calcMinutes(+tStartH.value, +tStartM.value, +tStopH.value, +tStopM.value, +tPause.value || 0);
-      document.getElementById('tNetto').textContent = r.text;
-      return r;
-    }
     function calcTimeNetto() {
       const r = calcMinutes(+tmStartH.value, +tmStartM.value, +tmStopH.value, +tmStopM.value, +tmPause.value || 0);
       document.getElementById('tmNetto').textContent = r.text;
       return r;
+    }
+
+    // Uhr pro Teamposition steuern
+    function stepTeamTime(scope, idx, field, delta, max) {
+      const arr = scope === 'ticket' ? ticketTeam : bossNewTeam;
+      const t = ensureTimeFields(arr[idx]);
+      let v = parseInt(t[field] || '0', 10) + delta;
+      if (v > max) v = 0;
+      if (v < 0) v = max === 59 ? 55 : max;
+      t[field] = pad2(v);
+      updateTeamTimeSummary(t);
+      if (scope === 'ticket') renderTicketTeamRows(); else renderBossTeamRows();
+    }
+    function setTeamTimeField(scope, idx, field, val) {
+      const arr = scope === 'ticket' ? ticketTeam : bossNewTeam;
+      const t = ensureTimeFields(arr[idx]);
+      t[field] = field === 'pause' ? Math.max(0, parseInt(val || '0', 10) || 0) : pad2(val);
+      updateTeamTimeSummary(t);
+      const netEl = document.getElementById(`teamNetto_${scope}_${idx}`);
+      if (netEl) netEl.textContent = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0).text;
+    }
+    function updateTeamTimeSummary(t) {
+      const r = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0);
+      t.soloTime = `${pad2(t.startH)}:${pad2(t.startM)} – ${pad2(t.stopH)}:${pad2(t.stopM)} Uhr (${r.text})`;
     }
 
     const TITLES = { orders: 'Aufträge', ticket: 'Kundenzettel', time: 'Meine Zeit', customers: 'Kunden & Flächen', rental: 'Verleih', boss: 'Chef-Modus' };
@@ -1430,11 +1419,10 @@
       const id = +document.getElementById('adOrderId').value;
       const o = state.orders.find(x => x.id === id);
       if (!o) return;
-      o.team.push({
-        role: document.getElementById('adRole').value.trim() || 'Fahrer',
-        tractor: document.getElementById('adMachine').value.trim() || 'New Holland T7.270 – CH 780',
-        implement: '', driver: document.getElementById('adDriver').value, extName: '', soloTime: ''
-      });
+      const row = blankTeamRow(document.getElementById('adDriver').value);
+      row.role = document.getElementById('adRole').value.trim() || 'Fahrer';
+      row.tractor = document.getElementById('adMachine').value.trim() || 'New Holland T7.270 – CH 780';
+      o.team.push(row);
       save();
       closeModal('addDriverModal');
       toast('Fahrer hinzugefügt!');
@@ -1451,7 +1439,7 @@
       ticketCat = o.category;
       ticketSub = o.subCategory || (CATEGORIES[o.category].subs[0] || '');
       ticketSelectedFields = [...(o.selectedFields || [])];
-      ticketTeam = (o.team || []).map(t => ({ ...t }));
+      ticketTeam = (o.team || []).map(t => ensureTimeFields({ ...t }));
       ticketHectares = o.hectares || '';
       ticketDieselMode = o.dieselMode || 'liter';
       balingErrors = [];
@@ -1476,6 +1464,7 @@
       const b = document.getElementById('activeOrderBanner');
       b.classList.remove('hidden');
       b.innerHTML = `Aktiver Auftrag: <strong>${o.customer}</strong> (${o.category}${o.startTime ? ' · Start ' + o.startTime + ' Uhr' : ''})`;
+      closeModal('detailModal');
       switchTab('ticket');
     }
     function renderTicketFieldPicker() {
@@ -1518,7 +1507,7 @@
       ticketSlurryUnits = '';
       ticketTillageStreu = 'Ohne Zwischenfruchtstreuer';
       ticketHectares = '';
-      ticketTeam = [{ role: 'Fahrer', tractor: 'New Holland T7.270 – CH 780', implement: '', driver: isChefUser() ? '' : state.currentUser, extName: '', soloTime: '' }];
+      ticketTeam = [blankTeamRow(isChefUser() ? '' : state.currentUser)];
       balingEntries = [];
       balingErrors = [];
       document.getElementById('activeOrderBanner').classList.add('hidden');
@@ -1642,7 +1631,6 @@
 
       area.innerHTML = html;
       renderTicketTeamRows();
-      calcTicketNetto();
     }
     function updBal(i, f, v) {
       balingEntries[i][f] = v;
@@ -1664,20 +1652,21 @@
     }
 
     function addTicketTeamRow() {
-      ticketTeam.push({ role: 'Fahrer', tractor: 'New Holland T7.270 – CH 780', implement: '', driver: isChefUser() ? '' : state.currentUser, extName: '', soloTime: '' });
+      ticketTeam.push(blankTeamRow(isChefUser() ? '' : state.currentUser));
       renderTicketTeamRows();
     }
     function renderTeamRowCards(arr, scope) {
       const chef = isChefUser();
       return arr.map((t, i) => {
+        ensureTimeFields(t);
         const isSub = t.role === 'Subunternehmer / Fremdfahrer';
         const isSoloCust = t.role === 'Wagen solo (Kunde)' || t.role === 'Zubringer solo (Kunde)';
         const isExt = isSub || isSoloCust;
-        // Berechtigung für die Zeit-Eingabe direkt an jeder Position:
-        // Chef darf alles, Solo/Sub darf jeder im Team, sonst nur der zugewiesene Fahrer selbst.
         const canEditTime = chef || isExt || !t.driver || t.driver === state.currentUser;
+        const net = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0);
+        const showClock = (scope === 'ticket') && canEditTime;
         return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="p-3 rounded-xl ${canEditTime && scope === 'ticket' ? 'bg-blue-50/40 border-2 border-[#93c5fd]' : 'bg-slate-50 border border-slate-200'} space-y-2">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button type="button" class="picker-btn" onclick="openRolePicker('${scope}', ${i})">
                 <div><span class="p-label">Teamposition</span><span class="p-val">${t.role}</span></div>
@@ -1701,15 +1690,63 @@
             ${isSub ? `
               <input type="text" value="${t.extName || ''}" oninput="${scope === 'ticket' ? 'ticketTeam' : 'bossNewTeam'}[${i}].extName=this.value" placeholder="Subunternehmer / Fremdfahrer (z. B. Lohnunternehmen Müller)" class="bg-amber-50 border-amber-300" />
             ` : ''}
-            <div class="pt-1">
-              <label class="field-label m-0 mb-1">
-                ⏱️ Zeit dieser Position ${isExt ? '(von jedem im Team eintragbar)' : (canEditTime ? '(deine Zeit)' : '(gesperrt – nur für ' + t.driver + ' oder Chef)')}
-              </label>
-              <input type="text" value="${t.soloTime || ''}" ${canEditTime ? '' : 'disabled'}
-                oninput="${scope === 'ticket' ? 'ticketTeam' : 'bossNewTeam'}[${i}].soloTime=this.value"
-                placeholder="z. B. 08:00 – 16:30 Uhr (Pause 30 Min.)"
-                class="${canEditTime ? (isExt ? 'bg-amber-50 border-amber-300' : 'bg-white border-[#93c5fd]') : 'bg-slate-200 text-slate-500'}" />
-            </div>
+
+            ${showClock ? `
+              <div class="pt-2 border-t border-blue-200">
+                <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1.5">
+                  ⏱️ ${isExt ? 'Zeit dieser externen Position (von jedem im Team eintragbar)' : 'Deine Arbeitszeit für diese Position'}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="time-picker-box">
+                    <div class="text-[10px] font-extrabold text-[#084896] uppercase mb-1">Startzeit</div>
+                    <div class="flex items-center justify-center gap-1">
+                      <div class="w-11 flex flex-col items-center">
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startH',1,23)">▲</button>
+                        <input class="wheel-input" type="number" min="0" max="23" value="${t.startH}" oninput="setTeamTimeField('${scope}',${i},'startH',this.value)" />
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startH',-1,23)">▼</button>
+                      </div>
+                      <span class="font-black text-lg text-[#084896]">:</span>
+                      <div class="w-11 flex flex-col items-center">
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startM',5,59)">▲</button>
+                        <input class="wheel-input" type="number" min="0" max="59" value="${t.startM}" oninput="setTeamTimeField('${scope}',${i},'startM',this.value)" />
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startM',-5,59)">▼</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="time-picker-box">
+                    <div class="text-[10px] font-extrabold text-[#084896] uppercase mb-1">Endzeit</div>
+                    <div class="flex items-center justify-center gap-1">
+                      <div class="w-11 flex flex-col items-center">
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopH',1,23)">▲</button>
+                        <input class="wheel-input" type="number" min="0" max="23" value="${t.stopH}" oninput="setTeamTimeField('${scope}',${i},'stopH',this.value)" />
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopH',-1,23)">▼</button>
+                      </div>
+                      <span class="font-black text-lg text-[#084896]">:</span>
+                      <div class="w-11 flex flex-col items-center">
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopM',5,59)">▲</button>
+                        <input class="wheel-input" type="number" min="0" max="59" value="${t.stopM}" oninput="setTeamTimeField('${scope}',${i},'stopM',this.value)" />
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopM',-5,59)">▼</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-2 flex items-center gap-3">
+                  <div class="w-28">
+                    <label class="field-label m-0 mb-0.5">Pause (Min.)</label>
+                    <input type="number" min="0" value="${t.pause}" oninput="setTeamTimeField('${scope}',${i},'pause',this.value)" />
+                  </div>
+                  <div class="flex-1 netto-box mt-3">
+                    <span class="text-xs font-bold">Netto</span>
+                    <span class="text-base font-black" id="teamNetto_${scope}_${i}">${net.text}</span>
+                  </div>
+                </div>
+              </div>
+            ` : (scope === 'ticket' ? `
+              <div class="pt-1 text-xs font-semibold text-slate-500 bg-slate-100 rounded-lg px-2.5 py-2">
+                🔒 Zeit gesperrt (nur für <strong>${t.driver}</strong> oder Chef): <span class="text-slate-700">${t.soloTime || 'noch keine Zeit eingetragen'}</span>
+              </div>
+            ` : '')}
+
             ${arr.length > 1 ? `
               <div class="text-right">
                 <button type="button" onclick="${scope === 'ticket' ? 'ticketTeam.splice('+i+',1);renderTicketTeamRows()' : 'bossNewTeam.splice('+i+',1);renderBossTeamRows()'};" class="text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-lg cursor-pointer">Position entfernen</button>
@@ -1759,7 +1796,18 @@
         }
       }
       banner.classList.add('hidden');
-      const net = calcTicketNetto();
+      // Teamzeiten sauber aktualisieren und Gesamt-Netto berechnen
+      let totalMin = 0;
+      ticketTeam.forEach(t => {
+        ensureTimeFields(t);
+        const r = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0);
+        if (isChefUser() || isExternalRole(t.role) || t.driver === state.currentUser || !t.driver) {
+          t.soloTime = `${pad2(t.startH)}:${pad2(t.startM)} – ${pad2(t.stopH)}:${pad2(t.stopM)} Uhr (${r.text})`;
+        }
+        totalMin += r.min;
+      });
+      const totalText = `${Math.floor(totalMin / 60)} Std. ${totalMin % 60} Min.`;
+
       const existing = state.orders.find(o => o.id === activeOrderId);
       const subBy = existing ? [...new Set([...(existing.ticketSubmittedBy || []), state.currentUser])] : [state.currentUser];
       const timeBy = existing ? [...(existing.timeLoggedBy || [])] : [];
@@ -1781,11 +1829,8 @@
         slurryUnits: ticketSlurryUnits,
         tillageStreu: ticketCat === 'Bodenbearbeitung' && ticketSub === 'Scheibeneggen' ? ticketTillageStreu : '',
         balingEntries: ticketCat === 'Pressen' ? balingEntries.map(e => ({ ...e, changes: getPresetChanges(e) })) : [],
-        start: `${pad2(tStartH.value)}:${pad2(tStartM.value)}`,
-        stop: `${pad2(tStopH.value)}:${pad2(tStopM.value)}`,
-        pause: +tPause.value || 0,
-        netto: net.text,
-        nettoMinutes: net.min,
+        netto: totalText,
+        nettoMinutes: totalMin,
         dieselMode: ticketDieselMode,
         dieselLiters: ticketDieselMode === 'liter' ? document.getElementById('tDiesel').value : '',
         note: document.getElementById('tNote').value.trim(),
@@ -2005,6 +2050,10 @@
 
     // ==================== 5. SOLOVERLEIH ====================
     function renderRentals() {
+      const canEdit = canUserManageRental();
+      document.getElementById('rentalFormFields').classList.toggle('hidden', !canEdit);
+      document.getElementById('rentalReadOnlyNotice').classList.toggle('hidden', canEdit);
+
       const rentalMachines = state.fleet.filter(f => f.isRental && f.active);
       document.getElementById('rMachine').innerHTML = rentalMachines.map(f => `<option value="${f.name}">${f.name}</option>`).join('');
       const sorted = [...state.rentals].sort((a, b) => a.date.localeCompare(b.date));
@@ -2019,6 +2068,7 @@
       `).join('');
     }
     function addRental() {
+      if (!canUserManageRental()) return toast('Keine Berechtigung für den Verleih!', true);
       const cust = document.getElementById('rCustomer').value.trim();
       if (!cust) return toast('Bitte Kunden eingeben!', true);
       state.rentals.push({
@@ -2091,7 +2141,7 @@
           ${o.hectares ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Hektarzähler</span><strong>${comma(o.hectares)} ha</strong></div>` : ''}
           ${o.slurryDistributor ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Verteiler</span><strong>${o.slurryDistributor} ${o.slurryUnits ? '(' + o.slurryUnits + ')' : ''}</strong></div>` : ''}
           ${o.tillageStreu ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Streuer</span><strong>${o.tillageStreu}</strong></div>` : ''}
-          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Zeit (Zettel)</span><strong>${o.netto || 'Noch offen'}</strong></div>
+          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Gesamtzeit (Zettel)</span><strong>${o.netto || 'Noch offen'}</strong></div>
           <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Diesel</span><strong>${o.dieselMode === 'liter' ? (o.dieselLiters ? o.dieselLiters + ' L' : '-') : o.dieselMode}</strong></div>
           ${o.invoiceNo ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Rechnungsnr.</span><strong>${o.invoiceNo}</strong></div>` : ''}
         </div>
@@ -2140,7 +2190,7 @@
         <table>
           <tr><th>Kategorie</th><td>${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</td></tr>
           <tr><th>Flächen / Schläge</th><td>${fields}</td></tr>
-          <tr><th>Zeit (Zettel)</th><td>${o.netto || '-'} (${o.start || '-'} – ${o.stop || '-'}, Pause ${o.pause || 0} Min.)</td></tr>
+          <tr><th>Gesamtzeit (Zettel)</th><td>${o.netto || '-'}</td></tr>
           <tr><th>Diesel</th><td>${o.dieselMode === 'liter' ? (o.dieselLiters ? o.dieselLiters + ' L' : '-') : o.dieselMode}</td></tr>
           ${o.hectares ? `<tr><th>Hektarzähler</th><td>${comma(o.hectares)} ha</td></tr>` : ''}
           ${o.note ? `<tr><th>Notiz</th><td>${o.note}</td></tr>` : ''}
@@ -2171,9 +2221,8 @@
       });
       document.getElementById('bossOverviewList').innerHTML = list.map(o => {
         const hasChanges = (o.balingEntries || []).some(b => (b.changes || []).length > 0);
-        const sel = selectedBossOrderId === o.id;
         return `
-          <div onclick="selectBossOrder(${o.id})" class="card cursor-pointer ${sel ? 'order-item-selected' : ''}">
+          <div onclick="openDetailModal(${o.id})" class="card cursor-pointer hover:border-[#0b63ce]">
             <div class="flex justify-between items-start gap-2">
               <div>
                 <div class="font-extrabold text-base">${o.customer}</div>
@@ -2185,20 +2234,13 @@
                 ${o.invoiceNo ? `<span class="badge badge-gray">RE: ${o.invoiceNo}</span>` : ''}
               </div>
             </div>
-            <div class="text-xs text-slate-600 mt-2">
-              📅 ${fmtDate(o.date)} ${o.startTime ? `· ⏰ ${o.startTime} Uhr` : ''}  ·  ${o.netto ? `🕒 ${o.netto}` : 'Zeit offen'}
+            <div class="flex justify-between items-center text-xs text-slate-600 mt-2">
+              <span>📅 ${fmtDate(o.date)} ${o.startTime ? `· ⏰ ${o.startTime} Uhr` : ''}  ·  ${o.netto ? `🕒 ${o.netto}` : 'Zeit offen'}</span>
+              <span class="text-[#0b63ce] font-bold">Details öffnen →</span>
             </div>
           </div>
         `;
-      }).join('') || `<div class="card text-sm text-slate-500 text-center">Keine Einträge in „${bossListFilter}“.</div>`;
-      const selOrder = state.orders.find(o => o.id === selectedBossOrderId);
-      const pane = document.getElementById('bossDetailPane');
-      if (pane && selOrder) pane.innerHTML = buildDetailHtml(selOrder);
-    }
-    function selectBossOrder(id) {
-      selectedBossOrderId = id;
-      renderBossOverview();
-      if (window.innerWidth < 900) openDetailModal(id);
+      }).join('') || `<div class="card text-sm text-slate-500 text-center col-span-full">Keine Einträge in „${bossListFilter}“.</div>`;
     }
     function openDetailModal(id) {
       const o = state.orders.find(x => x.id === id);
@@ -2244,7 +2286,7 @@
       document.getElementById('boPressenPreset').classList.toggle('hidden', cat !== 'Pressen');
     }
     function addBossTeamRow() {
-      bossNewTeam.push({ role: 'Fahrer', tractor: 'New Holland T7.270 – CH 780', implement: '', driver: '', extName: '', soloTime: '' });
+      bossNewTeam.push(blankTeamRow(''));
       renderBossTeamRows();
     }
     function renderBossTeamRows() {
@@ -2282,7 +2324,7 @@
       setBossListFilter(finalStatus);
     }
 
-    // Fahrer-Stunden, Auszahlungen & Verwaltung
+    // Fahrer-Stunden, Auszahlungen, Rechte & Verwaltung
     function openPayoutModal(driverName) {
       const po = getDriverPayoutObj(driverName);
       document.getElementById('poDriverName').value = driverName;
@@ -2306,10 +2348,18 @@
       const name = document.getElementById('newDriverName').value.trim();
       if (!name) return toast('Bitte Fahrernamen eingeben!', true);
       if (state.users.some(u => u.name.toLowerCase() === name.toLowerCase())) return toast('Fahrer existiert bereits!', true);
-      state.users.push({ name, role: 'driver' });
+      state.users.push({ name, role: 'driver', canManageRental: false });
       save();
       document.getElementById('newDriverName').value = '';
       toast(`Fahrer ${name} angelegt!`);
+      renderBossHours();
+    }
+    function toggleDriverRentalRight(name) {
+      const u = state.users.find(x => x.name === name);
+      if (!u) return;
+      u.canManageRental = !u.canManageRental;
+      save();
+      toast(`${name}: Verleih-Recht ${u.canManageRental ? 'erteilt' : 'entzogen'}`);
       renderBossHours();
     }
     function renameDriver(oldName) {
@@ -2390,9 +2440,12 @@
       }).join('');
 
       document.getElementById('bossDriverManageList').innerHTML = drivers.map(d => `
-        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
           <strong class="text-[#084896]">${d.name}</strong>
-          <div class="flex gap-1.5">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="toggleDriverRentalRight('${d.name}')" class="px-2 py-1 rounded-lg font-bold border cursor-pointer ${d.canManageRental ? 'bg-[#0b63ce] text-white border-[#0b63ce]' : 'bg-white text-slate-500 border-slate-300'}">
+              ${d.canManageRental ? '✓ Verleih' : 'Verleih'}
+            </button>
             <button type="button" onclick="renameDriver('${d.name}')" class="bg-white border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">Umbenennen</button>
             <button type="button" onclick="deleteDriver('${d.name}')" class="bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded-lg font-bold cursor-pointer">✕</button>
           </div>
