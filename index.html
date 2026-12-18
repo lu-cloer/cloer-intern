@@ -2647,6 +2647,30 @@
       toast('Maschine gespeichert!');
       renderFleet();
     }
+async function pullFromSupabase(showMsg = false) {
+      try {
+        if (typeof sb === 'undefined') return;
+        const { data, error } = await sb.from('app_data').select('data').eq('id', 'main').maybeSingle();
+        if (error) throw error;
+        if (data && data.data && Array.isArray(data.data.users)) {
+          const prevUser = state.currentUser;
+          state = data.data;
+          if (!Array.isArray(state.payoutHistory)) state.payoutHistory = [];
+          state.users.forEach(u => { if (!u.pin) u.pin = u.role === 'chef' ? '1234' : '1111'; });
+          if (state.users.some(u => u.name === prevUser)) state.currentUser = prevUser;
+          localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        }
+        if (typeof setCloudDot === 'function') setCloudDot(true);
+        if (typeof populateLoginUsers === 'function') populateLoginUsers();
+        if (typeof updateUserBadges === 'function') updateUserBadges();
+        if (typeof renderAllActive === 'function') renderAllActive();
+        if (showMsg) toast('Mit Supabase synchronisiert!');
+      } catch (e) {
+        console.error(e);
+        if (typeof setCloudDot === 'function') setCloudDot(false);
+        if (showMsg) toast('Supabase-Verbindung fehlgeschlagen', true);
+      }
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       const today = new Date().toISOString().slice(0, 10);
