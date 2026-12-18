@@ -2056,7 +2056,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       if (timeMainMode === 'Meine Aufträge') {
         const checkedIds = [...document.querySelectorAll('.tm-ord-cb:checked')].map(c => +c.value);
         const names = [];
-      checkedIds.forEach(oid => {
+    checkedIds.forEach(oid => {
         const o = state.orders.find(x => String(x.id) === String(oid));
         if (o) {
           o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
@@ -2066,11 +2066,10 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
           names.push(`${o.customer} - ${o.subCategory || o.category}`);
         }
       });
-      }
-        detail = names.length ? names.join(', ') : 'Lohnarbeit / Einsatz';
-      } else {
-        detail = `${yardSub}: ${document.getElementById('tmYardDetail').value.trim() || yardSub}`;
-      }
+      detail = names.length ? names.join(', ') : 'Lohnarbeit / Einsatz';
+    } else {
+      detail = `${yardSub}: ${document.getElementById('tmYardDetail').value.trim() || yardSub}`;
+    }
       state.driverTimes.unshift({
         id: Date.now(), driver: state.currentUser,
         date: document.getElementById('tmDate').value,
