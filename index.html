@@ -2051,6 +2051,8 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       calcTimeNetto();
     }
     function saveDriverTime() {
+      if (window._savingDriverTime) return;
+  window._savingDriverTime = true;
       const r = calcTimeNetto();
       let detail = '';
       if (timeMainMode === 'Meine Aufträge') {
@@ -2083,6 +2085,15 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       document.getElementById('tmYardDetail').value = '';
       toast('Zeit gespeichert!');
       renderTimeTab();
+      document.querySelectorAll('.tm-ord-cb:checked').forEach(c => {
+    c.checked = false;
+  });
+  if (typeof switchTab === 'function') {
+    setTimeout(() => switchTab('orders'), 350);
+  }
+  setTimeout(() => {
+    window._savingDriverTime = false;
+  }, 800);
     }
 
     // ==================== 4. KUNDEN & FLÄCHEN ====================
