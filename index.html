@@ -1794,3 +1794,854 @@
                 <div class="grid grid-cols-2 gap-2">
                   <div class="time-picker-box">
                     <div class="text-[10px] font-extrabold text-[#084896] uppercase mb-1">Startzeit</div>
+<div class="flex items-center justify-center gap-1">
+                      <div class="w-11 flex flex-col items-center">
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startH',1,23)">▲</button>
+                        <input class="wheel-input" type="number" min="0" max="23" value="${t.startH}" oninput="setTeamTimeField('${scope}',${i},'startH',this.value)" />
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startH',-1,23)">▼</button>
+                      </div>
+                      <span class="font-black text-lg text-[#084896]">:</span>
+                      <div class="w-11 flex flex-col items-center">
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startM',5,59)">▲</button>
+                        <input class="wheel-input" type="number" min="0" max="59" value="${t.startM}" oninput="setTeamTimeField('${scope}',${i},'startM',this.value)" />
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'startM',-5,59)">▼</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="time-picker-box">
+                    <div class="text-[10px] font-extrabold text-[#084896] uppercase mb-1">Endzeit</div>
+                    <div class="flex items-center justify-center gap-1">
+                      <div class="w-11 flex flex-col items-center">
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopH',1,23)">▲</button>
+                        <input class="wheel-input" type="number" min="0" max="23" value="${t.stopH}" oninput="setTeamTimeField('${scope}',${i},'stopH',this.value)" />
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopH',-1,23)">▼</button>
+                      </div>
+                      <span class="font-black text-lg text-[#084896]">:</span>
+                      <div class="w-11 flex flex-col items-center">
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopM',5,59)">▲</button>
+                        <input class="wheel-input" type="number" min="0" max="59" value="${t.stopM}" oninput="setTeamTimeField('${scope}',${i},'stopM',this.value)" />
+                        <button type="button" class="wheel-btn" onclick="stepTeamTime('${scope}',${i},'stopM',-5,59)">▼</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-2 flex items-center gap-3">
+                  <div class="w-28">
+                    <label class="field-label m-0 mb-0.5">Pause (Min.)</label>
+                    <input type="number" min="0" value="${t.pause}" oninput="setTeamTimeField('${scope}',${i},'pause',this.value)" />
+                  </div>
+                  <div class="flex-1 netto-box mt-3">
+                    <span class="text-xs font-bold">Netto</span>
+                    <span class="text-base font-black" id="teamNetto_${scope}_${i}">${net.text}</span>
+                  </div>
+                </div>
+                <!-- Diesel pro Teamposition -->
+                <div class="mt-2.5 pt-2 border-t border-blue-200">
+                  <label class="field-label m-0 mb-1">⛽ Diesel (diese Position)</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 items-center">
+                    <input type="number" min="0" value="${t.dieselLiters || ''}" placeholder="Liter (z. B. 85)" ${t.dieselMode !== 'liter' ? 'disabled' : ''} oninput="setTeamDieselLiters(${i}, this.value)" />
+                    <button type="button" class="pill py-2 text-xs ${t.dieselMode === 'Nicht getankt' ? 'active' : ''}" onclick="setTeamDieselMode(${i}, 'Nicht getankt')">Nicht getankt</button>
+                    <button type="button" class="pill py-2 text-xs ${t.dieselMode === 'Mehrere Aufträge' ? 'active' : ''}" onclick="setTeamDieselMode(${i}, 'Mehrere Aufträge')">Mehrere Aufträge</button>
+                  </div>
+                </div>
+              </div>
+            ` : (scope === 'ticket' ? `
+              <div class="pt-1 text-xs font-semibold text-slate-500 bg-slate-100 rounded-lg px-2.5 py-2">
+                🔒 Gesperrt (nur <strong>${t.driver}</strong> oder Chef): <span class="text-slate-700">${t.soloTime || 'noch keine Zeit'}</span>
+              </div>
+            ` : '')}
+
+            ${arr.length > 1 ? `
+              <div class="text-right">
+                <button type="button" onclick="${scope === 'ticket' ? 'ticketTeam.splice('+i+',1);renderTicketTeamRows();updateTicketDieselTotalUI()' : 'bossNewTeam.splice('+i+',1);renderBossTeamRows()'};" class="text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-lg cursor-pointer">Position entfernen</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+    function renderTicketTeamRows() {
+      document.getElementById('ticketTeamRows').innerHTML = renderTeamRowCards(ticketTeam, 'ticket');
+    }
+
+    function submitTicket() {
+      const banner = document.getElementById('ticketValidationBanner');
+      if (!ticketCustomer) {
+        banner.classList.remove('hidden');
+        banner.textContent = 'Bitte zuerst einen Kunden auswählen.';
+        return toast('Kunde fehlt!', true);
+      }
+      if (ticketCat === 'Pressen') {
+        balingErrors = balingEntries.map(e => {
+          const err = {};
+          if (!e.size || parseFloat(e.size) <= 0) err.size = true;
+          if (!e.material) err.material = true;
+          if (e.material === 'Gras' && !e.subMaterial) err.subMaterial = true;
+          if (!e.knives) err.knives = true;
+          if (!e.count || parseInt(e.count, 10) <= 0) err.count = true;
+          return err;
+        });
+        if (balingErrors.some(x => Object.keys(x).length > 0)) {
+          banner.classList.remove('hidden');
+          banner.textContent = 'Bitte alle rot markierten Pflichtfelder bei den Ballen ausfüllen.';
+          renderTicketUI();
+          return toast('Pflichtfelder fehlen!', true);
+        }
+      }
+      banner.classList.add('hidden');
+      let totalMin = 0;
+      let totalDiesel = 0;
+      ticketTeam.forEach(t => {
+        ensureTimeFields(t);
+        const r = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0);
+        if (isChefUser() || isExternalRole(t.role) || t.driver === state.currentUser || !t.driver) {
+          t.soloTime = `${pad2(t.startH)}:${pad2(t.startM)} – ${pad2(t.stopH)}:${pad2(t.stopM)} Uhr (${r.text})`;
+        }
+        totalMin += r.min;
+        if (t.dieselMode === 'liter') totalDiesel += (parseFloat(t.dieselLiters) || 0);
+      });
+      const totalText = `${Math.floor(totalMin / 60)} Std. ${totalMin % 60} Min.`;
+
+      const existing = state.orders.find(o => o.id === activeOrderId);
+      const subBy = existing ? [...new Set([...(existing.ticketSubmittedBy || []), state.currentUser])] : [state.currentUser];
+      const timeBy = existing ? [...(existing.timeLoggedBy || [])] : [];
+
+      const payload = {
+        date: document.getElementById('tDate').value,
+        startTime: document.getElementById('tStartTime').value || '',
+        customer: ticketCustomer,
+        selectedFields: [...ticketSelectedFields],
+        fieldNote: document.getElementById('tFieldNote').value.trim(),
+        fieldNoteGps: document.getElementById('tFieldNoteGps').value.trim(),
+        category: ticketCat,
+        subCategory: CATEGORIES[ticketCat].subs.length ? ticketSub : ticketFreeText,
+        team: ticketTeam.map(t => ({ ...t })),
+        ticketSubmittedBy: subBy,
+        timeLoggedBy: timeBy,
+        hectares: ticketHectares,
+        slurryDistributor: ticketCat === 'Düngung' && ticketSub === 'Gülle fahren' ? ticketSlurryDistributor : '',
+        slurryUnits: ticketSlurryUnits,
+        tillageStreu: ticketCat === 'Bodenbearbeitung' && ticketSub === 'Scheibeneggen' ? ticketTillageStreu : '',
+        balingEntries: ticketCat === 'Pressen' ? balingEntries.map(e => ({ ...e, changes: getPresetChanges(e) })) : [],
+        netto: totalText,
+        nettoMinutes: totalMin,
+        dieselMode: 'liter',
+        dieselLiters: String(totalDiesel),
+        note: document.getElementById('tNote').value.trim(),
+        status: 'abgeschlossen',
+        invoiceNo: existing ? (existing.invoiceNo || '') : ''
+      };
+      if (existing) Object.assign(existing, payload);
+      else state.orders.unshift({ id: Date.now(), presetBaling: null, ...payload });
+      save();
+      toast('Zettel abgesendet & in Supabase gespeichert!');
+      resetTicketForm();
+      ordersSub = 'open';
+      switchTab('orders');
+    }
+
+    // ==================== 3. MEINE ZEIT ====================
+    function setTimeMainMode(m) {
+      timeMainMode = m;
+      document.getElementById('tmModeOrders').classList.toggle('active', m === 'Meine Aufträge');
+      document.getElementById('tmModeYard').classList.toggle('active', m === 'Hoftage');
+      document.getElementById('tmOrdersWrap').classList.toggle('hidden', m !== 'Meine Aufträge');
+      document.getElementById('tmYardWrap').classList.toggle('hidden', m !== 'Hoftage');
+    }
+    function setYardSub(s) {
+      yardSub = s;
+      ['Waschen', 'Werkstatt', 'Sonstiges'].forEach(x => document.getElementById('ys-' + x).classList.toggle('active', x === s));
+    }
+    function getDriverPayoutTotal(name) {
+      const hist = (state.payoutHistory || []).filter(p => p.driver === name);
+      if (hist.length) return hist.reduce((s, p) => s + (Number(p.hours) || 0), 0);
+      const old = state.driverPayouts && state.driverPayouts[name];
+      if (!old) return 0;
+      return typeof old === 'number' ? old : Number(old.paidHours || 0);
+    }
+    function renderTimeTab() {
+      const u = state.currentUser;
+      document.getElementById('timeDriverLabel').textContent = u;
+
+      const mine = state.driverTimes.filter(t => t.driver === u);
+      const totalMin = mine.reduce((s, t) => s + t.nettoMin, 0);
+      const ordMin = mine.filter(t => t.mode === 'Meine Aufträge').reduce((s, t) => s + t.nettoMin, 0);
+      const yardMin = mine.filter(t => t.mode === 'Hoftage').reduce((s, t) => s + t.nettoMin, 0);
+
+      const paidHours = getDriverPayoutTotal(u);
+      const totalHours = totalMin / 60;
+      const openHours = Math.max(0, totalHours - paidHours);
+
+      const fmtH = v => v.toFixed(1).replace('.', ',') + ' Std.';
+      document.getElementById('timeTotalHours').textContent = fmtH(totalHours);
+      document.getElementById('timeOrderHours').textContent = fmtH(ordMin / 60);
+      document.getElementById('timeYardHours').textContent = fmtH(yardMin / 60);
+      document.getElementById('timePaidHours').textContent = fmtH(paidHours);
+      document.getElementById('timeOpenHours').textContent = fmtH(openHours);
+
+      const myPays = (state.payoutHistory || []).filter(p => p.driver === u).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      document.getElementById('myPayoutHistory').innerHTML = myPays.map(p => `
+        <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center text-xs">
+          <span><strong>${fmtDate(p.date)}</strong> ${p.note ? '· ' + p.note : ''}</span>
+          <span class="badge badge-green">-${fmtH(Number(p.hours) || 0)}</span>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-400">Noch keine Auszahlungen gebucht.</div>`;
+
+      const openForMe = state.orders.filter(o =>
+        (o.status === 'offen' || o.status === 'abgeschlossen') &&
+        (isChefUser() || (o.team || []).some(t => t.driver === u)) &&
+        !(o.timeLoggedBy || []).includes(u)
+      );
+      document.getElementById('tmOrderCheckboxes').innerHTML = openForMe.map(o => `
+        <label class="flex items-center gap-2 text-xs bg-[#f8fbff] border border-slate-200 rounded-lg p-2.5 cursor-pointer">
+          <input type="checkbox" class="tm-ord-cb w-4 h-4 accent-[#0b63ce]" value="${o.id}" ${precheckOrderId === o.id ? 'checked' : ''} />
+          <span><strong>${o.customer}</strong> – ${o.subCategory || o.category} (${fmtDate(o.date)})</span>
+        </label>
+      `).join('') || `<div class="text-xs text-slate-500 p-2 bg-slate-50 rounded-lg">Alle Aufträge sind bereits abgehakt.</div>`;
+      precheckOrderId = null;
+
+      document.getElementById('myTimeList').innerHTML = mine.map(t => `
+        <div class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-slate-200 flex justify-between items-center gap-2">
+          <div class="text-xs text-slate-700 truncate">
+            <strong class="text-[#084896]">${fmtDate(t.date)}</strong> · ${t.detail}
+          </div>
+          <span class="badge badge-blue shrink-0">${t.netto}</span>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-500">Noch keine Einträge.</div>`;
+      calcTimeNetto();
+    }
+    function saveDriverTime() {
+      const r = calcTimeNetto();
+      let detail = '';
+      if (timeMainMode === 'Meine Aufträge') {
+        const checkedIds = [...document.querySelectorAll('.tm-ord-cb:checked')].map(c => +c.value);
+        const names = [];
+        checkedIds.forEach(oid => {
+          const o = state.orders.find(x => x.id === oid);
+          if (o) {
+            o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
+            names.push(`${o.customer} – ${o.subCategory || o.category}`);
+          }
+        });
+        detail = names.length ? names.join(', ') : 'Lohnarbeit / Einsatz';
+      } else {
+        detail = `${yardSub}: ${document.getElementById('tmYardDetail').value.trim() || yardSub}`;
+      }
+      state.driverTimes.unshift({
+        id: Date.now(), driver: state.currentUser,
+        date: document.getElementById('tmDate').value,
+        mode: timeMainMode, detail,
+        start: `${pad2(tmStartH.value)}:${pad2(tmStartM.value)}`,
+        stop: `${pad2(tmStopH.value)}:${pad2(tmStopM.value)}`,
+        pause: +tmPause.value || 0,
+        nettoMin: r.min, netto: r.text
+      });
+      save();
+      document.getElementById('tmYardDetail').value = '';
+      toast('Zeit gespeichert!');
+      renderTimeTab();
+    }
+
+    // ==================== 4. KUNDEN & FLÄCHEN ====================
+    function renderCustomersTab() {
+      const cust = state.customers.find(c => c.name === selectedViewCustomer) || state.customers[0];
+      if (!cust) return;
+      selectedViewCustomer = cust.name;
+      document.getElementById('custViewBtnText').textContent = cust.name;
+      document.getElementById('addFldCustLabel').textContent = cust.name;
+      const chef = isChefUser();
+
+      document.getElementById('selectedCustomerDetail').innerHTML = `
+        <div class="p-3 rounded-xl bg-[#f8fbff] border border-slate-200">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+            <div>
+              <span class="font-extrabold text-base text-[#084896]">${cust.name}</span>
+              ${cust.note ? `<span class="text-xs text-slate-500 ml-1">(${cust.note})</span>` : ''}
+              ${cust.addedBy ? `<span class="badge badge-warn ml-1">Neu von ${cust.addedBy}</span>` : ''}
+            </div>
+            ${chef ? `<button type="button" onclick="deleteCustomer('${cust.id}')" class="text-[11px] font-bold text-red-700 bg-red-50 px-2 py-1 rounded-lg cursor-pointer">Kunde löschen</button>` : ''}
+          </div>
+          <div class="space-y-2">
+            ${cust.fields.map(f => `
+              <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap justify-between items-center gap-2 text-xs">
+                <div>
+                  <strong class="text-sm">${f.name}</strong>
+                  ${f.gps ? `<div class="text-slate-500">${f.gps}</div>` : ''}
+                  ${f.addedBy ? `<span class="badge badge-warn mt-1">Neu von ${f.addedBy}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2">
+                  ${f.gps ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.gps)}" target="_blank" rel="noopener" class="bg-[#e8f2ff] text-[#084896] font-bold px-2.5 py-1.5 rounded-lg no-underline">🧭 Route</a>` : ''}
+                  ${chef ? `<button type="button" onclick="deleteField('${cust.id}','${f.id}')" class="text-red-600 font-bold cursor-pointer px-1">✕</button>` : ''}
+                </div>
+              </div>
+            `).join('') || `<div class="text-xs text-slate-400">Noch keine Schläge hinterlegt.</div>`}
+          </div>
+        </div>
+      `;
+    }
+    function addCustomer() {
+      const name = document.getElementById('custNewName').value.trim();
+      if (!name) return toast('Bitte Kundenname eingeben!', true);
+      state.customers.push({
+        id: 'c_' + Date.now(), name,
+        note: document.getElementById('custNewNote').value.trim(),
+        addedBy: isChefUser() ? null : state.currentUser,
+        fields: []
+      });
+      selectedViewCustomer = name;
+      save();
+      document.getElementById('custNewName').value = '';
+      document.getElementById('custNewNote').value = '';
+      toast('Kunde gespeichert!');
+      renderCustomersTab();
+    }
+    function addFieldToSelectedCustomer() {
+      const fldName = document.getElementById('fldNewName').value.trim();
+      if (!fldName) return toast('Bitte Flächenname eingeben!', true);
+      const c = state.customers.find(x => x.name === selectedViewCustomer);
+      if (c) {
+        c.fields.push({
+          id: 'fl_' + Date.now(), name: fldName,
+          gps: document.getElementById('fldNewGps').value.trim(),
+          addedBy: isChefUser() ? null : state.currentUser
+        });
+        save();
+      }
+      document.getElementById('fldNewName').value = '';
+      document.getElementById('fldNewGps').value = '';
+      toast('Fläche gespeichert!');
+      renderCustomersTab();
+    }
+    function captureGPS(targetInputId) {
+      const el = document.getElementById(targetInputId);
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            el.value = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+            toast('GPS-Standort gespeichert!');
+          },
+          () => { el.value = '52.7150, 8.2180'; toast('Fallback-Koordinaten eingetragen.'); },
+          { timeout: 3000 }
+        );
+      } else {
+        el.value = '52.7150, 8.2180';
+        toast('Fallback-Koordinaten eingetragen.');
+      }
+    }
+    function deleteCustomer(id) {
+      state.customers = state.customers.filter(c => c.id !== id);
+      selectedViewCustomer = state.customers[0]?.name || '';
+      save(); renderCustomersTab();
+    }
+    function deleteField(cid, fid) {
+      const c = state.customers.find(x => x.id === cid);
+      if (c) { c.fields = c.fields.filter(f => f.id !== fid); save(); renderCustomersTab(); }
+    }
+
+    // ==================== 5. SOLOVERLEIH ====================
+    function renderRentals() {
+      const canEdit = canUserManageRental();
+      document.getElementById('rentalFormFields').classList.toggle('hidden', !canEdit);
+      document.getElementById('rentalReadOnlyNotice').classList.toggle('hidden', canEdit);
+      const rentalMachines = state.fleet.filter(f => f.isRental && f.active);
+      document.getElementById('rMachine').innerHTML = rentalMachines.map(f => `<option value="${f.name}">${f.name}</option>`).join('');
+      const sorted = [...state.rentals].sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('rentalList').innerHTML = sorted.map(r => `
+        <div class="p-3 rounded-xl bg-[#f8fbff] border border-slate-200 flex justify-between items-center gap-2">
+          <div>
+            <div class="font-extrabold text-sm text-[#084896]">${r.machine}</div>
+            <div class="text-xs text-slate-700 font-semibold">Kunde: ${r.customer} ${r.note ? '· ' + r.note : ''}</div>
+          </div>
+          <span class="badge badge-blue">📅 ${fmtDate(r.date)}</span>
+        </div>
+      `).join('');
+    }
+    function addRental() {
+      if (!canUserManageRental()) return toast('Keine Berechtigung für den Verleih!', true);
+      const cust = document.getElementById('rCustomer').value.trim();
+      if (!cust) return toast('Bitte Kunden eingeben!', true);
+      state.rentals.push({
+        id: Date.now(), date: document.getElementById('rDate').value,
+        machine: document.getElementById('rMachine').value,
+        customer: cust, note: document.getElementById('rNote').value.trim()
+      });
+      save();
+      document.getElementById('rCustomer').value = '';
+      document.getElementById('rNote').value = '';
+      toast('Verleih-Termin eingetragen!');
+      renderRentals();
+    }
+
+    // ==================== 6. CHEF-MODUS ====================
+    function switchBossSub(sub) {
+      ['overview', 'new', 'hours', 'fleet'].forEach(s => {
+        document.getElementById('boss-' + s).classList.toggle('hidden', s !== sub);
+        document.getElementById('bt-' + s).classList.toggle('active', s === sub);
+      });
+      renderBoss();
+    }
+    function setBossListFilter(f) {
+      bossListFilter = f;
+      ['offen', 'abgeschlossen', 'entwurf', 'archiv'].forEach(x => document.getElementById('bs-' + x).classList.toggle('active', x === f));
+      document.getElementById('archiveFilters').classList.toggle('hidden', f !== 'archiv');
+      renderBossOverview();
+    }
+    function renderBoss() {
+      const custOpts = `<option value="">Alle Kunden</option>` + state.customers.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+      const sel = document.getElementById('archiveCustomerFilter');
+      if (sel) { const prev = sel.value; sel.innerHTML = custOpts; sel.value = prev; }
+      renderBossOverview();
+      document.getElementById('boCategory').innerHTML = Object.keys(CATEGORIES).map(k => `<option value="${k}">${k}</option>`).join('');
+      document.getElementById('fmCategory').innerHTML = Object.keys(CATEGORIES).map(k => `<option value="${k}">${k}</option>`).join('');
+      updateBossNewForm();
+      renderBossTeamRows();
+      renderBossHours();
+      renderFleet();
+    }
+    function fmtBalLine(b) {
+      const p = [`${b.count}× ${b.type}`, `${comma(b.size)} m`, b.material === 'Gras' ? `Gras (${(b.subMaterial || '').replace('ballen', '')})` : b.material];
+      if (b.material === 'Gras' && b.subMaterial) p.push(`${b.layers} Lagen`);
+      p.push(`${b.knives} Messer`);
+      return p.join(' · ');
+    }
+    function statusBadgeClass(st) {
+      if (st === 'archiv') return 'badge-green';
+      if (st === 'abgeschlossen') return 'badge-blue';
+      if (st === 'entwurf') return 'badge-warn';
+      return 'badge-gray';
+    }
+    function getOrderCompletion(o) {
+      const drivers = (o.team || []).filter(t => t.driver && !isExternalRole(t.role)).map(t => t.driver);
+      const unique = [...new Set(drivers)];
+      if (!unique.length) return { done: (o.ticketSubmittedBy || []).length ? 1 : 0, total: 1 };
+      const done = unique.filter(d => (o.ticketSubmittedBy || []).includes(d)).length;
+      return { done, total: unique.length };
+    }
+    function buildDetailHtml(o) {
+      const fieldsText = [...(o.selectedFields || []), o.fieldNote].filter(Boolean).join(', ') || '-';
+      const totalDiesel = calcOrderDieselTotal(o);
+      return `
+        <div class="flex justify-between items-start gap-2 pb-2 mb-3 border-b border-slate-200">
+          <div>
+            <div class="font-extrabold text-lg text-[#084896]">${o.customer}</div>
+            <div class="text-xs text-slate-500">${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</div>
+          </div>
+          <span class="badge ${statusBadgeClass(o.status)}">${o.status.toUpperCase()}</span>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Datum / Start</span><strong>${fmtDate(o.date)}${o.startTime ? ' · ab ' + o.startTime + ' Uhr' : ''}</strong></div>
+          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Flächen</span><strong class="text-right">${fieldsText}</strong></div>
+          ${o.hectares ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Hektarzähler</span><strong>${comma(o.hectares)} ha</strong></div>` : ''}
+          ${o.slurryDistributor ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Verteiler</span><strong>${o.slurryDistributor} ${o.slurryUnits ? '(' + o.slurryUnits + ')' : ''}</strong></div>` : ''}
+          ${o.tillageStreu ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Streuer</span><strong>${o.tillageStreu}</strong></div>` : ''}
+          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Gesamtzeit (Zettel)</span><strong>${o.netto || 'Noch offen'}</strong></div>
+          <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Gesamt-Diesel</span><strong>${totalDiesel.toFixed(0)} L</strong></div>
+          ${o.invoiceNo ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Rechnungsnr.</span><strong>${o.invoiceNo}</strong></div>` : ''}
+        </div>
+        <div class="mt-3">
+          <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Teampositionen, Zeit & Diesel</div>
+          ${(o.team || []).map(t => {
+            const ext = isExternalRole(t.role);
+            const dText = t.dieselMode === 'liter' ? (t.dieselLiters ? t.dieselLiters + ' L' : '-') : (t.dieselMode || '-');
+            return `
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 mb-1 text-xs flex justify-between gap-2">
+                <span><strong>${t.role}:</strong> ${t.extName ? t.extName : (t.tractor || '-')} ${t.implement ? '· ' + t.implement : ''}<br><span class="text-slate-500">${ext ? 'Extern / Kunde' : (t.driver || 'Offen')} · ⛽ ${dText}</span></span>
+                <span class="font-bold whitespace-nowrap ${t.soloTime ? 'text-[#084896]' : 'text-amber-700'}">${t.soloTime || 'Zeit offen'}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        ${(o.balingEntries || []).length ? `
+          <div class="mt-3">
+            <div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Ballen-Positionen</div>
+            ${o.balingEntries.map(b => `
+              <div class="p-2 rounded-lg bg-[#f4f9ff] border border-[#bfdbfe] mb-1.5 text-xs">
+                <div class="font-bold text-[#084896]">${fmtBalLine(b)}</div>
+                ${(b.changes || []).length ? `<div class="mt-0.5 text-amber-800 font-bold">⚠️ Geändert: ${b.changes.join(' · ')}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        ${o.note ? `<div class="mt-3 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"><strong>Notiz:</strong> ${o.note}</div>` : ''}
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button type="button" onclick="printOrderPDF(${o.id})" class="bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">🖨️ DIN-A4 PDF</button>
+          ${(o.status === 'offen' || o.status === 'abgeschlossen' || o.status === 'entwurf') ? `<button type="button" onclick="openTicketForOrder(${o.id})" class="bg-[#0b63ce] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">✎ Bearbeiten</button>` : ''}
+          ${(o.status === 'offen' || o.status === 'abgeschlossen') ? `<button type="button" onclick="openInvoiceModal(${o.id})" class="flex-1 bg-green-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">✓ Rechnung gestellt</button>` : ''}
+        </div>
+      `;
+    }
+    function printOrderPDF(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const fields = [...(o.selectedFields || []), o.fieldNote].filter(Boolean).join(', ') || '-';
+      const totalDiesel = calcOrderDieselTotal(o);
+      const win = window.open('', '_blank');
+      win.document.write(`
+        <!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Kundenzettel ${o.customer}</title>
+        <style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:13px}h1{color:#084896;margin:0 0 4px;font-size:20px}.sub{color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #cbd5e1;padding:7px 9px;text-align:left}th{background:#f1f5f9}</style>
+        </head><body>
+        <h1>Lohnunternehmen Cloer – Digitaler Kundenzettel</h1>
+        <div class="sub"><strong>Kunde:</strong> ${o.customer} | <strong>Datum:</strong> ${fmtDate(o.date)} ${o.startTime ? 'ab ' + o.startTime + ' Uhr' : ''} ${o.invoiceNo ? '| <strong>Rechnungsnr.:</strong> ' + o.invoiceNo : ''}</div>
+        <table>
+          <tr><th style="width:30%">Kategorie</th><td>${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</td></tr>
+          <tr><th>Flächen / Schläge</th><td>${fields}</td></tr>
+          <tr><th>Gesamtzeit (Zettel)</th><td>${o.netto || '-'}</td></tr>
+          <tr><th>Gesamt-Diesel</th><td><strong>${totalDiesel.toFixed(0)} Liter</strong></td></tr>
+          ${o.hectares ? `<tr><th>Hektarzähler</th><td>${comma(o.hectares)} ha</td></tr>` : ''}
+          ${o.note ? `<tr><th>Notiz</th><td>${o.note}</td></tr>` : ''}
+        </table>
+        <h3 style="margin-top:18px;color:#084896">Teampositionen, Maschinen & Diesel</h3>
+        <table><tr><th>Position</th><th>Fahrer / Name</th><th>Schlepper / Gerät</th><th>Diesel</th><th>Zeit</th></tr>
+        ${(o.team || []).map(t => {
+          const dText = t.dieselMode === 'liter' ? (t.dieselLiters ? t.dieselLiters + ' L' : '-') : (t.dieselMode || '-');
+          return `<tr><td>${t.role}</td><td>${t.extName || t.driver || '-'}</td><td>${t.tractor || '-'} ${t.implement ? '· ' + t.implement : ''}</td><td>${dText}</td><td>${t.soloTime || '-'}</td></tr>`;
+        }).join('')}
+        </table>
+        ${(o.balingEntries || []).length ? `<h3 style="margin-top:18px;color:#084896">Ballen-Positionen</h3><ul>${o.balingEntries.map(b => `<li>${fmtBalLine(b)}</li>`).join('')}</ul>` : ''}
+        <script>window.onload=function(){window.print()}<\/script></body></html>
+      `);
+      win.document.close();
+    }
+    function renderBossOverview() {
+      document.getElementById('cntOffen').textContent = state.orders.filter(o => o.status === 'offen').length;
+      document.getElementById('cntAbgeschlossen').textContent = state.orders.filter(o => o.status === 'abgeschlossen').length;
+      document.getElementById('cntEntwurf').textContent = state.orders.filter(o => o.status === 'entwurf').length;
+      document.getElementById('cntArchiv').textContent = state.orders.filter(o => o.status === 'archiv').length;
+      const q = (document.getElementById('archiveSearch').value || '').toLowerCase();
+      const custFilter = (document.getElementById('archiveCustomerFilter')?.value || '');
+      const list = state.orders.filter(o => {
+        if (o.status !== bossListFilter) return false;
+        if (bossListFilter === 'archiv') {
+          if (custFilter && o.customer !== custFilter) return false;
+          if (q && !(o.invoiceNo || '').toLowerCase().includes(q) && !(o.customer || '').toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById('bossOverviewList').innerHTML = list.map(o => {
+        const hasChanges = (o.balingEntries || []).some(b => (b.changes || []).length > 0);
+        const comp = getOrderCompletion(o);
+        return `
+          <div onclick="openDetailModal(${o.id})" class="card cursor-pointer hover:border-[#0b63ce]">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="font-extrabold text-base">${o.customer}</div>
+                <div class="text-sm font-semibold text-[#0b63ce]">${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</div>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                ${o.status === 'abgeschlossen'
+                  ? (comp.done >= comp.total ? `<span class="badge badge-green">✓ Komplett</span>` : `<span class="badge badge-warn">⏳ ${comp.done}/${comp.total} fertig</span>`)
+                  : `<span class="badge ${statusBadgeClass(o.status)}">${o.status.toUpperCase()}</span>`}
+                ${hasChanges ? `<span class="badge badge-warn">Vorgabe geändert</span>` : ''}
+                ${o.invoiceNo ? `<span class="badge badge-gray">RE: ${o.invoiceNo}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex justify-between items-center text-xs text-slate-600 mt-2">
+              <span>📅 ${fmtDate(o.date)} ${o.startTime ? `· ⏰ ${o.startTime} Uhr` : ''} · ⛽ ${calcOrderDieselTotal(o).toFixed(0)} L</span>
+              <span class="text-[#0b63ce] font-bold">Details öffnen →</span>
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="card text-sm text-slate-500 text-center col-span-full">Keine Einträge in „${bossListFilter}“.</div>`;
+    }
+    function openDetailModal(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('detailModalBody').innerHTML = buildDetailHtml(o);
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+    function openInvoiceModal(id) {
+      document.getElementById('invOrderId').value = id;
+      document.getElementById('invNumber').value = '';
+      document.getElementById('invoiceModal').classList.remove('hidden');
+    }
+    function confirmInvoice() {
+      const id = +document.getElementById('invOrderId').value;
+      const num = document.getElementById('invNumber').value.trim();
+      if (!num) return toast('Bitte Rechnungsnummer eingeben!', true);
+      const o = state.orders.find(x => x.id === id);
+      if (o) { o.status = 'archiv'; o.invoiceNo = num; save(); }
+      closeModal('invoiceModal');
+      closeModal('detailModal');
+      toast('Ins Archiv verschoben!');
+      renderBossOverview();
+    }
+    function renderBossFieldPicker() {
+      const cust = state.customers.find(c => c.name === bossCustomer);
+      const wrap = document.getElementById('boFieldPickerWrap');
+      if (!cust) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      document.getElementById('boFieldCheckboxes').innerHTML = cust.fields.map(f => {
+        const ch = bossSelectedFields.includes(f.name);
+        return `<button type="button" class="pill ${ch ? 'active' : ''}" onclick="toggleBossField('${f.name.replace(/'/g, "\\'")}')">${ch ? '✓ ' : ''}${f.name}</button>`;
+      }).join('');
+    }
+    function toggleBossField(name) {
+      if (bossSelectedFields.includes(name)) bossSelectedFields = bossSelectedFields.filter(x => x !== name);
+      else bossSelectedFields.push(name);
+      renderBossFieldPicker();
+    }
+    function updateBossNewForm() {
+      const cat = document.getElementById('boCategory').value;
+      const subs = CATEGORIES[cat].subs;
+      document.getElementById('boSub').innerHTML = subs.length ? subs.map(s => `<option value="${s}">${s}</option>`).join('') : `<option value="">(Keine Unterkategorie)</option>`;
+      document.getElementById('boPressenPreset').classList.toggle('hidden', cat !== 'Pressen');
+    }
+    function addBossTeamRow() {
+      bossNewTeam.push(blankTeamRow(''));
+      renderBossTeamRows();
+    }
+    function renderBossTeamRows() {
+      document.getElementById('boTeamRows').innerHTML = renderTeamRowCards(bossNewTeam, 'boss');
+    }
+    function saveBossOrder(status) {
+      if (!bossCustomer) return toast('Bitte Kunden auswählen!', true);
+      const cat = document.getElementById('boCategory').value;
+      const hasDriver = bossNewTeam.some(t => t.driver);
+      const finalStatus = (!hasDriver || status === 'entwurf') ? 'entwurf' : 'offen';
+      state.orders.unshift({
+        id: Date.now(), status: finalStatus,
+        date: document.getElementById('boDate').value,
+        startTime: document.getElementById('boStartTime').value || '',
+        customer: bossCustomer, selectedFields: [...bossSelectedFields],
+        fieldNote: document.getElementById('boFieldNote').value.trim(),
+        fieldNoteGps: '',
+        category: cat, subCategory: document.getElementById('boSub').value,
+        team: bossNewTeam.map(t => ({ ...t })),
+        presetBaling: cat === 'Pressen' ? {
+          type: document.getElementById('boBallType').value,
+          size: document.getElementById('boBallSize').value.replace(',', '.'),
+          material: document.getElementById('boBallMat').value,
+          subMaterial: document.getElementById('boBallSub').value,
+          layers: document.getElementById('boBallLayers').value,
+          knives: document.getElementById('boBallKnives').value
+        } : null,
+        balingEntries: [], ticketSubmittedBy: [], timeLoggedBy: [],
+        hectares: '', start: '', stop: '', pause: 0, netto: '', nettoMinutes: 0,
+        dieselMode: 'liter', dieselLiters: '', note: '', invoiceNo: ''
+      });
+      save();
+      toast(finalStatus === 'entwurf' ? 'Als Entwurf gespeichert!' : 'Auftrag gesendet!');
+      switchBossSub('overview');
+      setBossListFilter(finalStatus);
+    }
+
+    function openPayoutModal(driverName) {
+      document.getElementById('poDriverName').value = driverName;
+      document.getElementById('payoutTitle').textContent = `Auszahlungen: ${driverName}`;
+      document.getElementById('poDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('poAddHours').value = '';
+      document.getElementById('poNote').value = '';
+      renderPayoutModalHistory(driverName);
+      document.getElementById('payoutModal').classList.remove('hidden');
+    }
+    function renderPayoutModalHistory(driverName) {
+      const hist = (state.payoutHistory || []).filter(p => p.driver === driverName).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      document.getElementById('poHistoryList').innerHTML = hist.map(p => `
+        <div class="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+          <span><strong>${fmtDate(p.date)}</strong> · ${Number(p.hours).toFixed(1).replace('.', ',')} Std. ${p.note ? '· ' + p.note : ''}</span>
+          <button type="button" onclick="deletePayout('${p.id}','${driverName}')" class="text-red-600 font-bold cursor-pointer">✕</button>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-400">Noch keine Auszahlungen gebucht.</div>`;
+    }
+    function confirmPayout() {
+      const driver = document.getElementById('poDriverName').value;
+      const hours = parseFloat(document.getElementById('poAddHours').value || '0') || 0;
+      if (hours <= 0) return toast('Bitte Stunden > 0 eingeben!', true);
+      if (!Array.isArray(state.payoutHistory)) state.payoutHistory = [];
+      state.payoutHistory.push({
+        id: 'pay_' + Date.now(), driver,
+        date: document.getElementById('poDate').value,
+        hours, note: document.getElementById('poNote').value.trim()
+      });
+      save();
+      document.getElementById('poAddHours').value = '';
+      document.getElementById('poNote').value = '';
+      renderPayoutModalHistory(driver);
+      renderBossHours();
+      toast(`Auszahlung für ${driver} gebucht!`);
+    }
+    function deletePayout(id, driver) {
+      state.payoutHistory = (state.payoutHistory || []).filter(p => p.id !== id);
+      save();
+      renderPayoutModalHistory(driver);
+      renderBossHours();
+    }
+    function addDriver() {
+      const name = document.getElementById('newDriverName').value.trim();
+      if (!name) return toast('Bitte Fahrernamen eingeben!', true);
+      if (state.users.some(u => u.name.toLowerCase() === name.toLowerCase())) return toast('Fahrer existiert bereits!', true);
+      state.users.push({ name, role: 'driver', pin: '1111', canManageRental: false });
+      save();
+      document.getElementById('newDriverName').value = '';
+      toast(`Fahrer ${name} angelegt (Standard-PIN: 1111)!`);
+      renderBossHours();
+    }
+    function toggleDriverRentalRight(name) {
+      const u = state.users.find(x => x.name === name);
+      if (!u) return;
+      u.canManageRental = !u.canManageRental;
+      save();
+      toast(`${name}: Verleih-Recht ${u.canManageRental ? 'erteilt' : 'entzogen'}`);
+      renderBossHours();
+    }
+    function renameDriver(oldName) {
+      const newName = prompt('Neuer Name für ' + oldName + ':', oldName);
+      if (!newName || !newName.trim() || newName.trim() === oldName) return;
+      const n = newName.trim();
+      const u = state.users.find(x => x.name === oldName);
+      if (u) u.name = n;
+      state.driverTimes.forEach(t => { if (t.driver === oldName) t.driver = n; });
+      state.orders.forEach(o => (o.team || []).forEach(t => { if (t.driver === oldName) t.driver = n; }));
+      (state.payoutHistory || []).forEach(p => { if (p.driver === oldName) p.driver = n; });
+      if (state.driverPayouts && state.driverPayouts[oldName]) {
+        state.driverPayouts[n] = state.driverPayouts[oldName];
+        delete state.driverPayouts[oldName];
+      }
+      if (state.currentUser === oldName) { state.currentUser = n; updateUserBadges(); }
+      save();
+      toast('Name geändert!');
+      renderBossHours();
+    }
+    function changeDriverPin(name) {
+      const u = state.users.find(x => x.name === name);
+      if (!u) return;
+      const newPin = prompt(`Neue PIN für ${name}:`, u.pin || (u.role === 'chef' ? '1234' : '1111'));
+      if (!newPin || !newPin.trim()) return;
+      u.pin = newPin.trim();
+      save();
+      toast(`PIN für ${name} aktualisiert!`);
+      renderBossHours();
+    }
+    function deleteDriver(name) {
+      if (!confirm(`Fahrer "${name}" wirklich entfernen?`)) return;
+      state.users = state.users.filter(u => u.name !== name);
+      save();
+      toast(`Fahrer ${name} entfernt.`);
+      renderBossHours();
+    }
+    function resetTestData() {
+      if (!confirm('Wirklich alle Aufträge, Fahrer-Zeiten und Auszahlungen löschen? Fahrer, PINs, Kunden & Fuhrpark bleiben erhalten.')) return;
+      state.orders = [];
+      state.driverTimes = [];
+      state.payoutHistory = [];
+      state.driverPayouts = {};
+      save();
+      toast('Testdaten wurden zurückgesetzt!');
+      renderAllActive();
+    }
+    function printAllDriverHoursPDF() {
+      const drivers = state.users.filter(u => u.role === 'driver');
+      const win = window.open('', '_blank');
+      win.document.write(`
+        <!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Fahrer-Stunden Übersicht</title>
+        <style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:13px}h1{color:#084896;margin:0 0 8px}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #cbd5e1;padding:7px 9px;text-align:left}th{background:#f1f5f9}</style>
+        </head><body><h1>Lohnunternehmen Cloer – Fahrer-Stunden</h1>
+        <table><tr><th>Fahrer</th><th>Aufträge</th><th>Hoftage</th><th>Gesamt</th><th>Ausgezahlt</th><th>Noch offen</th></tr>
+        ${drivers.map(d => {
+          const list = state.driverTimes.filter(t => t.driver === d.name);
+          const ordH = list.filter(t => t.mode === 'Meine Aufträge').reduce((s, t) => s + t.nettoMin, 0) / 60;
+          const yardH = list.filter(t => t.mode === 'Hoftage').reduce((s, t) => s + t.nettoMin, 0) / 60;
+          const totH = ordH + yardH;
+          const paidH = getDriverPayoutTotal(d.name);
+          const openH = Math.max(0, totH - paidH);
+          const f = v => v.toFixed(1).replace('.', ',') + ' Std.';
+          return `<tr><td><strong>${d.name}</strong></td><td>${f(ordH)}</td><td>${f(yardH)}</td><td><strong>${f(totH)}</strong></td><td>${f(paidH)}</td><td><strong>${f(openH)}</strong></td></tr>`;
+        }).join('')}
+        </table><script>window.onload=function(){window.print()}<\/script></body></html>
+      `);
+      win.document.close();
+    }
+    function renderBossHours() {
+      const drivers = state.users.filter(u => u.role === 'driver');
+      document.getElementById('bossHoursList').innerHTML = drivers.map(d => {
+        const list = state.driverTimes.filter(t => t.driver === d.name);
+        const ordH = list.filter(t => t.mode === 'Meine Aufträge').reduce((s, t) => s + t.nettoMin, 0) / 60;
+        const yardH = list.filter(t => t.mode === 'Hoftage').reduce((s, t) => s + t.nettoMin, 0) / 60;
+        const totH = ordH + yardH;
+        const paidH = getDriverPayoutTotal(d.name);
+        const openH = Math.max(0, totH - paidH);
+        const f = v => v.toFixed(1).replace('.', ',') + ' Std.';
+        return `
+          <details class="rounded-xl border border-slate-200 bg-[#f8fbff] p-3">
+            <summary class="flex flex-wrap justify-between items-center gap-2 cursor-pointer font-bold">
+              <span>${d.name}</span>
+              <span class="flex flex-wrap gap-1.5">
+                <span class="badge badge-blue">Gesamt: ${f(totH)}</span>
+                <span class="badge badge-green">Ausgezahlt: ${f(paidH)}</span>
+                <span class="badge badge-warn">Offen: ${f(openH)}</span>
+              </span>
+            </summary>
+            <div class="mt-3 flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200">
+              <div class="text-xs text-slate-600">Aufträge: <strong>${f(ordH)}</strong> · Hoftage: <strong>${f(yardH)}</strong></div>
+              <button type="button" onclick="openPayoutModal('${d.name}')" class="bg-[#0b63ce] text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">💶 Auszahlungen verwalten</button>
+            </div>
+            <div class="mt-2 space-y-1.5">
+              ${list.map(t => `<div class="text-xs bg-white p-2 rounded-lg border border-slate-200 flex justify-between gap-2"><span><strong>${fmtDate(t.date)}</strong> · ${t.mode}: ${t.detail}</span><strong>${t.netto}</strong></div>`).join('') || `<div class="text-xs text-slate-500">Keine Einträge.</div>`}
+            </div>
+          </details>
+        `;
+      }).join('');
+
+      document.getElementById('bossDriverManageList').innerHTML = drivers.map(d => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div>
+            <strong class="text-[#084896]">${d.name}</strong>
+            <span class="text-slate-500 ml-1">PIN: ${d.pin || '1111'}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="toggleDriverRentalRight('${d.name}')" class="px-2 py-1 rounded-lg font-bold border cursor-pointer ${d.canManageRental ? 'bg-[#0b63ce] text-white border-[#0b63ce]' : 'bg-white text-slate-500 border-slate-300'}">
+              ${d.canManageRental ? '✓ Verleih' : 'Verleih'}
+            </button>
+            <button type="button" onclick="changeDriverPin('${d.name}')" class="bg-white border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">PIN</button>
+            <button type="button" onclick="renameDriver('${d.name}')" class="bg-white border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">Name</button>
+            <button type="button" onclick="deleteDriver('${d.name}')" class="bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded-lg font-bold cursor-pointer">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFleet() {
+      document.getElementById('fleetList').innerHTML = state.fleet.map((f, i) => `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-[#f8fbff] flex flex-wrap justify-between items-center gap-2 ${f.active ? '' : 'opacity-50'}">
+          <div>
+            <div class="font-bold text-sm">${f.name}</div>
+            <div class="text-xs text-slate-500">${f.type}${f.category ? ' · ' + f.category : ''}${f.isRental ? ' · <strong class="text-[#0b63ce]">Soloverleih</strong>' : ''}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="state.fleet[${i}].isRental=!state.fleet[${i}].isRental;save();renderFleet();" class="text-xs font-bold px-2.5 py-1 rounded-lg border cursor-pointer ${f.isRental ? 'bg-[#0b63ce] text-white border-[#0b63ce]' : 'bg-white text-slate-600'}">Verleih</button>
+            <button type="button" onclick="state.fleet[${i}].active=!state.fleet[${i}].active;save();renderFleet();" class="text-xs font-bold px-2.5 py-1 rounded-lg border cursor-pointer ${f.active ? 'bg-green-100 text-green-800 border-green-300' : 'bg-slate-200 text-slate-700'}">${f.active ? 'Aktiv' : 'Inaktiv'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function addFleetMachine() {
+      const name = document.getElementById('fmName').value.trim();
+      if (!name) return toast('Bitte Bezeichnung eingeben!', true);
+      const type = document.getElementById('fmType').value;
+      state.fleet.unshift({
+        id: 'f_' + Date.now(), name, type,
+        category: type === 'Zugmaschine' ? '' : document.getElementById('fmCategory').value,
+        isRental: document.getElementById('fmRental').checked,
+        active: true
+      });
+      save();
+      document.getElementById('fmName').value = '';
+      toast('Maschine gespeichert!');
+      renderFleet();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().slice(0, 10);
+      ['tDate', 'tmDate', 'rDate', 'boDate', 'poDate'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = today;
+      });
+      populateLoginUsers();
+      updateUserBadges();
+      resetTicketForm();
+      renderOrders();
+      pullFromSupabase(false);
+    });
+  </script>
+</body>
+</html>
