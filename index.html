@@ -2688,11 +2688,18 @@ async function pullFromSupabase(showMsg = false) {
       updateUserBadges();
       resetTicketForm();
       renderOrders();
-    setTimeout(() => {
-  if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
-}, 500);
-if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
-    });
+   if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
+
+  setTimeout(() => {
+    if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
+  }, 500);
+
+  setInterval(() => {
+    if (!document.hidden && typeof syncFromSupabase === 'function') {
+      syncFromSupabase(false);
+    }
+  }, 10000);
+});
   </script>
 </body>
 </html>
