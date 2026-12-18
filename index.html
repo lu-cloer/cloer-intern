@@ -1884,7 +1884,11 @@ if (error) throw error;
     function renderTicketTeamRows() {
       document.getElementById('ticketTeamRows').innerHTML = renderTeamRowCards(ticketTeam, 'ticket');
     }
-
+    function setTeamDieselLiters() {}
+function ensureTimeFields(t) {
+  if (!t || typeof t !== 'object') return;
+  if (t.pauseMin === undefined) t.pauseMin = 0;
+}
     function submitTicket() {
       const banner = document.getElementById('ticketValidationBanner');
       if (!ticketCustomer) {
