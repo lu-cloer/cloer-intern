@@ -2716,7 +2716,8 @@ async function pullFromSupabase(showMsg = false) {
         if (typeof setCloudDot === 'function') setCloudDot(true);
         if (typeof populateLoginUsers === 'function') populateLoginUsers();
         if (typeof updateUserBadges === 'function') updateUserBadges();
-        if (typeof renderAllActive === 'function') renderAllActive();
+         const isTicketDraftActive = activeOrderId === null && (Date.now() - lastTicketEditAt < 45000 || ticketCat !== 'Grünland');
+        if (typeof renderAllActive === 'function' && !isTicketDraftActive) renderAllActive();
         if (showMsg) toast('Mit Supabase synchronisiert!');
       } catch (e) {
         console.error(e);
