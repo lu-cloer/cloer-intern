@@ -2656,6 +2656,8 @@ async function pullFromSupabase(showMsg = false) {
           const prevUser = state.currentUser;
           state = data.data;
           if (!Array.isArray(state.payoutHistory)) state.payoutHistory = [];
+          if (!Array.isArray(state.orders)) state.orders = [];
+          if (!Array.isArray(state.times)) state.times = [];
           state.users.forEach(u => { if (!u.pin) u.pin = u.role === 'chef' ? '1234' : '1111'; });
           if (state.users.some(u => u.name === prevUser)) state.currentUser = prevUser;
           localStorage.setItem(STORE_KEY, JSON.stringify(state));
