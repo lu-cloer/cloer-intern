@@ -1967,6 +1967,10 @@ function ensureTimeFields(t) {
       if (existing) Object.assign(existing, payload);
       else state.orders.unshift({ id: Date.now(), presetBaling: null, ...payload });
       save();
+      const orderToSave = existing || state.orders[0];
+if (orderToSave && typeof pushOrderToSupabase === 'function') {
+  pushOrderToSupabase(orderToSave);
+}
       toast('Zettel abgesendet & in Supabase gespeichert!');
       resetTicketForm();
       ordersSub = 'open';
