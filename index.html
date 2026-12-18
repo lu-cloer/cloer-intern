@@ -1039,15 +1039,18 @@
           if (state.users.some(u => u.name === localUser)) state.currentUser = localUser;
         }
         if (Array.isArray(ordRows)) {
-          state.orders = ordRows.map(r => ({
-            id: Number(r.id) || r.id,
-            status: r.status,
-            customer: r.customer,
-            field: r.field,
-            work_type: r.work_type,
-            date: r.date,
-            ...(r.payload || {})
-          }));
+         state.orders = ordRows.map(r => {
+  const p = r.payload || {};
+  return {
+    ...p,
+    id: Number(r.id) || r.id,
+    status: r.status || p.status || 'offen',
+    customer: r.customer || p.customer || '',
+    field: r.field ?? p.field ?? '',
+    work_type: r.work_type || p.work_type || '',
+    date: r.date || p.date || ''
+  };
+});
         }
         localStorage.setItem(STORE_KEY, JSON.stringify(state));
         setSyncUI(true, 'Cloud verbunden');
