@@ -2688,7 +2688,9 @@ async function pullFromSupabase(showMsg = false) {
       updateUserBadges();
       resetTicketForm();
       renderOrders();
-     pullFromSupabase(false);
+    setTimeout(() => {
+  if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
+}, 500);
 if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
     });
   </script>
