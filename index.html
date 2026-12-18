@@ -1132,7 +1132,7 @@ if (error) throw error;
     let bossSelectedFields = [];
     let bossNewTeam = [blankTeamRow('')];
     let pendingSwitchUser = '';
-
+    let lastTicketEditAt = 0;
     function blankTeamRow(driverName) {
       return {
         role: 'Fahrer',
@@ -1616,7 +1616,9 @@ if (error) throw error;
     function blankBaling() {
       return { type: 'Rundballen', size: '', material: '', subMaterial: '', layers: '6', knives: '', count: '', presetRef: null };
     }
-    function resetTicketForm() {
+      if (!force && (Date.now() - lastTicketEditAt < 4000 || document.activeElement?.tagName === 'SELECT')) {
+      return;
+    }
       activeOrderId = null;
       ticketCustomer = '';
       ticketCat = 'Grünland';
@@ -1642,6 +1644,7 @@ if (error) throw error;
     }
     function selectTicketCat(cat) {
       ticketCat = cat;
+     lastTicketEditAt = Date.now();
       ticketSub = CATEGORIES[cat].subs[0] || '';
       balingErrors = [];
       if (cat === 'Pressen' && !balingEntries.length) balingEntries = [blankBaling()];
@@ -1975,7 +1978,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
   pushOrderToSupabase(orderToSave);
 }
       toast('Zettel abgesendet & in Supabase gespeichert!');
-      resetTicketForm();
+     resetTicketForm(true);
       ordersSub = 'open';
       switchTab('orders');
     }
