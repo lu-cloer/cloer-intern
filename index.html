@@ -1884,8 +1884,15 @@ if (error) throw error;
     function renderTicketTeamRows() {
       document.getElementById('ticketTeamRows').innerHTML = renderTeamRowCards(ticketTeam, 'ticket');
     }
-    function setTeamDieselLiters() {}
-    window.setTeamDieselLiters = setTeamDieselLiters;
+  function setTeamDieselLiters(i, val) {
+  const list = Array.isArray(window.ticketTeam) ? window.ticketTeam : (typeof ticketTeam !== 'undefined' ? ticketTeam : null);
+  if (!list || !list[i]) return;
+  const num = val === '' || val === null || val === undefined ? '' : Math.max(0, Number(val) || 0);
+  list[i].dieselLiters = num;
+  if (num !== '') list[i].dieselMode = 'liter';
+  if (typeof updateTicketDieselTotalUI === 'function') updateTicketDieselTotalUI();
+}
+window.setTeamDieselLiters = setTeamDieselLiters;
 function ensureTimeFields(t) {
   if (!t || typeof t !== 'object') return;
   if (t.pauseMin === undefined) t.pauseMin = 0;
