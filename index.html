@@ -2044,28 +2044,28 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       document.getElementById('timePaidHours').textContent = fmtH(paidHours);
       document.getElementById('timeOpenHours').textContent = fmtH(openHours);
 
-      const myPays = (state.payoutHistory || []).filter(p => p.driver === u).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      document.getElementById('myPayoutHistory').innerHTML = myPays.map(p => `
-        <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center text-xs">
-          <span><strong>${fmtDate(p.date)}</strong> ${p.note ? '· ' + p.note : ''}</span>
-          <span class="badge badge-green">-${fmtH(Number(p.hours) || 0)}</span>
-        </div>
-      `).join('') || `<div class="text-xs text-slate-400">Noch keine Auszahlungen gebucht.</div>`;
+     const myPays = (state.payoutHistory || []).filter(p => p.driver === u).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      document.getElementById('myPayoutHistory').innerHTML = myPays.map(p =>
+        '<div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center text-xs">' +
+          '<span><strong>' + fmtDate(p.date) + '</strong> ' + (p.note ? '· ' + p.note : '') + '</span>' +
+          '<span class="badge badge-green">-' + fmtH(Number(p.hours) || 0) + '</span>' +
+        '</div>'
+      ).join('') || '<div class="text-xs text-slate-400">Noch keine Auszahlungen gebucht.</div>';
 
       const openForMe = state.orders.filter(o =>
         (o.status === 'offen' || o.status === 'abgeschlossen') &&
         (isChefUser() || (o.team || []).some(t => t.driver === u)) &&
         !(o.timeLoggedBy || []).includes(u)
       );
-     const previouslyChecked = new Set(
-  [...document.querySelectorAll('.tm-ord-cb:checked')].map(c => String(c.value))
-);
-      document.getElementById('tmOrderCheckboxes').innerHTML = openForMe.map(o => `
-        <label class="flex items-center gap-2 text-xs bg-[#f8fbff] border border-slate-200 rounded-lg p-2.5 cursor-pointer">
-          <input type="checkbox" class="tm-ord-cb w-4 h-4 accent-[#0b63ce]" value="${o.id}" ${precheckOrderId === o.id ? 'checked' : ''} />
-          <span><strong>${o.customer}</strong> – ${o.subCategory || o.category} (${fmtDate(o.date)})</span>
-        </label>
-      `).join('') || `<div class="text-xs text-slate-500 p-2 bg-slate-50 rounded-lg">Alle Aufträge sind bereits abgehakt.</div>`;
+      const previouslyChecked = new Set(
+        [...document.querySelectorAll('.tm-ord-cb:checked')].map(c => String(c.value))
+      );
+      document.getElementById('tmOrderCheckboxes').innerHTML = openForMe.map(o =>
+        '<label class="flex items-center gap-2 text-xs bg-[#f8fbff] border border-slate-200 rounded-lg p-2.5 cursor-pointer">' +
+          '<input type="checkbox" class="tm-ord-cb w-4 h-4 accent-[#0b63ce]" value="' + o.id + '" ' + (precheckOrderId === o.id ? 'checked' : '') + ' />' +
+          '<span><strong>' + o.customer + '</strong> – ' + (o.subCategory || o.category) + ' (' + fmtDate(o.date) + ')</span>' +
+        '</label>'
+      ).join('') || '<div class="text-xs text-slate-500 p-2 bg-slate-50 rounded-lg">Alle Aufträge sind bereits abgehakt.</div>';
       precheckOrderId = null;
      if (previouslyChecked.size) {
   document.querySelectorAll('.tm-ord-cb').forEach(cb => {
