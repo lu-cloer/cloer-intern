@@ -2279,20 +2279,20 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       renderBossOverview();
     }
     function renderBoss() {
-      const custOpts = `<option value="">Alle Kunden</option>` + state.customers.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+ const custOpts = '<option value="">Alle Kunden</option>' + state.customers.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
       const sel = document.getElementById('archiveCustomerFilter');
       if (sel) { const prev = sel.value; sel.innerHTML = custOpts; sel.value = prev; }
       renderBossOverview();
       const boCatEl = document.getElementById('boCategory');
       const prevBoCat = boCatEl ? boCatEl.value : '';
       if (boCatEl) {
-       boCatEl.innerHTML = Object.keys(CATEGORIES).map(c => `<option value="${c}">${c}</option>`).join('');
+     boCatEl.innerHTML = Object.keys(CATEGORIES).map(c => '<option value="' + c + '">' + c + '</option>').join('');
       if (prevBoCat && CATEGORIES[prevBoCat]) boCatEl.value = prevBoCat;
    }
    const fmCatEl = document.getElementById('fmCategory');
   const prevFmCat = fmCatEl ? fmCatEl.value : '';
 if (fmCatEl) {
-  fmCatEl.innerHTML = Object.keys(CATEGORIES).map(c => `<option value="${c}">${c}</option>`).join('');
+ fmCatEl.innerHTML = Object.keys(CATEGORIES).map(c => '<option value="' + c + '">' + c + '</option>').join('');
   if (prevFmCat && CATEGORIES[prevFmCat]) fmCatEl.value = prevFmCat;
 }
 updateBossNewForm();
