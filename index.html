@@ -1796,12 +1796,12 @@ function renderBossCategoryUI() {
     function getPresetChanges(e) {
       if (!e.presetRef) return [];
       const r = e.presetRef, c = [];
-      if (r.type !== e.type) c.push(`${r.type} → ${e.type}`);
-      if (String(r.size) !== String(e.size) && e.size) c.push(`${comma(r.size)} m → ${comma(e.size)} m`);
-      if (r.material !== e.material && e.material) c.push(`${r.material} → ${e.material}`);
-      if (e.material === 'Gras' && r.subMaterial !== e.subMaterial && e.subMaterial) c.push(`${r.subMaterial} → ${e.subMaterial}`);
-      if (e.material === 'Gras' && e.subMaterial && String(r.layers) !== String(e.layers)) c.push(`${r.layers} Lagen → ${e.layers} Lagen`);
-      if (r.knives !== e.knives && e.knives) c.push(`${r.knives} Messer → ${e.knives} Messer`);
+    if (r.type !== e.type) c.push(r.type + ' -> ' + e.type);
+  if (String(r.size) !== String(e.size) && e.size) c.push(comma(r.size) + ' m -> ' + comma(e.size) + ' m');
+  if (r.material !== e.material && e.material) c.push(r.material + ' -> ' + e.material);
+  if (e.material === 'Gras' && r.subMaterial !== e.subMaterial && e.subMaterial) c.push(r.subMaterial + ' -> ' + e.subMaterial);
+  if (e.material === 'Gras' && e.subMaterial && String(r.layers) !== String(e.layers)) c.push(r.layers + ' -> ' + e.layers);
+  if (r.knives !== e.knives && e.knives) c.push(r.knives + ' Messer -> ' + e.knives + ' Messer');
       return c;
     }
 
