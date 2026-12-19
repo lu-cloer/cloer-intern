@@ -2388,30 +2388,30 @@ updateBossNewForm();
       const fields = [...(o.selectedFields || []), o.fieldNote].filter(Boolean).join(', ') || '-';
       const totalDiesel = calcOrderDieselTotal(o);
       const win = window.open('', '_blank');
-      win.document.write(`
-        <!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Kundenzettel ${o.customer}</title>
-        <style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:13px}h1{color:#084896;margin:0 0 4px;font-size:20px}.sub{color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #cbd5e1;padding:7px 9px;text-align:left}th{background:#f1f5f9}</style>
-        </head><body>
-        <h1>Lohnunternehmen Cloer – Digitaler Kundenzettel</h1>
-        <div class="sub"><strong>Kunde:</strong> ${o.customer} | <strong>Datum:</strong> ${fmtDate(o.date)} ${o.startTime ? 'ab ' + o.startTime + ' Uhr' : ''} ${o.invoiceNo ? '| <strong>Rechnungsnr.:</strong> ' + o.invoiceNo : ''}</div>
-        <table>
-          <tr><th style="width:30%">Kategorie</th><td>${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</td></tr>
-          <tr><th>Flächen / Schläge</th><td>${fields}</td></tr>
-          <tr><th>Gesamtzeit (Zettel)</th><td>${o.netto || '-'}</td></tr>
-          <tr><th>Gesamt-Diesel</th><td><strong>${totalDiesel.toFixed(0)} Liter</strong></td></tr>
-          ${o.hectares ? `<tr><th>Hektarzähler</th><td>${comma(o.hectares)} ha</td></tr>` : ''}
-          ${o.note ? `<tr><th>Notiz</th><td>${o.note}</td></tr>` : ''}
-        </table>
-        <h3 style="margin-top:18px;color:#084896">Teampositionen, Maschinen & Diesel</h3>
-        <table><tr><th>Position</th><th>Fahrer / Name</th><th>Schlepper / Gerät</th><th>Diesel</th><th>Zeit</th></tr>
-        ${(o.team || []).map(t => {
-          const dText = t.dieselMode === 'liter' ? (t.dieselLiters ? t.dieselLiters + ' L' : '-') : (t.dieselMode || '-');
-          return `<tr><td>${t.role}</td><td>${t.extName || t.driver || '-'}</td><td>${t.tractor || '-'} ${t.implement ? '· ' + t.implement : ''}</td><td>${dText}</td><td>${t.soloTime || '-'}</td></tr>`;
-        }).join('')}
-        </table>
-        ${(o.balingEntries || []).length ? `<h3 style="margin-top:18px;color:#084896">Ballen-Positionen</h3><ul>${o.balingEntries.map(b => `<li>${fmtBalLine(b)}</li>`).join('')}</ul>` : ''}
-        <script>window.onload=function(){window.print()}<\/script></body></html>
-      `);
+     win.document.write(
+        '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Kundenzettel ' + o.customer + '</title>' +
+        '<style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:13px}h1{color:#084896;margin:0 0 4px;font-size:20px}.sub{color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:12px}th{background:#f1f5f9}</style>' +
+        '</head><body>' +
+        '<h1>Lohnunternehmen Cloer – Digitaler Kundenzettel</h1>' +
+        '<div class="sub"><strong>Kunde:</strong> ' + o.customer + ' | <strong>Datum:</strong> ' + fmtDate(o.date) + (o.startTime ? ' ab ' + o.startTime + ' Uhr' : '') + (o.invoiceNo ? ' | <strong>Rechnung:</strong> ' + o.invoiceNo : '') + '</div>' +
+        '<table>' +
+          '<tr><th style="width:30%">Kategorie</th><td>' + o.category + (o.subCategory ? ' · ' + o.subCategory : '') + '</td></tr>' +
+          '<tr><th>Flächen / Schläge</th><td>' + fields + '</td></tr>' +
+          '<tr><th>Gesamtzeit (Zettel)</th><td>' + (o.netto || '-') + '</td></tr>' +
+          '<tr><th>Gesamt-Diesel</th><td><strong>' + totalDiesel.toFixed(0) + ' Liter</strong></td></tr>' +
+          (o.hectares ? '<tr><th>Hektarzähler</th><td>' + comma(o.hectares) + ' ha</td></tr>' : '') +
+          (o.note ? '<tr><th>Notiz</th><td>' + o.note + '</td></tr>' : '') +
+        '</table>' +
+        '<h3 style="margin-top:18px;color:#084896">Teampositionen, Maschinen & Diesel</h3>' +
+        '<table><tr><th>Position</th><th>Fahrer / Name</th><th>Schlepper / Gerät</th><th>Diesel</th><th>Zeit</th></tr>' +
+        (o.team || []).map(function(t) {
+          var dText = t.dieselMode === 'liter' ? (t.dieselLiters ? t.dieselLiters + ' L' : '-') : (t.dieselMode || '-');
+          return '<tr><td>' + t.role + '</td><td>' + (t.extName || t.driver || '-') + '</td><td>' + (t.tractor || '-') + (t.implement ? ' · ' + t.implement : '') + '</td><td>' + dText + '</td><td>' + (t.soloTime || '-') + '</td></tr>';
+        }).join('') +
+        '</table>' +
+        ((o.balingEntries || []).length ? '<h3 style="margin-top:18px;color:#084896">Ballen-Positionen</h3><ul>' + (o.balingEntries || []).map(function(b) { return '<li>' + fmtBallLine(b) + '</li>'; }).join('') + '</ul>' : '') +
+        '<script>window.onload=function(){window.print()}<\/script></body></html>'
+      );
       win.document.close();
     }
    function renderBossOverview() {
