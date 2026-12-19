@@ -2621,18 +2621,18 @@ updateBossNewForm();
     function changeDriverPin(name) {
       const u = state.users.find(x => x.name === name);
       if (!u) return;
-      const newPin = prompt(`Neue PIN für ${name}:`, u.pin || (u.role === 'chef' ? '1234' : '1111'));
+  const newPin = prompt('Neue PIN für ' + name + ':', u.pin || (u.role === 'chef' ? '1234' : '1111'));
       if (!newPin || !newPin.trim()) return;
       u.pin = newPin.trim();
       save();
-      toast(`PIN für ${name} aktualisiert!`);
+   toast('PIN für ' + name + ' aktualisiert!');
       renderBossHours();
     }
     function deleteDriver(name) {
-      if (!confirm(`Fahrer "${name}" wirklich entfernen?`)) return;
+     if (!confirm('Fahrer "' + name + '" wirklich entfernen?')) return;
       state.users = state.users.filter(u => u.name !== name);
       save();
-      toast(`Fahrer ${name} entfernt.`);
+    toast('Fahrer ' + name + ' entfernt.');
       renderBossHours();
     }
     function resetTestData() {
