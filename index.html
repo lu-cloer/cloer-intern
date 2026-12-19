@@ -2229,22 +2229,24 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
     }
 
     // ==================== 5. SOLOVERLEIH ====================
-    function renderRentals() {
+  function renderRentals() {
       const canEdit = canUserManageRental();
       document.getElementById('rentalFormFields').classList.toggle('hidden', !canEdit);
       document.getElementById('rentalReadOnlyNotice').classList.toggle('hidden', canEdit);
       const rentalMachines = state.fleet.filter(f => f.isRental && f.active);
-      document.getElementById('rMachine').innerHTML = rentalMachines.map(f => `<option value="${f.name}">${f.name}</option>`).join('');
+      document.getElementById('rMachine').innerHTML = rentalMachines.map(f =>
+        '<option value="' + f.name + '">' + f.name + '</option>'
+      ).join('');
       const sorted = [...state.rentals].sort((a, b) => a.date.localeCompare(b.date));
-      document.getElementById('rentalList').innerHTML = sorted.map(r => `
-        <div class="p-3 rounded-xl bg-[#f8fbff] border border-slate-200 flex justify-between items-center gap-2">
-          <div>
-            <div class="font-extrabold text-sm text-[#084896]">${r.machine}</div>
-            <div class="text-xs text-slate-700 font-semibold">Kunde: ${r.customer} ${r.note ? '· ' + r.note : ''}</div>
-          </div>
-          <span class="badge badge-blue">📅 ${fmtDate(r.date)}</span>
-        </div>
-      `).join('');
+      document.getElementById('rentalList').innerHTML = sorted.map(r =>
+        '<div class="p-3 rounded-xl bg-[#f8fbff] border border-slate-200 flex justify-between items-center gap-2">' +
+          '<div>' +
+            '<div class="font-extrabold text-sm text-[#084896]">' + r.machine + '</div>' +
+            '<div class="text-xs text-slate-700 font-semibold">Kunde: ' + r.customer + (r.note ? ' · ' + r.note : '') + '</div>' +
+          '</div>' +
+          '<span class="badge badge-blue">📅 ' + fmtDate(r.date) + '</span>' +
+        '</div>'
+      ).join('');
     }
     function addRental() {
       if (!canUserManageRental()) return toast('Keine Berechtigung für den Verleih!', true);
