@@ -2590,15 +2590,14 @@ updateBossNewForm();
       state.users.push({ name, role: 'driver', pin: '1111', canManageRental: false });
       save();
       document.getElementById('newDriverName').value = '';
-      toast(`Fahrer ${name} angelegt (Standard-PIN: 1111)!`);
-     toast('Fahrer ' + name + ' angelegt (Standard-PIN: 1111)!');
+      toast('Fahrer ' + name + ' angelegt (Standard-PIN: 1111)!');
     }
     function toggleDriverRentalRight(name) {
       const u = state.users.find(x => x.name === name);
       if (!u) return;
       u.canManageRental = !u.canManageRental;
       save();
-      toast(`${name}: Verleih-Recht ${u.canManageRental ? 'erteilt' : 'entzogen'}`);
+  toast(name + ': Verleih-Recht ' + (u.canManageRental ? 'erteilt' : 'entzogen'));
       renderBossHours();
     }
     function renameDriver(oldName) {
