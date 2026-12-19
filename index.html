@@ -2543,7 +2543,7 @@ updateBossNewForm();
 
     function openPayoutModal(driverName) {
       document.getElementById('poDriverName').value = driverName;
-      document.getElementById('payoutTitle').textContent = `Auszahlungen: ${driverName}`;
+    document.getElementById('payoutTitle').textContent = 'Auszahlungen: ' + driverName;
       document.getElementById('poDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('poAddHours').value = '';
       document.getElementById('poNote').value = '';
@@ -2552,12 +2552,14 @@ updateBossNewForm();
     }
     function renderPayoutModalHistory(driverName) {
       const hist = (state.payoutHistory || []).filter(p => p.driver === driverName).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      document.getElementById('poHistoryList').innerHTML = hist.map(p => `
-        <div class="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-          <span><strong>${fmtDate(p.date)}</strong> · ${Number(p.hours).toFixed(1).replace('.', ',')} Std. ${p.note ? '· ' + p.note : ''}</span>
-          <button type="button" onclick="deletePayout('${p.id}','${driverName}')" class="text-red-600 font-bold cursor-pointer">✕</button>
-        </div>
-      `).join('') || `<div class="text-xs text-slate-400">Noch keine Auszahlungen gebucht.</div>`;
+   document.getElementById('poHistoryList').innerHTML = hist.map(function(p) {
+        return (
+          '<div class="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">' +
+            '<span><strong>' + fmtDate(p.date) + '</strong> · ' + Number(p.hours).toFixed(1).replace('.', ',') + ' Std. ' + (p.note ? '· ' + p.note : '') + '</span>' +
+            '<button type="button" onclick="deletePayout(\'' + p.id + '\',\'' + driverName + '\')" class="text-red-600 font-bold cursor-pointer">×</button>' +
+          '</div>'
+        );
+      }).join('') || '<div class="text-xs text-slate-400">Noch keine Auszahlungen gebucht.</div>';
     }
     function confirmPayout() {
       const driver = document.getElementById('poDriverName').value;
