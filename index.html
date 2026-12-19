@@ -2648,23 +2648,23 @@ updateBossNewForm();
     function printAllDriverHoursPDF() {
       const drivers = state.users.filter(u => u.role === 'driver');
       const win = window.open('', '_blank');
-      win.document.write(`
-        <!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Fahrer-Stunden Übersicht</title>
-        <style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:13px}h1{color:#084896;margin:0 0 8px}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #cbd5e1;padding:7px 9px;text-align:left}th{background:#f1f5f9}</style>
-        </head><body><h1>Lohnunternehmen Cloer – Fahrer-Stunden</h1>
-        <table><tr><th>Fahrer</th><th>Aufträge</th><th>Hoftage</th><th>Gesamt</th><th>Ausgezahlt</th><th>Noch offen</th></tr>
-        ${drivers.map(d => {
-          const list = state.driverTimes.filter(t => t.driver === d.name);
-          const ordH = list.filter(t => t.mode === 'Meine Aufträge').reduce((s, t) => s + t.nettoMin, 0) / 60;
-          const yardH = list.filter(t => t.mode === 'Hoftage').reduce((s, t) => s + t.nettoMin, 0) / 60;
+    win.document.write(
+        '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Fahrer-Stunden Übersicht</title>' +
+        '<style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:13px}h1{color:#084896;margin:0 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:12px}th{background:#f1f5f9}</style>' +
+        '</head><body><h1>Lohnunternehmen Cloer – Fahrer-Stunden</h1>' +
+        '<table><tr><th>Fahrer</th><th>Aufträge</th><th>Hoftage</th><th>Gesamt</th><th>Ausgezahlt</th><th>Noch offen</th></tr>' +
+        drivers.map(function(d) {
+          const list = state.driverTimes.filter(function(t) { return t.driver === d.name; });
+          const ordH = list.filter(function(t) { return t.mode === 'Meine Aufträge'; }).reduce(function(s, t) { return s + t.nettoMin; }, 0) / 60;
+          const yardH = list.filter(function(t) { return t.mode === 'Hoftage'; }).reduce(function(s, t) { return s + t.nettoMin; }, 0) / 60;
           const totH = ordH + yardH;
           const paidH = getDriverPayoutTotal(d.name);
           const openH = Math.max(0, totH - paidH);
-          const f = v => v.toFixed(1).replace('.', ',') + ' Std.';
-          return `<tr><td><strong>${d.name}</strong></td><td>${f(ordH)}</td><td>${f(yardH)}</td><td><strong>${f(totH)}</strong></td><td>${f(paidH)}</td><td><strong>${f(openH)}</strong></td></tr>`;
-        }).join('')}
-        </table><script>window.onload=function(){window.print()}<\/script></body></html>
-      `);
+          const f = function(v) { return v.toFixed(1).replace('.', ',') + ' Std.'; };
+          return '<tr><td><strong>' + d.name + '</strong></td><td>' + f(ordH) + '</td><td>' + f(yardH) + '</td><td><strong>' + f(totH) + '</strong></td><td>' + f(paidH) + '</td><td><strong>' + f(openH) + '</strong></td></tr>';
+        }).join('') +
+        '</table><script>window.onload=function(){window.print()}<\/script></body></html>'
+      );
       win.document.close();
     }
     function renderBossHours() {
