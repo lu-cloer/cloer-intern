@@ -2003,8 +2003,6 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
      resetTicketForm(true);
       ordersSub = 'open';
       switchTab('orders');
-    }
-
     // ==================== 3. MEINE ZEIT ====================
     function setTimeMainMode(m) {
       timeMainMode = m;
@@ -2044,7 +2042,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       document.getElementById('timePaidHours').textContent = fmtH(paidHours);
       document.getElementById('timeOpenHours').textContent = fmtH(openHours);
 
-     const myPays = (state.payoutHistory || []).filter(p => p.driver === u).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const myPays = (state.payoutHistory || []).filter(p => p.driver === u).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       document.getElementById('myPayoutHistory').innerHTML = myPays.map(p =>
         '<div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center text-xs">' +
           '<span><strong>' + fmtDate(p.date) + '</strong> ' + (p.note ? '· ' + p.note : '') + '</span>' +
@@ -2067,14 +2065,14 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
         '</label>'
       ).join('') || '<div class="text-xs text-slate-500 p-2 bg-slate-50 rounded-lg">Alle Aufträge sind bereits abgehakt.</div>';
       precheckOrderId = null;
-     if (previouslyChecked.size) {
-  document.querySelectorAll('.tm-ord-cb').forEach(cb => {
-    if (previouslyChecked.has(String(cb.value))) {
-      cb.checked = true;
-    }
-  });
-}
-    document.getElementById('myTimeList').innerHTML = mine.map(t =>
+      if (previouslyChecked.size) {
+        document.querySelectorAll('.tm-ord-cb').forEach(cb => {
+          if (previouslyChecked.has(String(cb.value))) {
+            cb.checked = true;
+          }
+        });
+      }
+      document.getElementById('myTimeList').innerHTML = mine.map(t =>
         '<div class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-slate-200 flex justify-between items-center gap-2">' +
           '<div class="text-xs text-slate-700 truncate">' +
             '<strong class="text-[#084896]">' + fmtDate(t.date) + '</strong> · ' + t.detail +
@@ -2086,49 +2084,48 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
     }
     function saveDriverTime() {
       if (window._savingDriverTime) return;
-  window._savingDriverTime = true;
+      window._savingDriverTime = true;
       const r = calcTimeNetto();
       let detail = '';
       if (timeMainMode === 'Meine Aufträge') {
         const checkedIds = [...document.querySelectorAll('.tm-ord-cb:checked')].map(c => +c.value);
         const names = [];
-    checkedIds.forEach(oid => {
-        const o = state.orders.find(x => String(x.id) === String(oid));
-        if (o) {
-          o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
-          if (typeof pushOrderToSupabase === 'function') {
-            pushOrderToSupabase(o);
+        checkedIds.forEach(oid => {
+          const o = state.orders.find(x => String(x.id) === String(oid));
+          if (o) {
+            o.timeLoggedBy = [...new Set([...(o.timeLoggedBy || []), state.currentUser])];
+            if (typeof pushOrderToSupabase === 'function') {
+              pushOrderToSupabase(o);
+            }
+            names.push(o.customer + ' - ' + (o.subCategory || o.category));
           }
-     names.push(o.customer + ' - ' + (o.subCategory || o.category));
-        }
-      });
-      detail = names.length ? names.join(', ') : 'Lohnarbeit / Einsatz';
-    } else {
-    detail = yardSub + ': ' + (document.getElementById('tmYardDetail').value.trim() || yardSub);
-    }
+        });
+        detail = names.length ? names.join(', ') : 'Lohnarbeit / Einsatz';
+      } else {
+        detail = yardSub + ': ' + (document.getElementById('tmYardDetail').value.trim() || yardSub);
+      }
       state.driverTimes.unshift({
         id: Date.now(), driver: state.currentUser,
         date: document.getElementById('tmDate').value,
         mode: timeMainMode, detail,
-      start: pad2(tmStartH.value) + ':' + pad2(tmStartM.value),
+        start: pad2(tmStartH.value) + ':' + pad2(tmStartM.value),
         stop: pad2(tmStopH.value) + ':' + pad2(tmStopM.value),
-
         pause: +tmPause.value || 0,
-       nettoMin: r.min, netto: r.text,
+        nettoMin: r.min, netto: r.text
       });
       save();
       document.getElementById('tmYardDetail').value = '';
       toast('Zeit gespeichert!');
       renderTimeTab();
       document.querySelectorAll('.tm-ord-cb:checked').forEach(c => {
-    c.checked = false;
-  });
-  if (typeof switchTab === 'function') {
-    setTimeout(() => switchTab('orders'), 350);
-  }
-  setTimeout(() => {
-    window._savingDriverTime = false;
-  }, 800);
+        c.checked = false;
+      });
+      if (typeof switchTab === 'function') {
+        setTimeout(() => switchTab('orders'), 350);
+      }
+      setTimeout(() => {
+        window._savingDriverTime = false;
+      }, 800);
     }
 
     // ==================== 4. KUNDEN & FLÄCHEN ====================
@@ -2140,7 +2137,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       document.getElementById('addFldCustLabel').textContent = cust.name;
       const chef = isChefUser();
 
-   document.getElementById('selectedCustomerDetail').innerHTML =
+      document.getElementById('selectedCustomerDetail').innerHTML =
         '<div class="p-3 rounded-xl bg-[#f8fbff] border border-slate-200">' +
           '<div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">' +
             '<div>' +
@@ -2148,7 +2145,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
               (cust.note ? '<span class="text-xs text-slate-500 ml-1">(' + cust.note + ')</span>' : '') +
               (cust.addedBy ? '<span class="badge badge-warn ml-1">Neu von ' + cust.addedBy + '</span>' : '') +
             '</div>' +
-          (chef ? '<button type="button" onclick="deleteCustomer(\'' + cust.id + '\')" class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2 py-1">Löschen</button>' : '') +
+            (chef ? '<button type="button" onclick="deleteCustomer(\'' + cust.id + '\')" class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2 py-1">Löschen</button>' : '') +
           '</div>' +
           '<div class="space-y-2">' +
             ((cust.fields || []).map(f =>
@@ -2166,8 +2163,6 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
             ).join('') || '<div class="text-xs text-slate-400">Noch keine Schläge hinterlegt.</div>') +
           '</div>' +
         '</div>';
-    
-    
     }
     function addCustomer() {
       const name = document.getElementById('custNewName').value.trim();
@@ -2207,7 +2202,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           pos => {
-          el.value = pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4);
+            el.value = pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4);
             toast('GPS-Standort gespeichert!');
           },
           () => { el.value = '52.7150, 8.2180'; toast('Fallback-Koordinaten eingetragen.'); },
@@ -2229,7 +2224,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
     }
 
     // ==================== 5. SOLOVERLEIH ====================
-  function renderRentals() {
+    function renderRentals() {
       const canEdit = canUserManageRental();
       document.getElementById('rentalFormFields').classList.toggle('hidden', !canEdit);
       document.getElementById('rentalReadOnlyNotice').classList.toggle('hidden', canEdit);
@@ -2279,29 +2274,29 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       renderBossOverview();
     }
     function renderBoss() {
- const custOpts = '<option value="">Alle Kunden</option>' + state.customers.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
+      const custOpts = '<option value="">Alle Kunden</option>' + state.customers.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
       const sel = document.getElementById('archiveCustomerFilter');
       if (sel) { const prev = sel.value; sel.innerHTML = custOpts; sel.value = prev; }
       renderBossOverview();
       const boCatEl = document.getElementById('boCategory');
       const prevBoCat = boCatEl ? boCatEl.value : '';
       if (boCatEl) {
-     boCatEl.innerHTML = Object.keys(CATEGORIES).map(c => '<option value="' + c + '">' + c + '</option>').join('');
-      if (prevBoCat && CATEGORIES[prevBoCat]) boCatEl.value = prevBoCat;
-   }
-   const fmCatEl = document.getElementById('fmCategory');
-  const prevFmCat = fmCatEl ? fmCatEl.value : '';
-if (fmCatEl) {
- fmCatEl.innerHTML = Object.keys(CATEGORIES).map(c => '<option value="' + c + '">' + c + '</option>').join('');
-  if (prevFmCat && CATEGORIES[prevFmCat]) fmCatEl.value = prevFmCat;
-}
-updateBossNewForm();
-     if (typeof renderBossCategoryUI === 'function') renderBossCategoryUI();
+        boCatEl.innerHTML = Object.keys(CATEGORIES).map(c => '<option value="' + c + '">' + c + '</option>').join('');
+        if (prevBoCat && CATEGORIES[prevBoCat]) boCatEl.value = prevBoCat;
+      }
+      const fmCatEl = document.getElementById('fmCategory');
+      const prevFmCat = fmCatEl ? fmCatEl.value : '';
+      if (fmCatEl) {
+        fmCatEl.innerHTML = Object.keys(CATEGORIES).map(c => '<option value="' + c + '">' + c + '</option>').join('');
+        if (prevFmCat && CATEGORIES[prevFmCat]) fmCatEl.value = prevFmCat;
+      }
+      updateBossNewForm();
+      if (typeof renderBossCategoryUI === 'function') renderBossCategoryUI();
       renderBossTeamRows();
       renderBossHours();
       renderFleet();
     }
- function fmtBallLine(b) {
+    function fmtBallLine(b) {
       const p = [
         b.count + 'x ' + b.type,
         comma(b.size) + ' m',
@@ -2313,9 +2308,6 @@ updateBossNewForm();
       p.push(b.knives + ' Messer');
       return p.join(' · ');
     }
-
-
-
     function statusBadgeClass(st) {
       if (st === 'archiv') return 'badge-green';
       if (st === 'abgeschlossen') return 'badge-blue';
@@ -2332,7 +2324,7 @@ updateBossNewForm();
     function buildDetailHtml(o) {
       const fieldsText = [...(o.selectedFields || []), o.fieldNote].filter(Boolean).join(', ') || '-';
       const totalDiesel = calcOrderDieselTotal(o);
-    return (
+      return (
         '<div class="flex justify-between items-start gap-2 pb-2 mb-3 border-b border-slate-200">' +
           '<div>' +
             '<div class="font-extrabold text-lg text-[#084896]">' + o.customer + '</div>' +
@@ -2357,30 +2349,32 @@ updateBossNewForm();
             var dText = t.dieselMode === 'liter' ? (t.dieselLiters ? t.dieselLiters + ' L' : '-') : (t.dieselMode || '-');
             return (
               '<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 mb-1 text-xs flex justify-between gap-2">' +
-       '<span class="font-bold whitespace-nowrap ' + (t.soloTime ? 'text-[#084896]' : 'text-amber-700') + '">' + (t.soloTime || 'Zeit offen') + '</span>' +
-        '</div>'
-      ).join('') +
-      '</div>' +
-      ((o.balingEntries || []).length ?
-        '<div class="mt-3">' +
-          '<div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Ballen-Positionen</div>' +
-          o.balingEntries.map(function(b) {
-            return (
-              '<div class="p-2 rounded-lg bg-[#f4f9ff] border border-[#bfdbfe] mb-1.5 text-xs">' +
-                '<div class="font-bold text-[#084896]">' + fmtBallLine(b) + '</div>' +
-                ((b.changes || []).length ? '<div class="mt-0.5 text-amber-800 font-bold">Geändert: ' + b.changes.join(' · ') + '</div>' : '') +
+                '<span><strong>' + t.role + '</strong> · ' + (t.extName || t.driver || '-') + (ext ? '' : ' · ' + dText) + '</span>' +
+                '<span class="font-bold whitespace-nowrap ' + (t.soloTime ? 'text-[#084896]' : 'text-amber-700') + '">' + (t.soloTime || 'Zeit offen') + '</span>' +
               '</div>'
             );
           }).join('') +
+        '</div>' +
+        ((o.balingEntries || []).length ?
+          '<div class="mt-3">' +
+            '<div class="text-[11px] font-extrabold text-[#084896] uppercase mb-1">Ballen-Positionen</div>' +
+            o.balingEntries.map(function(b) {
+              return (
+                '<div class="p-2 rounded-lg bg-[#f4f9ff] border border-[#bfdbfe] mb-1.5 text-xs">' +
+                  '<div class="font-bold text-[#084896]">' + fmtBallLine(b) + '</div>' +
+                  ((b.changes || []).length ? '<div class="mt-0.5 text-amber-800 font-bold">Geändert: ' + b.changes.join(' · ') + '</div>' : '') +
+                '</div>'
+              );
+            }).join('') +
+          '</div>'
+        : '') +
+        (o.note ? '<div class="mt-3 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"><strong>Notiz:</strong> ' + o.note + '</div>' : '') +
+        '<div class="flex flex-wrap gap-2 mt-4">' +
+          '<button type="button" onclick="printOrderPDF(\'' + o.id + '\')" class="bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">⛽ DIN-A4 PDF</button>' +
+          ((o.status === 'offen' || o.status === 'abgeschlossen' || o.status === 'entwurf') ? '<button type="button" onclick="openTicketForOrder(\'' + o.id + '\')" class="bg-[#0b63ce] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">Ticket</button>' : '') +
+          (o.status === 'abgeschlossen' ? '<button type="button" onclick="openInvoiceModal(\'' + o.id + '\')" class="flex-1 bg-green-700 hover:bg-green-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">Rechnung</button>' : '') +
         '</div>'
-      : '') +
-      (o.note ? '<div class="mt-3 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"><strong>Notiz:</strong> ' + o.note + '</div>' : '') +
-      '<div class="flex flex-wrap gap-2 mt-4">' +
-        '<button type="button" onclick="printOrderPDF(\'' + o.id + '\')" class="bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">⛽ DIN-A4 PDF</button>' +
-        ((o.status === 'offen' || o.status === 'abgeschlossen' || o.status === 'entwurf') ? '<button type="button" onclick="openTicketForOrder(\'' + o.id + '\')" class="bg-[#0b63ce] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">Ticket</button>' : '') +
-        (o.status === 'abgeschlossen' ? '<button type="button" onclick="openInvoiceModal(\'' + o.id + '\')" class="flex-1 bg-green-700 hover:bg-green-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">Rechnung</button>' : '') +
-      '</div>'
-    );
+      );
     }
     function printOrderPDF(id) {
       const o = state.orders.find(x => x.id === id);
@@ -2388,7 +2382,7 @@ updateBossNewForm();
       const fields = [...(o.selectedFields || []), o.fieldNote].filter(Boolean).join(', ') || '-';
       const totalDiesel = calcOrderDieselTotal(o);
       const win = window.open('', '_blank');
-     win.document.write(
+      win.document.write(
         '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Kundenzettel ' + o.customer + '</title>' +
         '<style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:13px}h1{color:#084896;margin:0 0 4px;font-size:20px}.sub{color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:12px}th{background:#f1f5f9}</style>' +
         '</head><body>' +
@@ -2414,15 +2408,15 @@ updateBossNewForm();
       );
       win.document.close();
     }
-   function renderBossOverview() {
-    const orders = state.orders || [];
-    document.getElementById('cntOffen').textContent = orders.filter(o => o.status === 'offen').length;
-    document.getElementById('cntAbgeschlossen').textContent = orders.filter(o => o.status === 'abgeschlossen').length;
-    document.getElementById('cntEntwurf').textContent = orders.filter(o => o.status === 'entwurf').length;
-    document.getElementById('cntArchiv').textContent = orders.filter(o => o.status === 'archiv').length;
-    const q = (document.getElementById('archiveSearch')?.value || '').toLowerCase();
-    const custFilter = (document.getElementById('archiveCustomerFilter')?.value || '');
-    const list = orders.filter(o => {
+    function renderBossOverview() {
+      const orders = state.orders || [];
+      document.getElementById('cntOffen').textContent = orders.filter(o => o.status === 'offen').length;
+      document.getElementById('cntAbgeschlossen').textContent = orders.filter(o => o.status === 'abgeschlossen').length;
+      document.getElementById('cntEntwurf').textContent = orders.filter(o => o.status === 'entwurf').length;
+      document.getElementById('cntArchiv').textContent = orders.filter(o => o.status === 'archiv').length;
+      const q = (document.getElementById('archiveSearch')?.value || '').toLowerCase();
+      const custFilter = (document.getElementById('archiveCustomerFilter')?.value || '');
+      const list = orders.filter(o => {
         if (o.status !== bossListFilter) return false;
         if (bossListFilter === 'archiv') {
           if (custFilter && o.customer !== custFilter) return false;
@@ -2430,7 +2424,7 @@ updateBossNewForm();
         }
         return true;
       });
-    document.getElementById('bossOverviewList').innerHTML = list.map(function(o) {
+       document.getElementById('bossOverviewList').innerHTML = list.map(function(o) {
         const hasChanges = (o.balingEntries || []).some(function(b) { return (b.changes || []).length > 0; });
         const comp = getOrderCompletion(o);
         return (
