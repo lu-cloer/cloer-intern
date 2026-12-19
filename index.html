@@ -2148,7 +2148,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
               (cust.note ? '<span class="text-xs text-slate-500 ml-1">(' + cust.note + ')</span>' : '') +
               (cust.addedBy ? '<span class="badge badge-warn ml-1">Neu von ' + cust.addedBy + '</span>' : '') +
             '</div>' +
-            (chef ? '<button type="button" onclick="deleteCustomer(\'' + cust.id + '\')" class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2 py-1">Löschen</button>' : '') +
+          (chef ? '<button type="button" onclick="deleteCustomer(\'' + cust.id + '\')" class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2 py-1">Löschen</button>' : '') +
           '</div>' +
           '<div class="space-y-2">' +
             ((cust.fields || []).map(f =>
