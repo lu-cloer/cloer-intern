@@ -678,16 +678,11 @@
           <label class="field-label" for="boFieldNote">Flächen-Hinweis (optional)</label>
           <input id="boFieldNote" type="text" placeholder="z. B. ca. 20 ha" />
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
-            <div>
-              <label class="field-label" for="boCategory">Hauptkategorie</label>
-             <select id="boCategory" onchange="lastTicketEditAt = Date.now(); updateBossNewForm()"></select>
-            </div>
-            <div>
-              <label class="field-label" for="boSub">Unterkategorie / Tätigkeit</label>
-              <select id="boSub"></select>
-            </div>
+          <div class="mt-1">
+          <label class="field-label">Hauptkategorie</label>
+          <div id="boCategoryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1"></div>
           </div>
+          <div id="boSubArea" class="mt-3"></div>
 
           <div id="boPressenPreset" class="hidden mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#93c5fd]">
             <div class="text-xs font-extrabold text-[#084896] mb-2">Pressen-Vorgabe (vom Fahrer vor Ort änderbar)</div>
@@ -1679,6 +1674,60 @@ if (error) throw error;
           <label class="field-label m-0">Verteiler</label>
           <div class="grid grid-cols-2 gap-2 mt-1">
             <button type="button" class="pill ${ticketSlurryDistributor === 'Schleppschlauch / Schleppschuh' ? 'active' : ''}" onclick="ticketSlurryDistributor='Schleppschlauch / Schleppschuh';renderTicketUI();">Schleppschlauch / Schleppschuh</button>
+           let boCategoryValue = 'Grünland';
+let boSubValue = '';
+
+function selectBossCat(cat) {
+  boCategoryValue = cat;
+  lastTicketEditAt = Date.now();
+  const sel = document.getElementById('boCategory');
+  if (sel) sel.value = cat;
+  boSubValue = (CATEGORIES[cat] && CATEGORIES[cat].subs && CATEGORIES[cat].subs[0]) || '';
+  renderBossCategoryUI();
+  updateBossNewForm();
+}
+
+function selectBossSub(sub) {
+  boSubValue = sub;
+  lastTicketEditAt = Date.now();
+  const sel = document.getElementById('boSub');
+  if (sel) sel.value = sub;
+  updateBossNewForm();
+}
+
+function renderBossCategoryUI() {
+  const sel = document.getElementById('boCategory');
+  if (sel && sel.value && CATEGORIES[sel.value]) boCategoryValue = sel.value;
+  if (!CATEGORIES[boCategoryValue]) boCategoryValue = Object.keys(CATEGORIES)[0];
+
+  const grid = document.getElementById('boCategoryGrid');
+  if (grid) {
+    grid.innerHTML = Object.entries(CATEGORIES).map(([name, info]) => `
+      <button type="button" class="cat-btn ${boCategoryValue === name ? 'active' : ''}" onclick="selectBossCat('${name}')">
+        <span class="text-lg">${info.icon}</span>
+        <span>${name}</span>
+      </button>
+    `).join('');
+  }
+
+  const subArea = document.getElementById('boSubArea');
+  const subs = (CATEGORIES[boCategoryValue] && CATEGORIES[boCategoryValue].subs) || [];
+  if (subArea) {
+    if (!subs.length) {
+      subArea.innerHTML = '';
+    } else {
+      if (!subs.includes(boSubValue)) boSubValue = subs[0];
+      subArea.innerHTML = `
+        <label class="field-label">Unterkategorie / Tätigkeit</label>
+        <div class="flex flex-wrap gap-2">
+          ${subs.map(s => `
+            <button type="button" class="pill ${boSubValue === s ? 'active' : ''}" onclick="selectBossSub('${s}')">${s}</button>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+}
             <button type="button" class="pill ${ticketSlurryDistributor === 'Ohne' ? 'active' : ''}" onclick="ticketSlurryDistributor='Ohne';renderTicketUI();">Ohne</button>
           </div>
           <label class="field-label mt-2">Optional: Fässer / m³</label>
@@ -2271,6 +2320,7 @@ if (fmCatEl) {
   if (prevFmCat && CATEGORIES[prevFmCat]) fmCatEl.value = prevFmCat;
 }
 updateBossNewForm();
+     if (typeof renderBossCategoryUI === 'function') renderBossCategoryUI();
       renderBossTeamRows();
       renderBossHours();
       renderFleet();
