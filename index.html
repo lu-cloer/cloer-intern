@@ -681,7 +681,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
             <div>
               <label class="field-label" for="boCategory">Hauptkategorie</label>
-              <select id="boCategory" onchange="updateBossNewForm()"></select>
+             <select id="boCategory" onchange="lastTicketEditAt = Date.now(); updateBossNewForm()"></select>
             </div>
             <div>
               <label class="field-label" for="boSub">Unterkategorie / Tätigkeit</label>
@@ -2716,7 +2716,11 @@ async function pullFromSupabase(showMsg = false) {
         if (typeof setCloudDot === 'function') setCloudDot(true);
         if (typeof populateLoginUsers === 'function') populateLoginUsers();
         if (typeof updateUserBadges === 'function') updateUserBadges();
-         const isTicketDraftActive = activeOrderId === null && (Date.now() - lastTicketEditAt < 45000 || ticketCat !== 'Grünland');
+      const bossCat = document.getElementById('boCategory')?.value;
+      const isTicketDraftActive =
+       Date.now() - lastTicketEditAt < 45000 ||
+       ticketCat !== 'Grünland' ||
+       (bossCat && bossCat !== 'Grünland');
         if (typeof renderAllActive === 'function' && !isTicketDraftActive) renderAllActive();
         if (showMsg) toast('Mit Supabase synchronisiert!');
       } catch (e) {
