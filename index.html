@@ -2487,7 +2487,7 @@ updateBossNewForm();
       wrap.classList.remove('hidden');
       document.getElementById('boFieldCheckboxes').innerHTML = cust.fields.map(f => {
         const ch = bossSelectedFields.includes(f.name);
-        return `<button type="button" class="pill ${ch ? 'active' : ''}" onclick="toggleBossField('${f.name.replace(/'/g, "\\'")}')">${ch ? '✓ ' : ''}${f.name}</button>`;
+     return '<button type="button" class="pill ' + (ch ? 'active' : '') + '" onclick="toggleBossField(\'' + f.name.replace(/\//g, '\\\'') + '\')">' + (ch ? '✓ ' : '') + f.name + '</button>';
       }).join('');
     }
     function toggleBossField(name) {
@@ -2498,7 +2498,7 @@ updateBossNewForm();
     function updateBossNewForm() {
       const cat = document.getElementById('boCategory').value;
       const subs = CATEGORIES[cat].subs;
-      document.getElementById('boSub').innerHTML = subs.length ? subs.map(s => `<option value="${s}">${s}</option>`).join('') : `<option value="">(Keine Unterkategorie)</option>`;
+   document.getElementById('boSub').innerHTML = subs.length ? subs.map(s => '<option value="' + s + '">' + s + '</option>').join('') : '<option value="">(Keine Unterkategorie)</option>';
       document.getElementById('boPressenPreset').classList.toggle('hidden', cat !== 'Pressen');
     }
     function addBossTeamRow() {
