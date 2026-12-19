@@ -2099,19 +2099,28 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
           if (typeof pushOrderToSupabase === 'function') {
             pushOrderToSupabase(o);
           }
-          names.push(`${o.customer} - ${o.subCategory || o.category}`);
+     names.push(o.customer + ' - ' + (o.subCategory || o.category));
         }
       });
       detail = names.length ? names.join(', ') : 'Lohnarbeit / Einsatz';
     } else {
-      detail = `${yardSub}: ${document.getElementById('tmYardDetail').value.trim() || yardSub}`;
+    detail = yardSub + ': ' + (document.getElementById('tmYardDetail').value.trim() || yardSub);
     }
       state.driverTimes.unshift({
         id: Date.now(), driver: state.currentUser,
         date: document.getElementById('tmDate').value,
         mode: timeMainMode, detail,
-        start: `${pad2(tmStartH.value)}:${pad2(tmStartM.value)}`,
-        stop: `${pad2(tmStopH.value)}:${pad2(tmStopM.value)}`,
+      start: pad2(tmStartH.value) + ':' + pad2(tmStartM.value),
+        stop: pad2(tmStopH.value) + ':' + pad2(tmStopM.value),
+```[cite: 13, 14]
+
+### 2. Nächster Kandidat direkt darunter (`renderCustomersTab`, ab Zeile 2142)
+Wenn du schon dort bist: `document.getElementById('selectedCustomerDetail').innerHTML = ...` nutzt dort wieder Backticks mit `${...}` innen drin (Zeile 2146–2150)[cite: 15]. Den kannst du nach dem Commit für `saveDriverTime()` als Nächstes auf `'...' + ...` umstellen, falls die Console danach dorthin springt.
+
+### Kurz zum Ablauf
+1. Zeilen **2102**, **2107**, **2113** und **2114** im GitHub-Editor ersetzen[cite: 13, 14].
+2. **Commit changes** klicken und unter **Actions** auf den grünen Haken warten.
+3. Im normalen Browserfenster **Strg + Shift + R** drücken und die **Console** prüfen[cite: 12].
         pause: +tmPause.value || 0,
        nettoMin: r.min, netto: r.text,
       });
