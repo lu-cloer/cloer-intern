@@ -2301,12 +2301,24 @@ updateBossNewForm();
       renderBossHours();
       renderFleet();
     }
-    function fmtBalLine(b) {
-      const p = [`${b.count}× ${b.type}`, `${comma(b.size)} m`, b.material === 'Gras' ? `Gras (${(b.subMaterial || '').replace('ballen', '')})` : b.material];
-      if (b.material === 'Gras' && b.subMaterial) p.push(`${b.layers} Lagen`);
-      p.push(`${b.knives} Messer`);
+ function fmtBallLine(b) {
+      const p = [
+        b.count + 'x ' + b.type,
+        comma(b.size) + ' m',
+        b.material === 'Gras'
+          ? 'Gras (' + (b.subMaterial || '').replace('ballen', '') + ')'
+          : b.material
+      ];
+      if (b.material === 'Gras' && b.subMaterial) p.push(b.layers + ' Lagen');
+      p.push(b.knives + ' Messer');
       return p.join(' · ');
     }
+```[cite: 25]
+
+### Direkt im Blick: `buildDetailHtml(o)` (ab Zeile 2323)
+Darunter wartet direkt der nächste Template-Block (`return` mit `<div ...>` ab Zeile 2326)[cite: 25]. Falls du schon weiter bist, kannst du den als Nächstes auf `+`-Verkettung umstellen – ansonsten:
+
+
     function statusBadgeClass(st) {
       if (st === 'archiv') return 'badge-green';
       if (st === 'abgeschlossen') return 'badge-blue';
