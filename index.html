@@ -2430,31 +2430,33 @@ updateBossNewForm();
         }
         return true;
       });
-      document.getElementById('bossOverviewList').innerHTML = list.map(o => {
-        const hasChanges = (o.balingEntries || []).some(b => (b.changes || []).length > 0);
+     document.getElementById('bossOverviewList').innerHTML = list.map(function(o) {
+        const hasChanges = (o.balingEntries || []).some(function(b) { return (b.changes || []).length > 0; });
         const comp = getOrderCompletion(o);
-        return `
-          <div onclick="openDetailModal(${o.id})" class="card cursor-pointer hover:border-[#0b63ce]">
-            <div class="flex justify-between items-start gap-2">
-              <div>
-                <div class="font-extrabold text-base">${o.customer}</div>
-                <div class="text-sm font-semibold text-[#0b63ce]">${o.category}${o.subCategory ? ' → ' + o.subCategory : ''}</div>
-              </div>
-              <div class="flex flex-col items-end gap-1">
-                ${o.status === 'abgeschlossen'
-                  ? (comp.done >= comp.total ? `<span class="badge badge-green">✓ Komplett</span>` : `<span class="badge badge-warn">⏳ ${comp.done}/${comp.total} fertig</span>`)
-                  : `<span class="badge ${statusBadgeClass(o.status)}">${o.status.toUpperCase()}</span>`}
-                ${hasChanges ? `<span class="badge badge-warn">Vorgabe geändert</span>` : ''}
-                ${o.invoiceNo ? `<span class="badge badge-gray">RE: ${o.invoiceNo}</span>` : ''}
-              </div>
-            </div>
-            <div class="flex justify-between items-center text-xs text-slate-600 mt-2">
-              <span>📅 ${fmtDate(o.date)} ${o.startTime ? `· ⏰ ${o.startTime} Uhr` : ''} · ⛽ ${calcOrderDieselTotal(o).toFixed(0)} L</span>
-              <span class="text-[#0b63ce] font-bold">Details öffnen →</span>
-            </div>
-          </div>
-        `;
-      }).join('') || `<div class="card text-sm text-slate-500 text-center col-span-full">Keine Einträge in „${bossListFilter}“.</div>`;
+        return (
+          '<div onclick="openDetailModal(\'' + o.id + '\')" class="card cursor-pointer hover:border-[#0b63ce]">' +
+            '<div class="flex justify-between items-start gap-2">' +
+              '<div>' +
+                '<div class="font-extrabold text-base">' + o.customer + '</div>' +
+                '<div class="text-sm font-semibold text-[#0b63ce]">' + o.category + (o.subCategory ? ' · ' + o.subCategory : '') + '</div>' +
+              '</div>' +
+              '<div class="flex flex-col items-end gap-1">' +
+                (o.status === 'abgeschlossen'
+                  ? (comp.done >= comp.total
+                    ? '<span class="badge badge-green">✓ Komplett</span>'
+                    : '<span class="badge badge-warn">⏳ ' + comp.done + '/' + comp.total + ' fertig</span>')
+                  : '<span class="badge ' + statusBadgeClass(o.status) + '">' + String(o.status || '').toUpperCase() + '</span>') +
+                (hasChanges ? '<span class="badge badge-warn">Vorgabe geändert</span>' : '') +
+                (o.invoiceNo ? '<span class="badge badge-gray">RE: ' + o.invoiceNo + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="flex justify-between items-center text-xs text-slate-600 mt-2">' +
+              '<span>📅 ' + fmtDate(o.date) + (o.startTime ? ' · ⏰ ' + o.startTime + ' Uhr' : '') + ' · ⛽ ' + calcOrderDieselTotal(o).toFixed(0) + ' L</span>' +
+              '<span class="text-[#0b63ce] font-bold">Details öffnen →</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('') || '<div class="card text-sm text-slate-500 text-center col-span-full">Keine Einträge in „' + bossListFilter + '“.</div>';
     }
     function openDetailModal(id) {
       const o = state.orders.find(x => x.id === id);
