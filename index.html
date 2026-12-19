@@ -2700,22 +2700,24 @@ updateBossNewForm();
         );
       }).join('');
 
-      document.getElementById('bossDriverManageList').innerHTML = drivers.map(d => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-          <div>
-            <strong class="text-[#084896]">${d.name}</strong>
-            <span class="text-slate-500 ml-1">PIN: ${d.pin || '1111'}</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="toggleDriverRentalRight('${d.name}')" class="px-2 py-1 rounded-lg font-bold border cursor-pointer ${d.canManageRental ? 'bg-[#0b63ce] text-white border-[#0b63ce]' : 'bg-white text-slate-500 border-slate-300'}">
-              ${d.canManageRental ? '✓ Verleih' : 'Verleih'}
-            </button>
-            <button type="button" onclick="changeDriverPin('${d.name}')" class="bg-white border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">PIN</button>
-            <button type="button" onclick="renameDriver('${d.name}')" class="bg-white border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">Name</button>
-            <button type="button" onclick="deleteDriver('${d.name}')" class="bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded-lg font-bold cursor-pointer">✕</button>
-          </div>
-        </div>
-      `).join('');
+     document.getElementById('bossDriverManageList').innerHTML = drivers.map(function(d) {
+        return (
+          '<div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">' +
+            '<div>' +
+              '<strong class="text-[#084896]">' + d.name + '</strong>' +
+              '<span class="text-slate-500 ml-1">PIN: ' + (d.pin || '1111') + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              '<button type="button" onclick="toggleDriverRentalRight(\'' + d.name + '\')" class="px-2 py-1 rounded-lg font-bold border cursor-pointer ' + (d.canManageRental ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-white text-slate-600 border-slate-300') + '">' +
+                (d.canManageRental ? '✓ Verleih' : 'Verleih') +
+              '</button>' +
+              '<button type="button" onclick="changeDriverPin(\'' + d.name + '\')" class="bg-white border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">PIN</button>' +
+              '<button type="button" onclick="renameDriver(\'' + d.name + '\')" class="bg-white border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">Umbenennen</button>' +
+              '<button type="button" onclick="deleteDriver(\'' + d.name + '\')" class="bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded-lg font-bold cursor-pointer">Löschen</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
     }
 
     function renderFleet() {
