@@ -2768,11 +2768,11 @@ async function pullFromSupabase(showMsg = false) {
         if (typeof setCloudDot === 'function') setCloudDot(true);
         if (typeof populateLoginUsers === 'function') populateLoginUsers();
         if (typeof updateUserBadges === 'function') updateUserBadges();
-      const bossCat = document.getElementById('boCategory')?.value;
-      const isTicketDraftActive =
-       Date.now() - lastTicketEditAt < 45000 ||
-       ticketCat !== 'Grünland' ||
-       (bossCat && bossCat !== 'Grünland');
+        const bossCat = document.getElementById('boCategory')?.value;
+        const isTicketDraftActive =
+          Date.now() - lastTicketEditAt < 45000 ||
+          ticketCat !== 'Grünland' ||
+          (bossCat && bossCat !== 'Grünland');
         if (typeof renderAllActive === 'function' && !isTicketDraftActive) renderAllActive();
         if (showMsg) toast('Mit Supabase synchronisiert!');
       } catch (e) {
@@ -2791,18 +2791,18 @@ async function pullFromSupabase(showMsg = false) {
       updateUserBadges();
       resetTicketForm();
       renderOrders();
-   if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
+      if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
 
-  setTimeout(() => {
-    if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
-  }, 500);
+      setTimeout(() => {
+        if (typeof syncFromSupabase === 'function') syncFromSupabase(false);
+      }, 500);
 
- setInterval(() => {
-      if (!document.hidden && typeof syncFromSupabase === 'function') {
-        syncFromSupabase(false);
-      }
-    }, 10000);
-  });
+      setInterval(() => {
+        if (!document.hidden && typeof syncFromSupabase === 'function') {
+          syncFromSupabase(false);
+        }
+      }, 10000);
+    });
   </script>
 </body>
 </html>
