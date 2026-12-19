@@ -1956,12 +1956,12 @@ function ensureTimeFields(t) {
         ensureTimeFields(t);
         const r = calcMinutes(+t.startH, +t.startM, +t.stopH, +t.stopM, +t.pause || 0);
         if (isChefUser() || isExternalRole(t.role) || t.driver === state.currentUser || !t.driver) {
-          t.soloTime = `${pad2(t.startH)}:${pad2(t.startM)} – ${pad2(t.stopH)}:${pad2(t.stopM)} Uhr (${r.text})`;
+       t.soloTime = pad2(t.startH) + ':' + pad2(t.startM) + ' – ' + pad2(t.stopH) + ':' + pad2(t.stopM) + ' Uhr (' + r.text + ')';
         }
         totalMin += r.min;
         if (t.dieselMode === 'liter') totalDiesel += (parseFloat(t.dieselLiters) || 0);
       });
-      const totalText = `${Math.floor(totalMin / 60)} Std. ${totalMin % 60} Min.`;
+    const totalText = Math.floor(totalMin / 60) + ' Std. ' + (totalMin % 60) + ' Min.';
 
       const existing = state.orders.find(o => o.id === activeOrderId);
       const subBy = existing ? [...new Set([...(existing.ticketSubmittedBy || []), state.currentUser])] : [state.currentUser];
