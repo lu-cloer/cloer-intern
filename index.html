@@ -2430,7 +2430,7 @@ updateBossNewForm();
         }
         return true;
       });
-     document.getElementById('bossOverviewList').innerHTML = list.map(function(o) {
+    document.getElementById('bossOverviewList').innerHTML = list.map(function(o) {
         const hasChanges = (o.balingEntries || []).some(function(b) { return (b.changes || []).length > 0; });
         const comp = getOrderCompletion(o);
         return (
@@ -2487,7 +2487,7 @@ updateBossNewForm();
       wrap.classList.remove('hidden');
       document.getElementById('boFieldCheckboxes').innerHTML = cust.fields.map(f => {
         const ch = bossSelectedFields.includes(f.name);
-     return '<button type="button" class="pill ' + (ch ? 'active' : '') + '" onclick="toggleBossField(\'' + f.name.replace(/\//g, '\\\'') + '\')">' + (ch ? '✓ ' : '') + f.name + '</button>';
+        return '<button type="button" class="pill ' + (ch ? 'active' : '') + '" onclick="toggleBossField(\'' + f.name.replace(/\//g, '\\\'') + '\')">' + (ch ? '✓ ' : '') + f.name + '</button>';
       }).join('');
     }
     function toggleBossField(name) {
@@ -2498,7 +2498,7 @@ updateBossNewForm();
     function updateBossNewForm() {
       const cat = document.getElementById('boCategory').value;
       const subs = CATEGORIES[cat].subs;
-   document.getElementById('boSub').innerHTML = subs.length ? subs.map(s => '<option value="' + s + '">' + s + '</option>').join('') : '<option value="">(Keine Unterkategorie)</option>';
+      document.getElementById('boSub').innerHTML = subs.length ? subs.map(s => '<option value="' + s + '">' + s + '</option>').join('') : '<option value="">(Keine Unterkategorie)</option>';
       document.getElementById('boPressenPreset').classList.toggle('hidden', cat !== 'Pressen');
     }
     function addBossTeamRow() {
@@ -2543,7 +2543,7 @@ updateBossNewForm();
 
     function openPayoutModal(driverName) {
       document.getElementById('poDriverName').value = driverName;
-    document.getElementById('payoutTitle').textContent = 'Auszahlungen: ' + driverName;
+      document.getElementById('payoutTitle').textContent = 'Auszahlungen: ' + driverName;
       document.getElementById('poDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('poAddHours').value = '';
       document.getElementById('poNote').value = '';
@@ -2552,7 +2552,7 @@ updateBossNewForm();
     }
     function renderPayoutModalHistory(driverName) {
       const hist = (state.payoutHistory || []).filter(p => p.driver === driverName).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-   document.getElementById('poHistoryList').innerHTML = hist.map(function(p) {
+      document.getElementById('poHistoryList').innerHTML = hist.map(function(p) {
         return (
           '<div class="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">' +
             '<span><strong>' + fmtDate(p.date) + '</strong> · ' + Number(p.hours).toFixed(1).replace('.', ',') + ' Std. ' + (p.note ? '· ' + p.note : '') + '</span>' +
@@ -2576,13 +2576,14 @@ updateBossNewForm();
       document.getElementById('poNote').value = '';
       renderPayoutModalHistory(driver);
       renderBossHours();
-     toast('Auszahlung für ' + driver + ' gebucht!');
+      toast('Auszahlung für ' + driver + ' gebucht!');
+    }
     function deletePayout(id, driver) {
       state.payoutHistory = (state.payoutHistory || []).filter(p => p.id !== id);
       save();
       renderPayoutModalHistory(driver);
       renderBossHours();
-    }
+     }
    function addDriver() {
       const name = document.getElementById('newDriverName').value.trim();
       if (!name) return toast('Bitte Fahrernamen eingeben!', true);
