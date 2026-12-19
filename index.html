@@ -2258,9 +2258,19 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       const sel = document.getElementById('archiveCustomerFilter');
       if (sel) { const prev = sel.value; sel.innerHTML = custOpts; sel.value = prev; }
       renderBossOverview();
-      document.getElementById('boCategory').innerHTML = Object.keys(CATEGORIES).map(k => `<option value="${k}">${k}</option>`).join('');
-      document.getElementById('fmCategory').innerHTML = Object.keys(CATEGORIES).map(k => `<option value="${k}">${k}</option>`).join('');
-      updateBossNewForm();
+      const boCatEl = document.getElementById('boCategory');
+      const prevBoCat = boCatEl ? boCatEl.value : '';
+      if (boCatEl) {
+       boCatEl.innerHTML = Object.keys(CATEGORIES).map(c => `<option value="${c}">${c}</option>`).join('');
+      if (prevBoCat && CATEGORIES[prevBoCat]) boCatEl.value = prevBoCat;
+   }
+   const fmCatEl = document.getElementById('fmCategory');
+  const prevFmCat = fmCatEl ? fmCatEl.value : '';
+if (fmCatEl) {
+  fmCatEl.innerHTML = Object.keys(CATEGORIES).map(c => `<option value="${c}">${c}</option>`).join('');
+  if (prevFmCat && CATEGORIES[prevFmCat]) fmCatEl.value = prevFmCat;
+}
+updateBossNewForm();
       renderBossTeamRows();
       renderBossHours();
       renderFleet();
