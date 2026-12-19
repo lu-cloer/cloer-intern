@@ -2719,10 +2719,7 @@ updateBossNewForm();
         );
       }).join('');
     }
-
- }
-
-    function renderFleet() {
+     function renderFleet() {
       document.getElementById('fleetList').innerHTML = state.fleet.map(function(f, i) {
         return (
           '<div class="p-2.5 rounded-xl border border-slate-200 bg-[#f8fbff] flex flex-wrap justify-between items-center gap-2 ' + (f.active ? '' : 'opacity-50') + '">' +
