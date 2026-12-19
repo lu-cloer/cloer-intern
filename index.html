@@ -2074,14 +2074,14 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
     }
   });
 }
-      document.getElementById('myTimeList').innerHTML = mine.map(t => `
-        <div class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-slate-200 flex justify-between items-center gap-2">
-          <div class="text-xs text-slate-700 truncate">
-            <strong class="text-[#084896]">${fmtDate(t.date)}</strong> · ${t.detail}
-          </div>
-          <span class="badge badge-blue shrink-0">${t.netto}</span>
-        </div>
-      `).join('') || `<div class="text-xs text-slate-500">Noch keine Einträge.</div>`;
+    document.getElementById('myTimeList').innerHTML = mine.map(t =>
+        '<div class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-slate-200 flex justify-between items-center gap-2">' +
+          '<div class="text-xs text-slate-700 truncate">' +
+            '<strong class="text-[#084896]">' + fmtDate(t.date) + '</strong> · ' + t.detail +
+          '</div>' +
+          '<span class="badge badge-blue shrink-0">' + t.netto + '</span>' +
+        '</div>'
+      ).join('') || '<div class="text-xs text-slate-500">Noch keine Einträge.</div>';
       calcTimeNetto();
     }
     function saveDriverTime() {
