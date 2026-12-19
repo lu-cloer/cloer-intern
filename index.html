@@ -2583,7 +2583,7 @@ updateBossNewForm();
       renderPayoutModalHistory(driver);
       renderBossHours();
     }
-    function addDriver() {
+   function addDriver() {
       const name = document.getElementById('newDriverName').value.trim();
       if (!name) return toast('Bitte Fahrernamen eingeben!', true);
       if (state.users.some(u => u.name.toLowerCase() === name.toLowerCase())) return toast('Fahrer existiert bereits!', true);
@@ -2597,7 +2597,7 @@ updateBossNewForm();
       if (!u) return;
       u.canManageRental = !u.canManageRental;
       save();
-  toast(name + ': Verleih-Recht ' + (u.canManageRental ? 'erteilt' : 'entzogen'));
+      toast(name + ': Verleih-Recht ' + (u.canManageRental ? 'erteilt' : 'entzogen'));
       renderBossHours();
     }
     function renameDriver(oldName) {
@@ -2621,18 +2621,18 @@ updateBossNewForm();
     function changeDriverPin(name) {
       const u = state.users.find(x => x.name === name);
       if (!u) return;
-  const newPin = prompt('Neue PIN für ' + name + ':', u.pin || (u.role === 'chef' ? '1234' : '1111'));
+      const newPin = prompt('Neue PIN für ' + name + ':', u.pin || (u.role === 'chef' ? '1234' : '1111'));
       if (!newPin || !newPin.trim()) return;
       u.pin = newPin.trim();
       save();
-   toast('PIN für ' + name + ' aktualisiert!');
+      toast('PIN für ' + name + ' aktualisiert!');
       renderBossHours();
     }
     function deleteDriver(name) {
-     if (!confirm('Fahrer "' + name + '" wirklich entfernen?')) return;
+      if (!confirm('Fahrer "' + name + '" wirklich entfernen?')) return;
       state.users = state.users.filter(u => u.name !== name);
       save();
-    toast('Fahrer ' + name + ' entfernt.');
+      toast('Fahrer ' + name + ' entfernt.');
       renderBossHours();
     }
     function resetTestData() {
@@ -2648,7 +2648,7 @@ updateBossNewForm();
     function printAllDriverHoursPDF() {
       const drivers = state.users.filter(u => u.role === 'driver');
       const win = window.open('', '_blank');
-    win.document.write(
+      win.document.write(
         '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Fahrer-Stunden Übersicht</title>' +
         '<style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#0f172a;font-size:13px}h1{color:#084896;margin:0 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:12px}th{background:#f1f5f9}</style>' +
         '</head><body><h1>Lohnunternehmen Cloer – Fahrer-Stunden</h1>' +
@@ -2677,7 +2677,7 @@ updateBossNewForm();
         const paidH = getDriverPayoutTotal(d.name);
         const openH = Math.max(0, totH - paidH);
         const f = v => v.toFixed(1).replace('.', ',') + ' Std.';
-      return (
+        return (
           '<details class="rounded-xl border border-slate-200 bg-[#f8fbff] p-3">' +
             '<summary class="flex flex-wrap justify-between items-center gap-2 cursor-pointer font-bold">' +
               '<span>' + d.name + '</span>' +
@@ -2699,8 +2699,8 @@ updateBossNewForm();
           '</details>'
         );
       }).join('');
-    }
-     document.getElementById('bossDriverManageList').innerHTML = drivers.map(function(d) {
+
+      document.getElementById('bossDriverManageList').innerHTML = drivers.map(function(d) {
         return (
           '<div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">' +
             '<div>' +
@@ -2719,7 +2719,7 @@ updateBossNewForm();
         );
       }).join('');
     }
-     function renderFleet() {
+    function renderFleet() {
       document.getElementById('fleetList').innerHTML = state.fleet.map(function(f, i) {
         return (
           '<div class="p-2.5 rounded-xl border border-slate-200 bg-[#f8fbff] flex flex-wrap justify-between items-center gap-2 ' + (f.active ? '' : 'opacity-50') + '">' +
@@ -2750,7 +2750,7 @@ updateBossNewForm();
       toast('Maschine gespeichert!');
       renderFleet();
     }
-async function pullFromSupabase(showMsg = false) {
+    async function pullFromSupabase(showMsg = false) {
       try {
         if (typeof sb === 'undefined') return;
         const { data, error } = await sb.from('app_data').select('data').eq('id', 'main').maybeSingle();
