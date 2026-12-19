@@ -2207,7 +2207,7 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           pos => {
-            el.value = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+          el.value = pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4);
             toast('GPS-Standort gespeichert!');
           },
           () => { el.value = '52.7150, 8.2180'; toast('Fallback-Koordinaten eingetragen.'); },
