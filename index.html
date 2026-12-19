@@ -1702,12 +1702,21 @@ function renderBossCategoryUI() {
 
   const grid = document.getElementById('boCategoryGrid');
   if (grid) {
-    grid.innerHTML = Object.entries(CATEGORIES).map(([name, info]) => `
-      <button type="button" class="cat-btn ${boCategoryValue === name ? 'active' : ''}" onclick="selectBossCat('${name}')">
-        <span class="text-lg">${info.icon}</span>
-        <span>${name}</span>
-      </button>
-    `).join('');
+   grid.innerHTML = Object.entries(CATEGORIES).map(function(entry) {
+      const name = entry[0];
+      const info = entry[1];
+      const active = boCategoryValue === name ? ' active' : '';
+      return '<button type="button" class="cat-btn' + active + '" onclick="selectBossCat(\'' + name + '\')">' +
+        '<span class="text-lg">' + info.icon + '</span>' +
+        '<span>' + name + '</span>' +
+        '</button>';
+    }).join('');
+```[cite: 19]
+
+### Danach:
+1. Auf **Commit changes** klicken.
+2. Kurz warten, bis **Actions** grün ist.
+3. Im Browser **Strg + Shift + R** drücken und prüfen, ob der rote Fehler in der Konsole weg ist[cite: 18].
   }
 
   const subArea = document.getElementById('boSubArea');
