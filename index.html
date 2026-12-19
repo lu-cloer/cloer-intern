@@ -2140,31 +2140,32 @@ if (orderToSave && typeof pushOrderToSupabase === 'function') {
       document.getElementById('addFldCustLabel').textContent = cust.name;
       const chef = isChefUser();
 
-      document.getElementById('selectedCustomerDetail').innerHTML = `
-        <div class="p-3 rounded-xl bg-[#f8fbff] border border-slate-200">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
-            <div>
-              <span class="font-extrabold text-base text-[#084896]">${cust.name}</span>
-              ${cust.note ? `<span class="text-xs text-slate-500 ml-1">(${cust.note})</span>` : ''}
-              ${cust.addedBy ? `<span class="badge badge-warn ml-1">Neu von ${cust.addedBy}</span>` : ''}
-            </div>
-            ${chef ? `<button type="button" onclick="deleteCustomer('${cust.id}')" class="text-[11px] font-bold text-red-700 bg-red-50 px-2 py-1 rounded-lg cursor-pointer">Kunde löschen</button>` : ''}
-          </div>
-          <div class="space-y-2">
-            ${cust.fields.map(f => `
-              <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap justify-between items-center gap-2 text-xs">
-                <div>
-                  <strong class="text-sm">${f.name}</strong>
-                  ${f.gps ? `<div class="text-slate-500">${f.gps}</div>` : ''}
-                  ${f.addedBy ? `<span class="badge badge-warn mt-1">Neu von ${f.addedBy}</span>` : ''}
-                </div>
-                <div class="flex items-center gap-2">
-                  ${f.gps ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.gps)}" target="_blank" rel="noopener" class="bg-[#e8f2ff] text-[#084896] font-bold px-2.5 py-1.5 rounded-lg no-underline">🧭 Route</a>` : ''}
-                  ${chef ? `<button type="button" onclick="deleteField('${cust.id}','${f.id}')" class="text-red-600 font-bold cursor-pointer px-1">✕</button>` : ''}
-                </div>
-              </div>
-            `).join('') || `<div class="text-xs text-slate-400">Noch keine Schläge hinterlegt.</div>`}
-          </div>
+   document.getElementById('selectedCustomerDetail').innerHTML =
+        '<div class="p-3 rounded-xl bg-[#f8fbff] border border-slate-200">' +
+          '<div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">' +
+            '<div>' +
+              '<span class="font-extrabold text-base text-[#084896]">' + cust.name + '</span>' +
+              (cust.note ? '<span class="text-xs text-slate-500 ml-1">(' + cust.note + ')</span>' : '') +
+              (cust.addedBy ? '<span class="badge badge-warn ml-1">Neu von ' + cust.addedBy + '</span>' : '') +
+            '</div>' +
+            (chef ? '<button type="button" onclick="deleteCustomer(\'' + cust.id + '\')" class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2 py-1">Löschen</button>' : '') +
+          '</div>' +
+          '<div class="space-y-2">' +
+            ((cust.fields || []).map(f =>
+              '<div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap justify-between items-center gap-2">' +
+                '<div>' +
+                  '<strong class="text-sm">' + f.name + '</strong>' +
+                  (f.gps ? '<div class="text-slate-500">' + f.gps + '</div>' : '') +
+                  (f.addedBy ? '<span class="badge badge-warn mt-1">Neu von ' + f.addedBy + '</span>' : '') +
+                '</div>' +
+                '<div class="flex items-center gap-2">' +
+                  (f.gps ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.gps) + '" target="_blank" class="text-xs font-bold text-[#0b63ce] underline">Karte</a>' : '') +
+                  (chef ? '<button type="button" onclick="deleteField(\'' + cust.id + '\',\'' + f.id + '\')" class="text-red-600 font-bold cursor-pointer">×</button>' : '') +
+                '</div>' +
+              '</div>'
+            ).join('') || '<div class="text-xs text-slate-400">Noch keine Schläge hinterlegt.</div>') +
+          '</div>' +
+        '</div>';
         </div>
       `;
     }
