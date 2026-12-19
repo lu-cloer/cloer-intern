@@ -2576,8 +2576,7 @@ updateBossNewForm();
       document.getElementById('poNote').value = '';
       renderPayoutModalHistory(driver);
       renderBossHours();
-      toast(`Auszahlung für ${driver} gebucht!`);
-    }
+     toast('Auszahlung für ' + driver + ' gebucht!');
     function deletePayout(id, driver) {
       state.payoutHistory = (state.payoutHistory || []).filter(p => p.id !== id);
       save();
@@ -2592,7 +2591,7 @@ updateBossNewForm();
       save();
       document.getElementById('newDriverName').value = '';
       toast(`Fahrer ${name} angelegt (Standard-PIN: 1111)!`);
-      renderBossHours();
+     toast('Fahrer ' + name + ' angelegt (Standard-PIN: 1111)!');
     }
     function toggleDriverRentalRight(name) {
       const u = state.users.find(x => x.name === name);
