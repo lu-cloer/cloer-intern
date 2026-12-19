@@ -1717,14 +1717,14 @@ function renderBossCategoryUI() {
       subArea.innerHTML = '';
     } else {
       if (!subs.includes(boSubValue)) boSubValue = subs[0];
-      subArea.innerHTML = `
-        <label class="field-label">Unterkategorie / Tätigkeit</label>
-        <div class="flex flex-wrap gap-2">
-          ${subs.map(s => `
-            <button type="button" class="pill ${boSubValue === s ? 'active' : ''}" onclick="selectBossSub('${s}')">${s}</button>
-          `).join('')}
-        </div>
-      `;
+    subArea.innerHTML =
+  '<label class="field-label">Unterkategorie / Tätigkeit</label>' +
+  '<div class="flex flex-wrap gap-2">' +
+  subs.map(function(s) {
+    var active = boSubValue === s ? ' active' : '';
+    return '<button type="button" class="pill' + active + '" onclick="selectBossSub(\'' + s + '\')">' + s + '</button>';
+  }).join('') +
+  '</div>';
     }
   }
 }
