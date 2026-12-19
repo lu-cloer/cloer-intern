@@ -2677,25 +2677,27 @@ updateBossNewForm();
         const paidH = getDriverPayoutTotal(d.name);
         const openH = Math.max(0, totH - paidH);
         const f = v => v.toFixed(1).replace('.', ',') + ' Std.';
-        return `
-          <details class="rounded-xl border border-slate-200 bg-[#f8fbff] p-3">
-            <summary class="flex flex-wrap justify-between items-center gap-2 cursor-pointer font-bold">
-              <span>${d.name}</span>
-              <span class="flex flex-wrap gap-1.5">
-                <span class="badge badge-blue">Gesamt: ${f(totH)}</span>
-                <span class="badge badge-green">Ausgezahlt: ${f(paidH)}</span>
-                <span class="badge badge-warn">Offen: ${f(openH)}</span>
-              </span>
-            </summary>
-            <div class="mt-3 flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200">
-              <div class="text-xs text-slate-600">Aufträge: <strong>${f(ordH)}</strong> · Hoftage: <strong>${f(yardH)}</strong></div>
-              <button type="button" onclick="openPayoutModal('${d.name}')" class="bg-[#0b63ce] text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">💶 Auszahlungen verwalten</button>
-            </div>
-            <div class="mt-2 space-y-1.5">
-              ${list.map(t => `<div class="text-xs bg-white p-2 rounded-lg border border-slate-200 flex justify-between gap-2"><span><strong>${fmtDate(t.date)}</strong> · ${t.mode}: ${t.detail}</span><strong>${t.netto}</strong></div>`).join('') || `<div class="text-xs text-slate-500">Keine Einträge.</div>`}
-            </div>
-          </details>
-        `;
+      return (
+          '<details class="rounded-xl border border-slate-200 bg-[#f8fbff] p-3">' +
+            '<summary class="flex flex-wrap justify-between items-center gap-2 cursor-pointer font-bold">' +
+              '<span>' + d.name + '</span>' +
+              '<span class="flex flex-wrap gap-1.5">' +
+                '<span class="badge badge-blue">Gesamt: ' + f(totH) + '</span>' +
+                '<span class="badge badge-green">Ausgezahlt: ' + f(paidH) + '</span>' +
+                '<span class="badge badge-warn">Offen: ' + f(openH) + '</span>' +
+              '</span>' +
+            '</summary>' +
+            '<div class="mt-3 flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200">' +
+              '<div class="text-xs text-slate-600">Aufträge: <strong>' + f(ordH) + '</strong> · Hoftage: <strong>' + f(yardH) + '</strong></div>' +
+              '<button type="button" onclick="openPayoutModal(\'' + d.name + '\')" class="bg-[#0b63ce] text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Auszahlung</button>' +
+            '</div>' +
+            '<div class="mt-2 space-y-1.5">' +
+              list.map(function(t) {
+                return '<div class="text-xs bg-white p-2 rounded-lg border border-slate-200 flex justify-between gap-2"><span><strong>' + fmtDate(t.date) + '</strong> · ' + t.mode + (t.customer ? ' · ' + t.customer : '') + '</span><span class="font-bold whitespace-nowrap">' + (t.nettoMin / 60).toFixed(1).replace('.', ',') + ' Std.</span></div>';
+              }).join('') +
+            '</div>' +
+          '</details>'
+        );
       }).join('');
 
       document.getElementById('bossDriverManageList').innerHTML = drivers.map(d => `
