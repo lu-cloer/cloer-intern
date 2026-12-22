@@ -1,0 +1,1690 @@
+{
+  "users": [
+    {
+      "name": "Michael",
+      "role": "driver",
+      "canManageRental": true,
+      "pin": "2222"
+    },
+    {
+      "name": "Jan",
+      "role": "driver",
+      "canManageRental": false,
+      "pin": "1111"
+    },
+    {
+      "name": "Dominik",
+      "role": "driver",
+      "canManageRental": false,
+      "pin": "6666"
+    },
+    {
+      "name": "Dirk",
+      "role": "driver",
+      "canManageRental": false,
+      "pin": "4444"
+    },
+    {
+      "name": "Nico",
+      "role": "driver",
+      "canManageRental": false,
+      "pin": "7777"
+    },
+    {
+      "name": "Paul",
+      "role": "driver",
+      "canManageRental": false,
+      "pin": "3333"
+    },
+    {
+      "name": "Chef",
+      "role": "chef",
+      "canManageRental": true,
+      "pin": "1234"
+    }
+  ],
+  "fleet": [
+    {
+      "id": "s1",
+      "name": "New Holland T7.270 – CH 780",
+      "type": "Zugmaschine",
+      "category": "",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "s2",
+      "name": "New Holland T7.270 – CH 240",
+      "type": "Zugmaschine",
+      "category": "",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "s3",
+      "name": "New Holland T7.210 – CH 760",
+      "type": "Zugmaschine",
+      "category": "",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "s4",
+      "name": "New Holland T7.300 – CH 310",
+      "type": "Zugmaschine",
+      "category": "",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "s5",
+      "name": "Deutz 7250 TTV – CH 280",
+      "type": "Zugmaschine",
+      "category": "",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "s6",
+      "name": "John Deere (Fremdfahrzeug)",
+      "type": "Zugmaschine",
+      "category": "",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "sf1",
+      "name": "Claas Jaguar 960 (Häcksler) – CH 990",
+      "type": "Selbstfahrer",
+      "category": "Ernte / Häckseln",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "sf2",
+      "name": "Merlo 50.8 (Teleskoplader) – CH 390",
+      "type": "Selbstfahrer",
+      "category": "Teleskopladerarbeiten",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "p1",
+      "name": "Claas Rollant 455 Uniwrap",
+      "type": "Anbaugerät",
+      "category": "Pressen",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "p2",
+      "name": "Claas Variant 480 RC",
+      "type": "Anbaugerät",
+      "category": "Pressen",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "p3",
+      "name": "Kuhn VBP 3195",
+      "type": "Anbaugerät",
+      "category": "Pressen",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "p4",
+      "name": "Krone Big Pack 1270 VC MultiBale",
+      "type": "Anbaugerät",
+      "category": "Pressen",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "p5",
+      "name": "Kverneland Scorpion (Packenballenwickler)",
+      "type": "Anbaugerät",
+      "category": "Pressen",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "e1",
+      "name": "Strautmann Giga-Trailer 1",
+      "type": "Anhänger",
+      "category": "Ernte / Häckseln",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "e2",
+      "name": "Strautmann Giga-Trailer 2",
+      "type": "Anhänger",
+      "category": "Ernte / Häckseln",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "e3",
+      "name": "Strautmann Giga-Trailer 3",
+      "type": "Anhänger",
+      "category": "Ernte / Häckseln",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "e4",
+      "name": "Strautmann Giga-Trailer 4",
+      "type": "Anhänger",
+      "category": "Ernte / Häckseln",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "e5",
+      "name": "Strautmann Giga-Trailer 5",
+      "type": "Anhänger",
+      "category": "Ernte / Häckseln",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "w1",
+      "name": "Graswalzer",
+      "type": "Anbaugerät",
+      "category": "Ernte / Häckseln",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "w2",
+      "name": "Maiswalzer",
+      "type": "Anbaugerät",
+      "category": "Ernte / Häckseln",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "d1",
+      "name": "Kotte PT 18.5 (Güllefass)",
+      "type": "Anhänger",
+      "category": "Düngung",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "d2",
+      "name": "Briri Rotomaster 26 – CH 230",
+      "type": "Anhänger",
+      "category": "Düngung",
+      "isRental": true,
+      "active": true
+    },
+    {
+      "id": "d3",
+      "name": "Strautmann Streublitz VS 2005",
+      "type": "Anhänger",
+      "category": "Düngung",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "g1",
+      "name": "Krone EasyCut B 870 CV Collect",
+      "type": "Anbaugerät",
+      "category": "Grünland",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "g2",
+      "name": "Claas Front- & Heck-Kombination",
+      "type": "Anbaugerät",
+      "category": "Grünland",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "g3",
+      "name": "Claas Heckmähwerk",
+      "type": "Anbaugerät",
+      "category": "Grünland",
+      "isRental": true,
+      "active": true
+    },
+    {
+      "id": "g4",
+      "name": "Krone Vendro 900",
+      "type": "Anbaugerät",
+      "category": "Grünland",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "g5",
+      "name": "Krone TC 880 (1)",
+      "type": "Anbaugerät",
+      "category": "Grünland",
+      "isRental": true,
+      "active": true
+    },
+    {
+      "id": "g6",
+      "name": "Krone TC 880 (2)",
+      "type": "Anbaugerät",
+      "category": "Grünland",
+      "isRental": true,
+      "active": true
+    },
+    {
+      "id": "g7",
+      "name": "Krone TC 1370",
+      "type": "Anbaugerät",
+      "category": "Grünland",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "b1",
+      "name": "Horsch Joker 3 m (mit Sääufsatz)",
+      "type": "Anbaugerät",
+      "category": "Bodenbearbeitung",
+      "isRental": true,
+      "active": true
+    },
+    {
+      "id": "b2",
+      "name": "Horsch Joker 3 m (ohne Sääufsatz)",
+      "type": "Anbaugerät",
+      "category": "Bodenbearbeitung",
+      "isRental": true,
+      "active": true
+    },
+    {
+      "id": "b3",
+      "name": "Fliegl Grubber",
+      "type": "Anbaugerät",
+      "category": "Bodenbearbeitung",
+      "isRental": false,
+      "active": true
+    },
+    {
+      "id": "t1",
+      "name": "Mulde – CH 610",
+      "type": "Anhänger",
+      "category": "Transportarbeiten",
+      "isRental": false,
+      "active": true
+    }
+  ],
+  "customers": [
+    {
+      "id": "lex_10035",
+      "kdNr": "10035",
+      "name": "Andreas Claus",
+      "address": "Rathjenweg 3, 26188 Edewecht Jeddeloh II",
+      "note": "KdNr 10035 · Rathjenweg 3, 26188 Edewecht Jeddeloh II",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10032",
+      "kdNr": "10032",
+      "name": "ArTo Schmede GbR",
+      "address": "Schmederweg 10b, 26209 Hatten",
+      "note": "KdNr 10032 · Schmederweg 10b, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10124",
+      "kdNr": "10124",
+      "name": "Arved Spille Landwirtschaft",
+      "address": "Am Griesenmoor 3, 26197 Großenkneten",
+      "note": "KdNr 10124 · Am Griesenmoor 3, 26197 Großenkneten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10082",
+      "kdNr": "10082",
+      "name": "Axel Niemann",
+      "address": "Korsorsstrasse 405, 26203 Wardenburg - Harbern I",
+      "note": "KdNr 10082 · Korsorsstrasse 405, 26203 Wardenburg - Harbern I",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10018",
+      "kdNr": "10018",
+      "name": "Maik Backhus-Thümler",
+      "address": "Prinzendamm 14, 26219 Bösel OT Ostland",
+      "note": "KdNr 10018 · Prinzendamm 14, 26219 Bösel OT Ostland",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10095",
+      "kdNr": "10095",
+      "name": "BEB",
+      "address": "Am Korsorsberg 11, 26203 Wardenburg",
+      "note": "KdNr 10095 · Am Korsorsberg 11, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10109",
+      "kdNr": "10109",
+      "name": "Bernd Rathkamp",
+      "address": "Helmerweg 7, 26209 Hatten",
+      "note": "KdNr 10109 · Helmerweg 7, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10078",
+      "kdNr": "10078",
+      "name": "BGA Schlesier & Schwarting GmbH",
+      "address": "Zum Thienfelde 3, 27777 Ganderkesee",
+      "note": "KdNr 10078 · Zum Thienfelde 3, 27777 Ganderkesee",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10098",
+      "kdNr": "10098",
+      "name": "Biogas Welsetal GmbH & Co. KG",
+      "address": "Zu den Dammwiesen 16, 27777 Ganderkesee",
+      "note": "KdNr 10098 · Zu den Dammwiesen 16, 27777 Ganderkesee",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10020",
+      "kdNr": "10020",
+      "name": "Bliefernich GbR",
+      "address": "Böseler Straße 445, 26203 Wardenburg",
+      "note": "KdNr 10020 · Böseler Straße 445, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10099",
+      "kdNr": "10099",
+      "name": "Bruns Christoph",
+      "address": "Garreler Str. 9, 49681 Garrel",
+      "note": "KdNr 10099 · Garreler Str. 9, 49681 Garrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10044",
+      "kdNr": "10044",
+      "name": "BSSG Bioenergie Benthullen GmbH & Co KG",
+      "address": "Rathjenweg 109, 26203 Wardenburg",
+      "note": "KdNr 10044 · Rathjenweg 109, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10013",
+      "kdNr": "10013",
+      "name": "Heiko Bultmann",
+      "address": "Rathjenweg 260, 26203 Wardenburg",
+      "note": "KdNr 10013 · Rathjenweg 260, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10004",
+      "kdNr": "10004",
+      "name": "Albert Bünger",
+      "address": "Prinzendamm 3, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10004 · Prinzendamm 3, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10075",
+      "kdNr": "10075",
+      "name": "Burkhard Stärk",
+      "address": "Overlaher Straße 83, 26219 Bösel - Overlahe",
+      "note": "KdNr 10075 · Overlaher Straße 83, 26219 Bösel - Overlahe",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10031",
+      "kdNr": "10031",
+      "name": "CEWE Fotoservice",
+      "address": "Meerweg 30-32, 26133 Oldenburg",
+      "note": "KdNr 10031 · Meerweg 30-32, 26133 Oldenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10119",
+      "kdNr": "10119",
+      "name": "Chris Brunßen",
+      "address": "Prinzendamm 8, 26219 Bösel",
+      "note": "KdNr 10119 · Prinzendamm 8, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10134",
+      "kdNr": "10134",
+      "name": "Christian Sandmann",
+      "address": "Bachmannsweg 1, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10134 · Bachmannsweg 1, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10155",
+      "kdNr": "10155",
+      "name": "Cim Fenske",
+      "address": "Rathjenweg 165, 26203 Wardenburg",
+      "note": "KdNr 10155 · Rathjenweg 165, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10137",
+      "kdNr": "10137",
+      "name": "Coldewey Stefan",
+      "address": "Saarländer Weg 127, 26203 Wardenburg",
+      "note": "KdNr 10137 · Saarländer Weg 127, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10139",
+      "kdNr": "10139",
+      "name": "Cristian Walsemann",
+      "address": "Bergweg 6, 26209 Hatten",
+      "note": "KdNr 10139 · Bergweg 6, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10102",
+      "kdNr": "10102",
+      "name": "DATEV",
+      "address": "",
+      "note": "KdNr 10102",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10067",
+      "kdNr": "10067",
+      "name": "Dieter Schweers",
+      "address": "Bergstrasse 3, 26209 Hatten OT Munderloh",
+      "note": "KdNr 10067 · Bergstrasse 3, 26209 Hatten OT Munderloh",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10050",
+      "kdNr": "10050",
+      "name": "Dirk Preut",
+      "address": "Overlaher Starße 54, 26219 Bösel",
+      "note": "KdNr 10050 · Overlaher Starße 54, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10145",
+      "kdNr": "10145",
+      "name": "Dirk Sandstede",
+      "address": "Hemeler Straße 11, 26188 Edewecht",
+      "note": "KdNr 10145 · Hemeler Straße 11, 26188 Edewecht",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10062",
+      "kdNr": "10062",
+      "name": "Dirk Tebben",
+      "address": "Südstraße 15, 49681 Garrel - Nikolausdorf",
+      "note": "KdNr 10062 · Südstraße 15, 49681 Garrel - Nikolausdorf",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10052",
+      "kdNr": "10052",
+      "name": "Eduard Fangmann",
+      "address": "Beverbrucher Damm 12, 49681 Garrel - Beverbruch",
+      "note": "KdNr 10052 · Beverbrucher Damm 12, 49681 Garrel - Beverbruch",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10086",
+      "kdNr": "10086",
+      "name": "Egon Frerichs",
+      "address": "Hogenset 19, 26188 Edewecht",
+      "note": "KdNr 10086 · Hogenset 19, 26188 Edewecht",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10148",
+      "kdNr": "10148",
+      "name": "Ellen Cloer",
+      "address": "",
+      "note": "KdNr 10148",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10153",
+      "kdNr": "10153",
+      "name": "Enno Dannemann",
+      "address": "Oberlether Str. 14, 26203 Wardenburg",
+      "note": "KdNr 10153 · Oberlether Str. 14, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10053",
+      "kdNr": "10053",
+      "name": "Erwin Behrens jun",
+      "address": "Vidamerstr. 37, 26219 Bösel",
+      "note": "KdNr 10053 · Vidamerstr. 37, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10041",
+      "kdNr": "10041",
+      "name": "EUTAGRO-Ltd Livestock Supply International",
+      "address": "Feldstraße 63, 26203 Wardenburg - Harbern I",
+      "note": "KdNr 10041 · Feldstraße 63, 26203 Wardenburg - Harbern I",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10057",
+      "kdNr": "10057",
+      "name": "Ewald & Nico Pargmann GbR",
+      "address": "Böseler Straße 398, 26203 Wardenburg - Benthullen",
+      "note": "KdNr 10057 · Böseler Straße 398, 26203 Wardenburg - Benthullen",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10089",
+      "kdNr": "10089",
+      "name": "Ewald Götken",
+      "address": "Petersfelder Straße 51, 49681 Garrel",
+      "note": "KdNr 10089 · Petersfelder Straße 51, 49681 Garrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10149",
+      "kdNr": "10149",
+      "name": "Felkelaufzucht Anneken GbR",
+      "address": "Böseler Str. 29, 26167 Friesoythe",
+      "note": "KdNr 10149 · Böseler Str. 29, 26167 Friesoythe",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10023",
+      "kdNr": "10023",
+      "name": "Liane Fenske",
+      "address": "Rathjenweg 165, 26203 Wardenburg",
+      "note": "KdNr 10023 · Rathjenweg 165, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10128",
+      "kdNr": "10128",
+      "name": "Florian Wichmann",
+      "address": "Bachmannsweg 3, 26219 Bösel",
+      "note": "KdNr 10128 · Bachmannsweg 3, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10027",
+      "kdNr": "10027",
+      "name": "Günther Frahmann",
+      "address": "Am Hang 9a, 26188 Kleinscharrel",
+      "note": "KdNr 10027 · Am Hang 9a, 26188 Kleinscharrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10049",
+      "kdNr": "10049",
+      "name": "Frank  Stallmann",
+      "address": "Pöhlendamm 29, 49681 Garrel",
+      "note": "KdNr 10049 · Pöhlendamm 29, 49681 Garrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10141",
+      "kdNr": "10141",
+      "name": "Gerd Brumund",
+      "address": "Saarländer Weg 354, 26203 Wardenburg",
+      "note": "KdNr 10141 · Saarländer Weg 354, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10105",
+      "kdNr": "10105",
+      "name": "Gerd Gerdes",
+      "address": "Hüttekamp 4, 49696 Molbergen",
+      "note": "KdNr 10105 · Hüttekamp 4, 49696 Molbergen",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10111",
+      "kdNr": "10111",
+      "name": "Gerold u. Heidrun Schröder",
+      "address": "Surhop 6, 27777 Ganderkesee",
+      "note": "KdNr 10111 · Surhop 6, 27777 Ganderkesee",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10065",
+      "kdNr": "10065",
+      "name": "Gestüt Marcus Stiekema",
+      "address": "Langendamm 19, 26188 Edewecht - Jeddeloh II",
+      "note": "KdNr 10065 · Langendamm 19, 26188 Edewecht - Jeddeloh II",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10025",
+      "kdNr": "10025",
+      "name": "Hartmut Goerke",
+      "address": "Rathjenweg 109, 26203 Wardenburg",
+      "note": "KdNr 10025 · Rathjenweg 109, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10157",
+      "kdNr": "10157",
+      "name": "Göken GbR",
+      "address": "Weißdornweg 2, 49681 Garrel",
+      "note": "KdNr 10157 · Weißdornweg 2, 49681 Garrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10107",
+      "kdNr": "10107",
+      "name": "Rainer Gramberg",
+      "address": "Hohenkamp 21, 27777 Ganderkesee",
+      "note": "KdNr 10107 · Hohenkamp 21, 27777 Ganderkesee",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10048",
+      "kdNr": "10048",
+      "name": "GS Die Genossenschaft",
+      "address": "",
+      "note": "KdNr 10048",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10005",
+      "kdNr": "10005",
+      "name": "H & E Suhr GbR",
+      "address": "Böseler Straße 531, 26203 Wardenburg",
+      "note": "KdNr 10005 · Böseler Straße 531, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10147",
+      "kdNr": "10147",
+      "name": "Hans-Gerd Witte",
+      "address": "Sethe 5, 27777 Ganderkesee - Havekost",
+      "note": "KdNr 10147 · Sethe 5, 27777 Ganderkesee - Havekost",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10093",
+      "kdNr": "10093",
+      "name": "Hans-Jürgen Lange",
+      "address": "Böseler Str. 469, 26203 Wardenburg - Benthullen",
+      "note": "KdNr 10093 · Böseler Str. 469, 26203 Wardenburg - Benthullen",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10113",
+      "kdNr": "10113",
+      "name": "Hartwig Dannemann",
+      "address": "Achternmeerer Straße 9A, 26203 Wardenburg",
+      "note": "KdNr 10113 · Achternmeerer Straße 9A, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10143",
+      "kdNr": "10143",
+      "name": "Hartwig Sieverding",
+      "address": "Karpfenweg 19, 49681 Garrel",
+      "note": "KdNr 10143 · Karpfenweg 19, 49681 Garrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10135",
+      "kdNr": "10135",
+      "name": "Hartwig Sieverding",
+      "address": "",
+      "note": "KdNr 10135",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10076",
+      "kdNr": "10076",
+      "name": "Hasselhorn GbR",
+      "address": "Saarländer Weg 132, 26203 Wardenburg",
+      "note": "KdNr 10076 · Saarländer Weg 132, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10066",
+      "kdNr": "10066",
+      "name": "Haverkamp Milch GbR",
+      "address": "Bremer Strasse 18, 27798 Hude",
+      "note": "KdNr 10066 · Bremer Strasse 18, 27798 Hude",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10136",
+      "kdNr": "10136",
+      "name": "Heiko Bruns und Sohn GbR",
+      "address": "Neue Dorfstraße 7, 26801 Dötlingen",
+      "note": "KdNr 10136 · Neue Dorfstraße 7, 26801 Dötlingen",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10118",
+      "kdNr": "10118",
+      "name": "Heiner Weyhausen",
+      "address": "Huntloser Straße 324, 26203 Wardenburg",
+      "note": "KdNr 10118 · Huntloser Straße 324, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10046",
+      "kdNr": "10046",
+      "name": "Heinrich Fennen",
+      "address": "Garreler Straße 36, 26219 Bösel",
+      "note": "KdNr 10046 · Garreler Straße 36, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10037",
+      "kdNr": "10037",
+      "name": "Heinz Müller Betrieb Kammersand",
+      "address": "Hülsberger Straße 15a, 26219 Bösel OT Petersdorf",
+      "note": "KdNr 10037 · Hülsberger Straße 15a, 26219 Bösel OT Petersdorf",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10079",
+      "kdNr": "10079",
+      "name": "Heinz Willenborg",
+      "address": "Robert-Glaß-Straße 4, 26219 Bösel",
+      "note": "KdNr 10079 · Robert-Glaß-Straße 4, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10108",
+      "kdNr": "10108",
+      "name": "HeKa Schütte GbR",
+      "address": "Ahlersweg 3, 26209 Hatten",
+      "note": "KdNr 10108 · Ahlersweg 3, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10097",
+      "kdNr": "10097",
+      "name": "Hergen Wenke",
+      "address": "Ochholter Straße 25, 27804 Berne",
+      "note": "KdNr 10097 · Ochholter Straße 25, 27804 Berne",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10081",
+      "kdNr": "10081",
+      "name": "Hermann Nienaber",
+      "address": "In der Marsch 1, 49681 Garrel",
+      "note": "KdNr 10081 · In der Marsch 1, 49681 Garrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10131",
+      "kdNr": "10131",
+      "name": "Herwig & Hildburg Nehls GbR",
+      "address": "Sandersfelder Str. 3, 26209 Hatten",
+      "note": "KdNr 10131 · Sandersfelder Str. 3, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10140",
+      "kdNr": "10140",
+      "name": "Hof Hibbeler GbR",
+      "address": "Ammerländer Str. 66, 26203 Wardenburg",
+      "note": "KdNr 10140 · Ammerländer Str. 66, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10069",
+      "kdNr": "10069",
+      "name": "Holger & Sonja Schlesier GbR",
+      "address": "Dehlthuner Str. 60 A, 27777 Ganderkesee",
+      "note": "KdNr 10069 · Dehlthuner Str. 60 A, 27777 Ganderkesee",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10043",
+      "kdNr": "10043",
+      "name": "Holschen GbR",
+      "address": "Zum Thienfelde 59, 27777 Ganderkesee",
+      "note": "KdNr 10043 · Zum Thienfelde 59, 27777 Ganderkesee",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10024",
+      "kdNr": "10024",
+      "name": "Ludger Holthaus",
+      "address": "Eichkamp 4, 26219 Bösel",
+      "note": "KdNr 10024 · Eichkamp 4, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10138",
+      "kdNr": "10138",
+      "name": "Hoting Agrar",
+      "address": "Eichenstr. 89, 26203 Wardenburg",
+      "note": "KdNr 10138 · Eichenstr. 89, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10059",
+      "kdNr": "10059",
+      "name": "Jan Gerd Deetjen",
+      "address": "Weberweg 5a, 26160 Bad Zwischenahn - Rostrup",
+      "note": "KdNr 10059 · Weberweg 5a, 26160 Bad Zwischenahn - Rostrup",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10083",
+      "kdNr": "10083",
+      "name": "Jantje & Albert Bünger GbR",
+      "address": "Prinzendamm 3, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10083 · Prinzendamm 3, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10047",
+      "kdNr": "10047",
+      "name": "Josef & Bernd Hatke GbR",
+      "address": "Aumühlen 4, 26219 Bösel",
+      "note": "KdNr 10047 · Aumühlen 4, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10125",
+      "kdNr": "10125",
+      "name": "Josef Rohlfer",
+      "address": "Georg-Hoes-Str. 3, 26219 Bösel",
+      "note": "KdNr 10125 · Georg-Hoes-Str. 3, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10029",
+      "kdNr": "10029",
+      "name": "Jürgen & Sven Logemann GbR",
+      "address": "Rathjenweg 77, 26203 Wardenburg",
+      "note": "KdNr 10029 · Rathjenweg 77, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10103",
+      "kdNr": "10103",
+      "name": "Jürgen Hollje",
+      "address": "Zur Währungseiche 41, 26203 Wardenburg",
+      "note": "KdNr 10103 · Zur Währungseiche 41, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10090",
+      "kdNr": "10090",
+      "name": "Kai Denißen",
+      "address": "Kuhlendamm 9, 26209 Hatten",
+      "note": "KdNr 10090 · Kuhlendamm 9, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10114",
+      "kdNr": "10114",
+      "name": "Kerstin Wille",
+      "address": "Wiebers Riehe 57, 26203 Wardenburg",
+      "note": "KdNr 10114 · Wiebers Riehe 57, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10133",
+      "kdNr": "10133",
+      "name": "Kevin Klatte",
+      "address": "Friedrichstraße 11, 26203 Wardenburg",
+      "note": "KdNr 10133 · Friedrichstraße 11, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10036",
+      "kdNr": "10036",
+      "name": "Thomas Kiewitt",
+      "address": "Feldstraße 45, 26203 Wardenburg Harbern I",
+      "note": "KdNr 10036 · Feldstraße 45, 26203 Wardenburg Harbern I",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10130",
+      "kdNr": "10130",
+      "name": "Klaus & Eike Bunjes GbR",
+      "address": "Bremer Str. 67, 27798 Hude (Oldenburg)",
+      "note": "KdNr 10130 · Bremer Str. 67, 27798 Hude (Oldenburg)",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10060",
+      "kdNr": "10060",
+      "name": "Klaus Hinrichs",
+      "address": "Jenseits der Aue 2a, 26188 Edewecht - Westerscheps",
+      "note": "KdNr 10060 · Jenseits der Aue 2a, 26188 Edewecht - Westerscheps",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10088",
+      "kdNr": "10088",
+      "name": "Klaus Lange",
+      "address": "Zum Specken 6, 26206 Sandkrug",
+      "note": "KdNr 10088 · Zum Specken 6, 26206 Sandkrug",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10077",
+      "kdNr": "10077",
+      "name": "Klaus Peckskamp",
+      "address": "Georg-Hoes-Straße 5, 26219 Bösel - Glaßdorf",
+      "note": "KdNr 10077 · Georg-Hoes-Straße 5, 26219 Bösel - Glaßdorf",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10014",
+      "kdNr": "10014",
+      "name": "Brigitte Kruse-Göken",
+      "address": "An der Vehne 5, 26219 Bösel",
+      "note": "KdNr 10014 · An der Vehne 5, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10120",
+      "kdNr": "10120",
+      "name": "Werner Kruse",
+      "address": "Hogenset 8, 26188 Edewecht",
+      "note": "KdNr 10120 · Hogenset 8, 26188 Edewecht",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10150",
+      "kdNr": "10150",
+      "name": "Letherfelder Rindermast GmbH",
+      "address": "Beverbrucher Damm 4, 49681 Garrel",
+      "note": "KdNr 10150 · Beverbrucher Damm 4, 49681 Garrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10061",
+      "kdNr": "10061",
+      "name": "Libellus GmbH",
+      "address": "Am Kirchplatz 21, 26441 Jever",
+      "note": "KdNr 10061 · Am Kirchplatz 21, 26441 Jever",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10154",
+      "kdNr": "10154",
+      "name": "LM Bau GmbH",
+      "address": "Prinzendamm 7, 26219 Bösel",
+      "note": "KdNr 10154 · Prinzendamm 7, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10116",
+      "kdNr": "10116",
+      "name": "Lübscher GbR",
+      "address": "Schöpcherhof 1, 53797 Lohmar",
+      "note": "KdNr 10116 · Schöpcherhof 1, 53797 Lohmar",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10091",
+      "kdNr": "10091",
+      "name": "Ludger Kruse",
+      "address": "Alter Scharreler Damm 1, 26169 Friesoythe",
+      "note": "KdNr 10091 · Alter Scharreler Damm 1, 26169 Friesoythe",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10152",
+      "kdNr": "10152",
+      "name": "Ludger Preuth",
+      "address": "Feldstraße 9, 26219 Bösel",
+      "note": "KdNr 10152 · Feldstraße 9, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10021",
+      "kdNr": "10021",
+      "name": "Lüschen GbR Klaus & Thorben",
+      "address": "Böseler Straße 408, 26203 Wardenburg",
+      "note": "KdNr 10021 · Böseler Straße 408, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10000",
+      "kdNr": "10000",
+      "name": "Manfred Burchert",
+      "address": "Korsorsstrasse 36, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10000 · Korsorsstrasse 36, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10051",
+      "kdNr": "10051",
+      "name": "Manfred Thomann",
+      "address": "Robert-Glaß-Straße 8, 26219 Bösel",
+      "note": "KdNr 10051 · Robert-Glaß-Straße 8, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10151",
+      "kdNr": "10151",
+      "name": "Marcel Vinup",
+      "address": "Eichenstr. 30, 26219 Bösel",
+      "note": "KdNr 10151 · Eichenstr. 30, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10112",
+      "kdNr": "10112",
+      "name": "Marcus Scheumer",
+      "address": "Ellunder Straße 15, 24980 Wallsbüll",
+      "note": "KdNr 10112 · Ellunder Straße 15, 24980 Wallsbüll",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10104",
+      "kdNr": "10104",
+      "name": "Mark Jeddeloh",
+      "address": "Ratjenweg 11, 26203 Wardenburg",
+      "note": "KdNr 10104 · Ratjenweg 11, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10080",
+      "kdNr": "10080",
+      "name": "Markus Stammermann",
+      "address": "Hauptstraße 69, 26219 Bösel - Petersdorf",
+      "note": "KdNr 10080 · Hauptstraße 69, 26219 Bösel - Petersdorf",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10101",
+      "kdNr": "10101",
+      "name": "Martin Böhmann und Tanja Götting",
+      "address": "Robert-Glas-Str 6, 26219 Bösel",
+      "note": "KdNr 10101 · Robert-Glas-Str 6, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10063",
+      "kdNr": "10063",
+      "name": "Martin Lüken",
+      "address": "Birkenmoor 2, 26219 Bösel - Petersdorf",
+      "note": "KdNr 10063 · Birkenmoor 2, 26219 Bösel - Petersdorf",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10039",
+      "kdNr": "10039",
+      "name": "Martin Oetjen",
+      "address": "Prinzendamm 1, 26188 Edewecht OT Jeddeloh II",
+      "note": "KdNr 10039 · Prinzendamm 1, 26188 Edewecht OT Jeddeloh II",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10073",
+      "kdNr": "10073",
+      "name": "Meemken Biogas",
+      "address": "Heetberger Weg 2, 26169 Friesoythe",
+      "note": "KdNr 10073 · Heetberger Weg 2, 26169 Friesoythe",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10129",
+      "kdNr": "10129",
+      "name": "Meike Schröder",
+      "address": "Nutteler Straße 16, 26209 Hatten",
+      "note": "KdNr 10129 · Nutteler Straße 16, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10094",
+      "kdNr": "10094",
+      "name": "Menke Agrarservice",
+      "address": "Prinzendamm 7, 26219 Bösel / Hülsberg",
+      "note": "KdNr 10094 · Prinzendamm 7, 26219 Bösel / Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10028",
+      "kdNr": "10028",
+      "name": "Ludger Menke",
+      "address": "Prinzendamm 7, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10028 · Prinzendamm 7, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10092",
+      "kdNr": "10092",
+      "name": "Michael Sandmann",
+      "address": "Bachmannsweg 1, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10092 · Bachmannsweg 1, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10122",
+      "kdNr": "10122",
+      "name": "Mini-Bagger Verleih Heike Diers",
+      "address": "Kimmer Landstrasse 21, 27777 Ganderkesee",
+      "note": "KdNr 10122 · Kimmer Landstrasse 21, 27777 Ganderkesee",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10017",
+      "kdNr": "10017",
+      "name": "Gerd Mönckmeier",
+      "address": "Prinzendamm 13, 26188 Jeddeloh II",
+      "note": "KdNr 10017 · Prinzendamm 13, 26188 Jeddeloh II",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10144",
+      "kdNr": "10144",
+      "name": "ND Akkerbouw B.V.",
+      "address": "Herenstreek 47, 7885AT Nieuw-Dordrecht",
+      "note": "KdNr 10144 · Herenstreek 47, 7885AT Nieuw-Dordrecht",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10030",
+      "kdNr": "10030",
+      "name": "Bernd Neteler",
+      "address": "Prinzendamm 11, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10030 · Prinzendamm 11, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10015",
+      "kdNr": "10015",
+      "name": "Neteler BIOGAS Produktionsgesellschaft mbH & Co KG",
+      "address": "Prinzendamm 11, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10015 · Prinzendamm 11, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10146",
+      "kdNr": "10146",
+      "name": "Nicole Biebert",
+      "address": "Ziegeleiweg 2, 26209 Hatten",
+      "note": "KdNr 10146 · Ziegeleiweg 2, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10055",
+      "kdNr": "10055",
+      "name": "Nienaber GbR Frank & Claudia Nienaber",
+      "address": "In der Marsch 4, 49681 Garrel",
+      "note": "KdNr 10055 · In der Marsch 4, 49681 Garrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10016",
+      "kdNr": "10016",
+      "name": "Jürgen Oltmann",
+      "address": "Vidamer Straße 42, 26219 Bösel",
+      "note": "KdNr 10016 · Vidamer Straße 42, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10040",
+      "kdNr": "10040",
+      "name": "Oltmann Milch GbR",
+      "address": "Eichenweg 10, 26203 Wardenburg - Westerholt",
+      "note": "KdNr 10040 · Eichenweg 10, 26203 Wardenburg - Westerholt",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10064",
+      "kdNr": "10064",
+      "name": "Pensionsstall Heidehof Carolin Frerichs",
+      "address": "Saarländerweg 400, 26203 Wardenburg",
+      "note": "KdNr 10064 · Saarländerweg 400, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10010",
+      "kdNr": "10010",
+      "name": "Patrick Preuth",
+      "address": "Feldstraße 9, 26219 Bösel",
+      "note": "KdNr 10010 · Feldstraße 9, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10026",
+      "kdNr": "10026",
+      "name": "Christoph Prüllage",
+      "address": "Korsorsstraße 33, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10026 · Korsorsstraße 33, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10054",
+      "kdNr": "10054",
+      "name": "Rainer Heeren",
+      "address": "Korsorsstraße 613, 26203 Wardenburg",
+      "note": "KdNr 10054 · Korsorsstraße 613, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10033",
+      "kdNr": "10033",
+      "name": "Ralf Osterloh GmbH & Co KG",
+      "address": "Kimmerlandstraße 20, 27777 Ganderkesee",
+      "note": "KdNr 10033 · Kimmerlandstraße 20, 27777 Ganderkesee",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10034",
+      "kdNr": "10034",
+      "name": "Ralph Hinrichs",
+      "address": "Langendamm 14, 26188 Edewecht Jeddeloh II",
+      "note": "KdNr 10034 · Langendamm 14, 26188 Edewecht Jeddeloh II",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10127",
+      "kdNr": "10127",
+      "name": "Renè Findeisen",
+      "address": "Schulweg 26a, 27801 Dötlingen",
+      "note": "KdNr 10127 · Schulweg 26a, 27801 Dötlingen",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10068",
+      "kdNr": "10068",
+      "name": "Renke Biebert",
+      "address": "Ziegeleiweg 2, 26209 Hatten",
+      "note": "KdNr 10068 · Ziegeleiweg 2, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10085",
+      "kdNr": "10085",
+      "name": "Rita Willenborg",
+      "address": "Robert-Glaß-Straße 4, 26219 Bösel - Glaßdorf",
+      "note": "KdNr 10085 · Robert-Glaß-Straße 4, 26219 Bösel - Glaßdorf",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10087",
+      "kdNr": "10087",
+      "name": "Ruslan Karaev",
+      "address": "Sommerweg 7, 49393 Lohne",
+      "note": "KdNr 10087 · Sommerweg 7, 49393 Lohne",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10110",
+      "kdNr": "10110",
+      "name": "R+V Allgemeine Versicherung   Aktiengesellschaft",
+      "address": "",
+      "note": "KdNr 10110",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10156",
+      "kdNr": "10156",
+      "name": "RWG Groß Less-Diepholz eG",
+      "address": "Gr0ß Lessen 155, 27232 Sulingen",
+      "note": "KdNr 10156 · Gr0ß Lessen 155, 27232 Sulingen",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10007",
+      "kdNr": "10007",
+      "name": "Rainer Schlarmann",
+      "address": "Lutzweg 8, 26219 Bösel",
+      "note": "KdNr 10007 · Lutzweg 8, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10072",
+      "kdNr": "10072",
+      "name": "Schnitger & Hübscher GbR",
+      "address": "Wehrder 11, 26931 Elsfleth",
+      "note": "KdNr 10072 · Wehrder 11, 26931 Elsfleth",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10142",
+      "kdNr": "10142",
+      "name": "Schröder GbR",
+      "address": "Rathjenweg 162, 26203 Wardenburg",
+      "note": "KdNr 10142 · Rathjenweg 162, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10012",
+      "kdNr": "10012",
+      "name": "Sonac Lingen GmbH",
+      "address": "Ulandenstraße 3, 49811 Lingen (Ems)",
+      "note": "KdNr 10012 · Ulandenstraße 3, 49811 Lingen (Ems)",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10038",
+      "kdNr": "10038",
+      "name": "Spannhake GbR",
+      "address": "Hartmannsweg 2, 26209 Hatten OT Munderloh",
+      "note": "KdNr 10038 · Hartmannsweg 2, 26209 Hatten OT Munderloh",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10058",
+      "kdNr": "10058",
+      "name": "Stefan & Martina Bley",
+      "address": "In der Marsch 8, 49681 Garrel",
+      "note": "KdNr 10058 · In der Marsch 8, 49681 Garrel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10106",
+      "kdNr": "10106",
+      "name": "Steffen Kortlang",
+      "address": "Birkenweg 3, 27804 Berne",
+      "note": "KdNr 10106 · Birkenweg 3, 27804 Berne",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10056",
+      "kdNr": "10056",
+      "name": "Steffen Krumland",
+      "address": "Rüschenweg 13, 26203 Wardenburg",
+      "note": "KdNr 10056 · Rüschenweg 13, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10019",
+      "kdNr": "10019",
+      "name": "Stephan Sandmann",
+      "address": "Bachmannsweg 1, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10019 · Bachmannsweg 1, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10121",
+      "kdNr": "10121",
+      "name": "Sven Wischhusen",
+      "address": "Bardewischer Straße 15, 27809 Lemwerder",
+      "note": "KdNr 10121 · Bardewischer Straße 15, 27809 Lemwerder",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10011",
+      "kdNr": "10011",
+      "name": "Annegret Taphorn",
+      "address": "Prinzendamm 9, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10011 · Prinzendamm 9, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10008",
+      "kdNr": "10008",
+      "name": "Frank Taphorn",
+      "address": "Prinzendamm 9, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10008 · Prinzendamm 9, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10115",
+      "kdNr": "10115",
+      "name": "Thomas Kniemeyer",
+      "address": "Langer Weg 46a, 28816 Stuhr",
+      "note": "KdNr 10115 · Langer Weg 46a, 28816 Stuhr",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10132",
+      "kdNr": "10132",
+      "name": "Thomßen GmbH & Co. KG",
+      "address": "Holterfehner Straße 140, 26842 Ostrhauderfehn",
+      "note": "KdNr 10132 · Holterfehner Straße 140, 26842 Ostrhauderfehn",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10084",
+      "kdNr": "10084",
+      "name": "Thorben Wenke",
+      "address": "Ochholter Straße 17, 27804 Berne",
+      "note": "KdNr 10084 · Ochholter Straße 17, 27804 Berne",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10096",
+      "kdNr": "10096",
+      "name": "Tierschutzliga Stiftung Tierschutzhof Wardenburg",
+      "address": "Rathjenweg 141, 26203 Wardenburg",
+      "note": "KdNr 10096 · Rathjenweg 141, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10071",
+      "kdNr": "10071",
+      "name": "Tobias Kaiser",
+      "address": "Bremer Straße 62, 27798 Hude",
+      "note": "KdNr 10071 · Bremer Straße 62, 27798 Hude",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10123",
+      "kdNr": "10123",
+      "name": "Tobias Lamping",
+      "address": "Glaßdorfer Str. 5, 26219 Bösel",
+      "note": "KdNr 10123 · Glaßdorfer Str. 5, 26219 Bösel",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10006",
+      "kdNr": "10006",
+      "name": "Markus Tönjes",
+      "address": "Bachmannsweg 7, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10006 · Bachmannsweg 7, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10003",
+      "kdNr": "10003",
+      "name": "Uwe Brunßen",
+      "address": "Prinzendamm 8, 26219 Bösel OT Ostland",
+      "note": "KdNr 10003 · Prinzendamm 8, 26219 Bösel OT Ostland",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10022",
+      "kdNr": "10022",
+      "name": "Stephan Weigelt",
+      "address": "Rathjenweg 80, 26203 Wardenburg",
+      "note": "KdNr 10022 · Rathjenweg 80, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10070",
+      "kdNr": "10070",
+      "name": "Wenke Biogas GmbH & Co KG",
+      "address": "Ochholter Straße 25, 27804 Berne",
+      "note": "KdNr 10070 · Ochholter Straße 25, 27804 Berne",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10009",
+      "kdNr": "10009",
+      "name": "Helmut Willenborg",
+      "address": "Prinzendamm 2, 26219 Bösel OT Hülsberg",
+      "note": "KdNr 10009 · Prinzendamm 2, 26219 Bösel OT Hülsberg",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10045",
+      "kdNr": "10045",
+      "name": "Wübbeler Henning",
+      "address": "Fasanenweg 15, 26209 Hatten",
+      "note": "KdNr 10045 · Fasanenweg 15, 26209 Hatten",
+      "addedBy": null,
+      "fields": []
+    },
+    {
+      "id": "lex_10042",
+      "kdNr": "10042",
+      "name": "Zuchtbetrieb Klaus Nustede",
+      "address": "Rathjenweg 21, 26203 Wardenburg",
+      "note": "KdNr 10042 · Rathjenweg 21, 26203 Wardenburg",
+      "addedBy": null,
+      "fields": []
+    }
+  ]
+}
