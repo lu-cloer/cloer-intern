@@ -389,7 +389,7 @@
       <div id="ordersList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- ==================== 2. ZETTEL (KUNDENZETTEL) ==================== -->
+  <!-- ==================== 2. ZETTEL (KUNDENZETTEL) ==================== -->
     <section id="tab-ticket" class="hidden">
       <div class="card max-w-3xl mx-auto">
         <div class="flex justify-between items-start gap-2 mb-2">
@@ -397,66 +397,64 @@
             <h2 class="text-lg font-extrabold text-[#084896]">Digitaler Kundenzettel</h2>
             <div class="text-xs text-slate-500">Zeit & Diesel direkt bei jeder Teamposition eintragen.</div>
           </div>
-
         </div>
 
         <div id="activeOrderBanner" class="hidden mb-3 bg-[#e8f2ff] border border-[#bfdbfe] text-[#084896] text-xs font-semibold p-2.5 rounded-xl"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- 1. Kunde -->
+        <div id="ticketCustomerPickerWrap" class="mb-3">
+          <label class="field-label m-0 mb-1">Kunde</label>
+          <button type="button" class="picker-btn" onclick="openCustomerPicker('ticket')">
+            <div>
+              <span class="p-label">Ausgewählter Kunde</span>
+              <span class="p-val" id="tCustomerBtnText">-- Kunde wählen --</span>
+            </div>
+            <span class="text-[#0b63ce] text-sm">▾</span>
+          </button>
+        </div>
+
+        <!-- 2. Datum & Start-Uhrzeit -->
+        <div class="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <label class="field-label" for="tDate">Datum</label>
+            <label class="field-label m-0 mb-1" for="tDate">Datum</label>
             <input id="tDate" type="date" />
           </div>
           <div>
-            <label class="field-label" for="tStartTime">Start-Uhrzeit (Auftrag)</label>
-            <input id="tStartTime" type="time" />
-          </div>
-          <div>
-            <label class="field-label">Kunde</label>
-            <button type="button" class="picker-btn" onclick="openCustomerPicker('ticket')">
-              <div>
-                <span class="p-label">Ausgewählter Kunde</span>
-                <span class="p-val" id="tCustomerBtnText">-- Kunde wählen --</span>
-              </div>
-              <span class="text-[#0b63ce] text-sm">▾</span>
-            </button>
+            <label class="field-label m-0 mb-1" for="tStartTime">Start-Uhrzeit (Auftrag)</label>
+            <input id="tStartTime" type="text" inputmode="numeric" placeholder="z. B. 07:00" maxlength="5" onblur="this.value=normalizeTimeText(this.value)" />
           </div>
         </div>
 
-        <!-- Optionale Flächen-Mehrfachauswahl mit Routen-Links -->
+        <!-- 3. Festgeschriebene Arbeit (bei offenem Auftrag einzeilig) -->
+        <div id="fixedWorkBanner" class="hidden mb-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#bfdbfe] text-sm font-extrabold text-[#084896]">
+          <span class="text-[11px] uppercase text-slate-500 block font-bold">Festgeschriebene Arbeit</span>
+          <span id="fixedWorkText">-</span>
+        </div>
+
+        <!-- Nur beim Neuanlegen sichtbar -->
+        <div id="ticketCategorySelectorWrap">
+          <label class="field-label mt-2">Hauptkategorie</label>
+          <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-1"></div>
+        </div>
+
+        <div id="dynamicCategoryArea" class="mt-3"></div>
+
+        <!-- 4. Notizfeld direkt unter der Arbeit -->
+        <div class="mt-3">
+          <label class="field-label m-0 mb-1" for="tNoteTop">Notiz zum Auftrag</label>
+          <textarea id="tNoteTop" rows="2" placeholder="Hinweise, Zufahrt, Absprachen ..." oninput="const n=document.getElementById('tNote'); if(n) n.value=this.value;"></textarea>
+        </div>
+
+        <!-- 5. Flächen / Schläge (ohne "Zusätzlicher Flächenhinweis") -->
         <div id="tFieldPickerWrap" class="hidden mt-3 p-3 rounded-xl bg-[#f4f9ff] border border-[#bfdbfe]">
           <div class="flex justify-between items-center mb-1.5">
-            <label class="field-label m-0">Flächen / Schläge auswählen (optional)</label>
+            <label class="field-label m-0">Flächen / Schläge auswählen</label>
             <button type="button" onclick="jumpToAddField(ticketCustomer)" class="text-[11px] font-bold text-[#0b63ce] cursor-pointer">+ Neue Fläche</button>
           </div>
           <div id="tFieldCheckboxes" class="space-y-1.5"></div>
         </div>
-        <div class="mt-3 p-3 rounded-xl bg-[#f8fbff] border border-slate-200 space-y-2">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="field-label m-0" for="tFieldNote">Zusätzlicher Flächenhinweis (optional)</label>
-              <input id="tFieldNote" type="text" placeholder="z. B. Schlag am Kanal (ca. 6 ha)" />
-            </div>
-            <div>
-              <label class="field-label m-0" for="tFieldNoteGps">GPS für Zusatzfläche (optional)</label>
-              <div class="flex gap-1.5">
-                <input id="tFieldNoteGps" type="text" placeholder="52.7123, 8.2145" />
-                <button type="button" onclick="captureGPS('tFieldNoteGps')" class="bg-[#e8f2ff] border border-[#bfdbfe] text-[#084896] text-xs font-bold px-2.5 rounded-xl cursor-pointer">📍</button>
-              </div>
-            </div>
-          </div>
-          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-            <input id="tSaveExtraField" type="checkbox" class="w-4 h-4 accent-[#0b63ce]" />
-            <span>Zusatzfläche dauerhaft beim Kunden speichern</span>
-          </label>
-        </div>
 
-<label class="field-label mt-4">Hauptkategorie</label>
-        <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-1"></div>
-
-        <div id="dynamicCategoryArea" class="mt-4"></div>
-
-        <!-- Fahrzeuge & Teampositionen (Uhr & Diesel pro Position!) -->
+        <!-- 6. Fahrzeuge & Teampositionen (deine bestehende Logik bleibt 1:1 erhalten) -->
         <div class="mt-4 pt-3 border-t border-slate-200">
           <label class="field-label m-0 mb-2">Fahrzeuge & Teampositionen (Zeit & Diesel pro Fahrer)</label>
           <div id="ticketTeamRows" class="space-y-3"></div>
@@ -465,8 +463,9 @@
           </button>
         </div>
 
+        <!-- 7. Notiz / Panne unten (bleibt mit oberem Feld synchron) -->
         <label class="field-label mt-4" for="tNote">Notiz / Panne</label>
-        <textarea id="tNote" rows="2" placeholder="Besonderheiten, Zufahrt, Panne, Absprache ..."></textarea>
+        <textarea id="tNote" rows="2" placeholder="Besonderheiten, Zufahrt, Panne, Absprache ..." oninput="const nt=document.getElementById('tNoteTop'); if(nt) nt.value=this.value;"></textarea>
 
         <div id="ticketValidationBanner" class="hidden mt-3 bg-red-50 border border-red-300 text-red-700 text-xs font-bold p-3 rounded-xl"></div>
 
@@ -480,7 +479,7 @@
         </div>
       </div>
     </section>
-
+    
     <!-- ==================== 3. MEINE ZEIT ==================== -->
     <section id="tab-time" class="hidden">
       <div class="max-w-2xl mx-auto">
